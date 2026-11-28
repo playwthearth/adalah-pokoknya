@@ -29,7 +29,7 @@ export function SectionHeader({ eyebrow, title, jp, description, aside }: Sectio
   });
 
   return (
-    <header className="relative border-b border-line/80 pb-8 sm:pb-10">
+    <header className="relative border-b border-line/80 pb-7 sm:pb-9">
       {/* Oversized kana watermark, the ghost of the section's name. */}
       {jp && (
         <motion.span
@@ -57,7 +57,7 @@ export function SectionHeader({ eyebrow, title, jp, description, aside }: Sectio
 
           <motion.h1
             {...rise(0.08)}
-            className="mt-5 font-display text-[clamp(2.1rem,4.6vw,3.4rem)] leading-[1.08] text-ink"
+            className="mt-4 font-display text-[clamp(2.1rem,4.6vw,3.4rem)] leading-[1.08] text-ink"
           >
             {title}
             {showJp && (
@@ -72,13 +72,13 @@ export function SectionHeader({ eyebrow, title, jp, description, aside }: Sectio
             initial={{ scaleX: 0 }}
             animate={{ scaleX: 1 }}
             transition={{ duration: 1.3, delay: 0.32, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-5 block h-px w-28 origin-left bg-gradient-to-r from-plum/60 to-transparent"
+            className="mt-4 block h-px w-28 origin-left bg-gradient-to-r from-plum/60 to-transparent"
           />
 
           {description && (
             <motion.p
               {...rise(0.16)}
-              className="mt-5 max-w-xl text-sm leading-relaxed text-muted-strong"
+              className="mt-4 max-w-xl text-[13.5px] leading-relaxed text-muted-strong"
             >
               {description}
             </motion.p>
@@ -86,10 +86,7 @@ export function SectionHeader({ eyebrow, title, jp, description, aside }: Sectio
         </div>
 
         {aside && (
-          <motion.div
-            {...rise(0.22)}
-            className="paper-tint px-3.5 py-2"
-          >
+          <motion.div {...rise(0.22)} className="paper-tint px-4 py-2.5">
             {aside}
           </motion.div>
         )}

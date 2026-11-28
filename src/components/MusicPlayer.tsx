@@ -88,7 +88,7 @@ export function MusicPlayer() {
 
         <div className="mt-8">
           <label className="sr-only" htmlFor="track-progress">
-            {t.playlist.nowPlaying}
+            {t.playlist.seek}
           </label>
           <input
             id="track-progress"

@@ -268,6 +268,7 @@ export const en = {
     next: "Next track",
     previous: "Previous track",
     volume: "Volume",
+    seek: "Seek within the track",
     trackError: "This track could not be loaded.",
     placeholderNote:
       "Ten songs to start, and room for your own — anything you add stays here for both of you.",

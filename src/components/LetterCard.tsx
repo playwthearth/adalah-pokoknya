@@ -52,12 +52,14 @@ export function LetterCard({
         className="absolute inset-y-0 left-0 w-[2px] bg-gradient-to-b from-periwinkle via-line/60 to-transparent"
       />
 
-      <div className="pointer-events-none relative flex flex-col gap-5 p-6 sm:flex-row sm:gap-8 sm:p-8">
+      <div className="pointer-events-none relative flex flex-col gap-5 p-6 sm:flex-row sm:gap-8 sm:p-7 lg:p-8">
         <div className="flex items-baseline justify-between gap-3 sm:w-14 sm:flex-col sm:items-start sm:justify-start sm:border-r sm:border-line/60 sm:pr-4">
-          <span className="font-hand text-[26px] leading-none text-periwinkle">
+          <span className="font-hand text-[24px] leading-none text-plum/80">
             {String(number).padStart(2, "0")}
           </span>
-          <span className="label text-[8px] sm:mt-3">{t.letters.categories[letter.category]}</span>
+          <span className="label text-[9px] leading-tight sm:mt-3 sm:max-w-[5.5rem]">
+            {t.letters.categories[letter.category]}
+          </span>
         </div>
 
         <div className="min-w-0 flex-1">
@@ -68,16 +70,16 @@ export function LetterCard({
             <span aria-hidden="true" className="h-px flex-1 bg-line/60" />
           </div>
 
-          <h3 className="mt-2.5 pr-9 font-display text-2xl leading-tight text-ink transition-colors duration-300 group-hover:text-plum sm:text-[1.7rem]">
+          <h3 className="mt-2.5 pr-10 font-display text-[1.45rem] leading-tight text-ink transition-colors duration-300 group-hover:text-plum sm:text-[1.7rem]">
             {title}
           </h3>
 
-          <p className="letter-body mt-2.5 line-clamp-3 text-[1.05rem] leading-[1.85] text-navy/80">
+          <p className="letter-body mt-3 line-clamp-3 text-[1.02rem] leading-[1.9] text-navy/80">
             {excerpt}
           </p>
 
-          <div className="mt-4 flex items-center justify-between gap-3">
-            <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-navy/70 transition-colors group-hover:text-plum">
+          <div className="mt-5 flex items-center justify-between gap-3">
+            <span className="flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-[0.18em] text-plum transition-colors group-hover:text-ember">
               {t.letters.read}
               <ArrowUpRight
                 size={12}

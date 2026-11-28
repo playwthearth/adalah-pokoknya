@@ -43,24 +43,41 @@ export function Playlist() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+    <div className="page">
       <SectionHeader
         eyebrow={t.playlist.eyebrow}
         title={t.playlist.title}
         jp="音楽"
         description={t.playlist.description}
-        aside={<span className="label">{t.nav.playlist}</span>}
+        aside={
+          <span className="label tabular-nums">
+            {String(tracks.length).padStart(2, "0")} {t.playlist.tracksLabel}
+          </span>
+        }
       />
 
       <Reveal className="mt-9" immediate>
         {tracks.length === 0 ? (
-          <EmptyState title={t.playlist.empty} hint={t.playlist.emptyHint} />
+          <EmptyState
+            title={t.playlist.empty}
+            hint={t.playlist.emptyHint}
+            action={
+              <button
+                type="button"
+                onClick={() => setAdding(true)}
+                className="press inline-flex min-h-11 items-center gap-2 rounded-full border border-plum/50 px-5 font-mono text-[10px] uppercase tracking-[0.18em] text-navy transition-colors hover:bg-navy hover:text-mist"
+              >
+                <Plus size={12} strokeWidth={1.5} aria-hidden="true" />
+                {t.playlist.add}
+              </button>
+            }
+          />
         ) : (
           <MusicPlayer />
         )}
       </Reveal>
 
-      <section className="mt-14" aria-label={t.playlist.playlistLabel}>
+      <section className="page-section" aria-label={t.playlist.playlistLabel}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="label">{t.playlist.playlistLabel}</p>
           <div className="flex items-center gap-3">
@@ -89,17 +106,17 @@ export function Playlist() {
                   onClick={() => (active ? toggle() : playTrack(track.id))}
                   aria-label={`${t.playlist.select}: ${track.title}`}
                   aria-current={active ? "true" : undefined}
-                  className={`group relative flex min-w-0 flex-1 items-center gap-4 overflow-hidden py-4 text-left transition-colors hover:bg-surface/60 sm:gap-6 ${
-                    active ? "bg-surface/40" : ""
+                  className={`group relative flex min-w-0 flex-1 items-center gap-3.5 overflow-hidden px-2 py-3.5 text-left transition-colors sm:gap-5 sm:px-3 ${
+                    active ? "bg-lavender/35" : "hover:bg-lavender/20"
                   }`}
                 >
                   <span
                     aria-hidden="true"
-                    className={`absolute inset-y-0 left-0 w-px bg-ember transition-transform duration-500 ${
+                    className={`absolute inset-y-0 left-0 w-[2px] bg-ember transition-transform duration-500 ${
                       active ? "scale-y-100" : "scale-y-0"
                     }`}
                   />
-                  <span className="flex w-6 shrink-0 items-center justify-center">
+                  <span className="flex w-7 shrink-0 items-center justify-center">
                     {playing ? (
                       <span className="flex h-3.5 items-end gap-[2px]" aria-hidden="true">
                         {[0, 1, 2].map((bar) => (
@@ -111,7 +128,11 @@ export function Playlist() {
                         ))}
                       </span>
                     ) : (
-                      <span className="font-mono text-[10px] text-muted-strong">
+                      <span
+                        className={`font-mono text-[10px] tabular-nums ${
+                          active ? "text-ember" : "text-muted-strong"
+                        }`}
+                      >
                         {String(index + 1).padStart(2, "0")}
                       </span>
                     )}
@@ -119,28 +140,31 @@ export function Playlist() {
 
                   <span className="min-w-0 flex-1">
                     <span
-                      className={`block truncate font-display text-base font-light ${
+                      className={`block truncate font-display text-[1.05rem] leading-snug font-light ${
                         active ? "text-ink" : "text-navy/85"
                       }`}
                     >
                       {track.title}
                     </span>
-                    <span className="label mt-1 block truncate text-[9px]">
-                      {track.artist || "—"}
+                    <span className="label mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 truncate text-[9px]">
+                      <span className="truncate">{track.artist || "—"}</span>
                       {track.uploaded && (
-                        <span className="ml-2 text-plum">· {t.playlist.uploaded}</span>
+                        <span className="shrink-0 text-plum">· {t.playlist.uploaded}</span>
+                      )}
+                      {active && (
+                        <span className="shrink-0 text-ember">· {t.playlist.nowPlaying}</span>
                       )}
                     </span>
                   </span>
 
-                  <span className="hidden font-mono text-[10px] tabular-nums text-muted-strong sm:block">
+                  <span className="hidden w-10 shrink-0 text-right font-mono text-[10px] tabular-nums text-muted-strong sm:block">
                     {formatDuration(track.duration ?? 0)}
                   </span>
 
                   <span
-                    className={`inline-flex h-8 w-8 shrink-0 items-center justify-center border transition-colors ${
+                    className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors ${
                       active
-                        ? "border-navy text-navy"
+                        ? "border-navy bg-navy text-mist"
                         : "border-line text-muted-strong group-hover:border-navy/40 group-hover:text-navy"
                     }`}
                   >
@@ -188,7 +212,7 @@ export function Playlist() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           transition={{ delay: 0.3, duration: 0.6 }}
-          className="mt-6 max-w-xl text-[11px] leading-relaxed text-muted-strong"
+          className="mt-6 max-w-xl text-[11.5px] leading-relaxed text-muted-strong"
         >
           {t.playlist.placeholderNote}
         </motion.p>

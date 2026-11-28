@@ -2,7 +2,6 @@ import { ArrowUpRight, Image as ImageIcon, Pencil } from "lucide-react";
 import { useLanguage } from "../hooks/useLanguage";
 import type { Memory } from "../types";
 import { formatDate } from "../utils/format";
-import { Blossom } from "./Marks";
 
 interface MemoryCardProps {
   memory: Memory;
@@ -11,21 +10,28 @@ interface MemoryCardProps {
   onEdit: () => void;
 }
 
+/**
+ * One page of the scrapbook: a print taped to the sheet, the date in the
+ * margin, and the note beside it. Entries alternate sides on a wide screen and
+ * lean a little, so the timeline reads by hand rather than by grid.
+ */
 export function MemoryCard({ memory, index, onOpen, onEdit }: MemoryCardProps) {
   const { t, locale } = useLanguage();
   const flipped = index % 2 === 1;
-  // Every third plate is square, the rest alternate portrait and landscape, so
-  // the timeline reads like a scrapbook rather than a grid.
-  const shape = index % 3 === 1 ? "aspect-[4/3]" : index % 3 === 2 ? "aspect-square" : "aspect-[4/5]";
+  // Portrait, landscape and square plates in rotation, so no two neighbours
+  // are cropped the same way.
+  const shape =
+    index % 3 === 1 ? "aspect-[4/3]" : index % 3 === 2 ? "aspect-square" : "aspect-[4/5]";
+  const tilt = flipped ? "rotate-[1.4deg]" : "-rotate-[1.4deg]";
 
   return (
-    <article className="group/card relative md:grid md:grid-cols-2 md:items-center md:gap-14">
-      {/* Timeline blossom */}
+    <article className="group/card relative pl-8 md:grid md:grid-cols-2 md:items-center md:gap-12 md:pl-0 lg:gap-16">
+      {/* The entry's mark on the timeline: a small seal on the pen stroke. */}
       <span
         aria-hidden="true"
-        className="absolute left-[7px] top-4 flex h-5 w-5 -translate-x-1/2 items-center justify-center rounded-full bg-mist md:left-1/2 md:top-1/2"
+        className="absolute left-[9px] top-4 flex h-4 w-4 -translate-x-1/2 items-center justify-center rounded-full bg-mist md:left-1/2 md:top-1/2 md:-translate-y-1/2"
       >
-        <Blossom className="h-4 w-4 text-periwinkle" />
+        <span className="h-2.5 w-2.5 rounded-full bg-plum/80 ring-4 ring-mist transition-colors duration-500 group-hover/card:bg-ember" />
       </span>
 
       <div className={flipped ? "md:order-2" : "md:order-1"}>
@@ -33,9 +39,7 @@ export function MemoryCard({ memory, index, onOpen, onEdit }: MemoryCardProps) {
           type="button"
           onClick={onOpen}
           aria-label={`${t.memories.view}: ${memory.title}`}
-          className={`polaroid group relative mx-auto block w-full max-w-[430px] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] hover:rotate-0 ${
-            flipped ? "rotate-[1.2deg]" : "-rotate-[1.2deg]"
-          }`}
+          className={`polaroid group relative mx-auto block w-full max-w-[420px] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] hover:rotate-0 ${tilt}`}
         >
           <span
             aria-hidden="true"
@@ -73,12 +77,20 @@ export function MemoryCard({ memory, index, onOpen, onEdit }: MemoryCardProps) {
       </div>
 
       <div className={`mt-6 md:mt-0 ${flipped ? "md:order-1 md:text-right" : "md:order-2"}`}>
-        <p className="caption text-[16px] text-plum">{formatDate(memory.date, locale)}</p>
-        <h2 className="mt-1.5 font-display text-2xl leading-tight text-ink sm:text-[1.85rem]">
+        <p
+          className={`label flex items-center gap-2.5 ${flipped ? "md:justify-end" : ""}`}
+        >
+          <span aria-hidden="true" className="serial text-ember">
+            {String(index + 1).padStart(2, "0")}
+          </span>
+          <span aria-hidden="true" className="h-px w-6 bg-line" />
+          {formatDate(memory.date, locale)}
+        </p>
+        <h2 className="mt-2 font-display text-2xl leading-tight text-ink sm:text-[1.9rem]">
           {memory.title}
         </h2>
         {memory.note && (
-          <p className="letter-body mt-3 max-w-md whitespace-pre-wrap text-[1.05rem] leading-[1.85] text-navy/80 md:inline-block">
+          <p className="letter-body mt-3 max-w-md whitespace-pre-wrap text-[1.1rem] leading-[1.85] text-navy/80 md:inline-block">
             {memory.note}
           </p>
         )}

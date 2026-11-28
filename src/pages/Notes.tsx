@@ -1,5 +1,15 @@
 import { motion } from "framer-motion";
-import { ArrowUpRight, Loader2, Pencil, Search, Send, Trash2, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  Heart,
+  Loader2,
+  Pencil,
+  Search,
+  Send,
+  Sun,
+  Trash2,
+  X,
+} from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { EmptyState } from "../components/EmptyState";
 import { Modal } from "../components/Modal";
@@ -178,7 +188,7 @@ export function Notes() {
   ];
 
   return (
-    <div className="mx-auto max-w-5xl px-5 py-10 sm:px-8 sm:py-14">
+    <div className="page max-w-5xl">
       <SectionHeader
         eyebrow={t.notes.eyebrow}
         title={t.notes.title}
@@ -187,7 +197,7 @@ export function Notes() {
         aside={<span className="label">{t.notes.count(notes.length)}</span>}
       />
 
-      <div className="mt-9 grid gap-5 lg:grid-cols-[minmax(0,1fr)_10.5rem] lg:items-start">
+      <div className="mt-8 grid gap-5 lg:grid-cols-[minmax(0,1fr)_10.5rem] lg:items-start">
         <section
           className="surface scroll-mt-24 p-6 sm:p-8"
           id="note-composer"
@@ -222,16 +232,16 @@ export function Notes() {
                       type="button"
                       onClick={() => setKind(option)}
                       aria-pressed={active}
-                      className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 py-1.5 text-[9px] uppercase tracking-[0.16em] transition-colors ${
-                        active
-                          ? "border-navy bg-navy text-mist"
-                          : "border-line/80 text-navy/70 hover:border-plum/40 hover:text-ink"
-                      }`}
+                      className="chip min-h-11"
                     >
                       <span
                         aria-hidden="true"
                         className={`h-1 w-1 rounded-full ${
-                          option === "love" ? "bg-ember" : "bg-cyan"
+                          active
+                            ? "bg-mist/80"
+                            : option === "love"
+                              ? "bg-ember"
+                              : "bg-plum"
                         }`}
                       />
                       {option === "daily" ? t.notes.kindDaily : t.notes.kindLove}
@@ -247,13 +257,13 @@ export function Notes() {
             <textarea
               id="note-body"
               required
-              rows={4}
+              rows={5}
               maxLength={MAX_LENGTH}
               value={body}
               onChange={(event) => setBody(event.target.value)}
               placeholder={t.notes.placeholder}
               aria-describedby="note-composer-meta"
-              className="mt-5 w-full resize-y border-0 border-b border-line bg-transparent py-3 text-base leading-relaxed text-ink outline-none transition-colors placeholder:text-muted-strong/70 focus:border-navy"
+              className="mt-4 min-h-[8.5rem] w-full resize-y border-0 border-b border-line bg-transparent py-3 text-[1.02rem] leading-[1.85] text-ink outline-none transition-colors placeholder:text-muted-strong/70 focus:border-navy"
             />
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
@@ -277,7 +287,11 @@ export function Notes() {
                   className="press inline-flex min-h-11 items-center gap-2 rounded-full border border-navy bg-navy px-5 py-2.5 font-mono text-[10px] uppercase tracking-[0.18em] text-mist transition-colors hover:bg-ink disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   {posting ? t.notes.posting : editingId ? t.notes.saveChanges : t.notes.post}
-                  <Send size={12} strokeWidth={1.5} aria-hidden="true" />
+                  {posting ? (
+                    <Loader2 size={12} strokeWidth={1.5} className="animate-spin" aria-hidden="true" />
+                  ) : (
+                    <Send size={12} strokeWidth={1.5} aria-hidden="true" />
+                  )}
                 </button>
               </div>
             </div>
@@ -323,33 +337,25 @@ export function Notes() {
           <div className="flex flex-wrap gap-2" role="group" aria-label={t.notes.latest}>
             {filters.map((item) => {
               const active = filter === item.key;
-              return (
-                <button
-                  key={item.key}
-                  type="button"
-                  onClick={() => {
-                    cancelConfirm();
-                    setFilter(item.key);
-                  }}
-                  aria-pressed={active}
-                  className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-3.5 py-2 text-[9px] uppercase tracking-[0.16em] transition-colors ${
-                    active
-                      ? "border-navy bg-navy text-mist"
-                      : "border-line/80 text-navy/70 hover:border-plum/40 hover:text-ink"
-                  }`}
-                >
-                  {item.label}
-                  <span
-                    className={`font-mono text-[9px] ${
-                      active ? "text-mist/70" : "text-muted-strong"
-                    }`}
-                  >
-                    {item.key === "all"
-                      ? String(notes.length).padStart(2, "0")
-                      : String(notes.filter((note) => note.kind === item.key).length).padStart(2, "0")}
-                  </span>
-                </button>
-              );
+                                return (
+                    <button
+                      key={item.key}
+                      type="button"
+                      onClick={() => {
+                        cancelConfirm();
+                        setFilter(item.key);
+                      }}
+                      aria-pressed={active}
+                      className="chip min-h-11"
+                    >
+                      {item.label}
+                      <span className="chip-count tabular-nums">
+                        {item.key === "all"
+                          ? String(notes.length).padStart(2, "0")
+                          : String(notes.filter((note) => note.kind === item.key).length).padStart(2, "0")}
+                      </span>
+                    </button>
+                  );
             })}
           </div>
 
@@ -416,17 +422,20 @@ export function Notes() {
                   delay: Math.min(index, 6) * 0.045,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="rail group grid gap-3 rounded-[6px] border border-line/70 bg-surface/80 px-4 py-5 transition-colors duration-500 hover:border-cyan/70 hover:bg-surface sm:grid-cols-[170px_minmax(0,1fr)] sm:gap-8 sm:px-6 sm:py-6"
+                className={`rail group grid gap-3 border border-l-2 border-line/70 bg-surface/70 px-4 py-5 transition-colors duration-500 hover:bg-surface sm:grid-cols-[170px_minmax(0,1fr)] sm:gap-8 sm:px-6 sm:py-6 ${
+                  note.kind === "love"
+                    ? "border-l-ember/55 hover:border-l-ember"
+                    : "border-l-periwinkle hover:border-l-plum"
+                }`}
               >
                 <div className="flex items-start justify-between gap-3 sm:block">
                   <div>
                     <p className="label flex items-center gap-2 text-[9px]">
-                      <span
-                        aria-hidden="true"
-                        className={`h-1 w-1 rounded-full ${
-                          note.kind === "love" ? "bg-ember" : "bg-cyan"
-                        }`}
-                      />
+                      {note.kind === "love" ? (
+                        <Heart size={10} strokeWidth={1.5} aria-hidden="true" className="text-ember" />
+                      ) : (
+                        <Sun size={10} strokeWidth={1.5} aria-hidden="true" className="text-plum" />
+                      )}
                       {note.kind === "love" ? t.notes.kindLove : t.notes.kindDaily}
                     </p>
                     <p className="label mt-2 text-[9px]">
@@ -471,7 +480,15 @@ export function Notes() {
                     {note.body}
                   </p>
                   <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                    <p className="label text-[9px]">{authorName(note)}</p>
+                    <p className="flex min-w-0 items-center gap-2">
+                      <span
+                        aria-hidden="true"
+                        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-periwinkle/60 bg-lavender/40 font-mono text-[9px] text-navy"
+                      >
+                        {authorName(note).trim().charAt(0).toUpperCase() || "—"}
+                      </span>
+                      <span className="label truncate text-[9px]">{authorName(note)}</span>
+                    </p>
                     <button
                       type="button"
                       onClick={() => setOpenId(note.id)}

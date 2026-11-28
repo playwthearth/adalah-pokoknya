@@ -55,7 +55,7 @@ function readEntered(): boolean {
 
 function PageFallback() {
   return (
-    <div className="mx-auto max-w-6xl px-5 py-14 sm:px-8" aria-busy="true">
+    <div className="page" aria-busy="true">
       <div className="h-3 w-24 animate-pulse bg-line/50" />
       <div className="mt-6 h-10 w-2/3 max-w-md animate-pulse bg-line/40" />
       <div className="mt-10 h-40 animate-pulse border border-line/60 bg-surface/30" />

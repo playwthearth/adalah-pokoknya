@@ -30,7 +30,7 @@ export function Memories() {
     <button
       type="button"
       onClick={() => setCreating(true)}
-                    className="press inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-plum/50 px-5 font-mono text-[10px] uppercase tracking-[0.18em] text-navy transition-colors hover:bg-navy hover:text-mist sm:w-auto"
+      className="press inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-plum/50 px-5 font-mono text-[10px] uppercase tracking-[0.18em] text-navy transition-colors hover:bg-navy hover:text-mist sm:w-auto"
     >
       <Plus size={12} strokeWidth={1.5} aria-hidden="true" />
       {t.memories.add}
@@ -38,7 +38,7 @@ export function Memories() {
   );
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+    <div className="page">
       <SectionHeader
         eyebrow={t.memories.eyebrow}
         title={t.memories.title}
@@ -47,12 +47,12 @@ export function Memories() {
         aside={<span className="label">{t.memories.count(memories.length)}</span>}
       />
 
-      <div className="mt-6 flex flex-wrap items-center justify-end gap-4 sm:gap-6">
+      <div className="mt-6 flex flex-wrap items-center justify-end gap-5">
         <Plate
           src={art.desks}
           caption="an afternoon apart."
           tilt="-1.4deg"
-          className="w-32 sm:w-40"
+          className="hidden w-28 sm:block sm:w-32"
         />
         {addButton}
       </div>
@@ -75,16 +75,20 @@ export function Memories() {
         </div>
       ) : memories.length === 0 ? (
         <div className="mt-10">
-          <EmptyState title={t.memories.empty} hint={t.memories.emptyHint} />
-          <div className="mt-6 flex justify-center">{addButton}</div>
+          <EmptyState
+            title={t.memories.empty}
+            hint={t.memories.emptyHint}
+            action={addButton}
+          />
         </div>
       ) : (
         <div className="relative mt-12 md:mt-16">
+          {/* The spine of the scrapbook: a two-pixel pen stroke, not a hairline. */}
           <span
             aria-hidden="true"
-            className="absolute bottom-0 left-[7px] top-0 w-px bg-gradient-to-b from-periwinkle/70 via-line to-transparent md:left-1/2"
+            className="absolute bottom-2 left-[9px] top-2 w-[2px] -translate-x-1/2 rounded-full bg-gradient-to-b from-transparent via-periwinkle to-transparent md:left-1/2"
           />
-          <ol className="space-y-12 md:space-y-20">
+          <ol className="space-y-14 md:space-y-24">
             {memories.map((memory, index) => (
               <motion.li
                 key={memory.id}
@@ -96,7 +100,6 @@ export function Memories() {
                   delay: Math.min(index, 4) * 0.06,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className="pl-7 md:pl-0"
               >
                 <MemoryCard
                   memory={memory}

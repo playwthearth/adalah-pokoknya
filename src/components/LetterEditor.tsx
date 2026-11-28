@@ -1,4 +1,4 @@
-import { Camera, Loader2, Plus, Upload, X } from "lucide-react";
+import { Camera, ChevronDown, Loader2, Plus, Upload, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -342,7 +342,7 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
     >
       <form
         onSubmit={submit}
-        className="flex min-h-[100dvh] w-full flex-col bg-mist sm:min-h-0 sm:max-w-3xl sm:border sm:border-line sm:shadow-[0_30px_80px_-40px_rgba(34,58,79,0.5)]"
+        className="flex min-h-[100dvh] w-full flex-col bg-mist sm:min-h-0 sm:max-w-4xl sm:border sm:border-line sm:shadow-[0_30px_80px_-40px_rgba(34,58,79,0.5)]"
       >
         <header className="flex items-start justify-between gap-4 border-b border-line/70 px-5 py-4 sm:border-0 sm:p-8 sm:pb-0">
           <p className="label pt-2">{editing ? t.letters.editTitle : t.letters.addTitle}</p>
@@ -374,7 +374,7 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
             </div>
           )}
 
-          <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_19rem] lg:items-start">
+          <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_17rem] lg:items-start">
             <div className="space-y-5">
               <div>
                 <label htmlFor="letter-title" className="label block">
@@ -393,63 +393,69 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
                 />
               </div>
 
-              <div>
-                <span className="label block">{t.letters.categoryLabel}</span>
-                <div
-                  className="mt-2 flex flex-wrap gap-2"
-                  role="group"
-                  aria-label={t.letters.categoryLabel}
-                >
-                  {CATEGORIES.map((option) => {
-                    const active = category === option;
-                    return (
-                      <button
-                        key={option}
-                        type="button"
-                        onClick={() => setCategory(option)}
-                        aria-pressed={active}
-                        className={`inline-flex min-h-11 items-center rounded-full border px-3.5 py-1.5 text-[9px] uppercase tracking-[0.16em] transition-colors ${
-                          active
-                            ? "border-navy bg-navy text-mist"
-                            : "border-line/80 text-navy/70 hover:border-plum/40 hover:text-ink"
-                        }`}
-                      >
-                        {t.letters.categories[option]}
-                      </button>
-                    );
-                  })}
+              <div className="grid gap-5 sm:grid-cols-[minmax(0,1fr)_11rem] sm:items-start sm:gap-6">
+                <div>
+                  <span className="label block">{t.letters.categoryLabel}</span>
+                  <div
+                    className="mt-2 flex flex-wrap gap-2"
+                    role="group"
+                    aria-label={t.letters.categoryLabel}
+                  >
+                    {CATEGORIES.map((option) => {
+                      const active = category === option;
+                      return (
+                        <button
+                          key={option}
+                          type="button"
+                          onClick={() => setCategory(option)}
+                          aria-pressed={active}
+                          className="chip min-h-11"
+                        >
+                          {t.letters.categories[option]}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                <div>
+                  <label htmlFor="letter-date" className="label block">
+                    {t.letters.dateLabel}
+                  </label>
+                  <input
+                    id="letter-date"
+                    type="date"
+                    required
+                    value={date}
+                    onChange={(event) => setDate(event.target.value)}
+                    className={`${fieldClass} mt-2 min-w-0 font-mono text-base sm:text-[12px]`}
+                  />
                 </div>
               </div>
 
               <div>
-                <label htmlFor="letter-date" className="label block">
-                  {t.letters.dateLabel}
-                </label>
-                <input
-                  id="letter-date"
-                  type="date"
-                  required
-                  value={date}
-                  onChange={(event) => setDate(event.target.value)}
-                  className={`${fieldClass} mt-2 min-w-0 font-mono text-base sm:max-w-[220px] sm:text-[12px]`}
-                />
-              </div>
-
-              <div>
                 <SectionMark index="01">{t.letters.photoLabel}</SectionMark>
-                <div className="mt-2 border border-line/80 bg-pale">
+                {/* A thumb, not a billboard: the words are the letter. */}
+                <div className="mt-2 flex items-center gap-4 border border-line/80 bg-pale p-3">
                   {preview ? (
                     <img
                       src={preview}
                       alt=""
                       decoding="async"
-                      className="mx-auto block max-h-[min(40vh,320px)] w-auto max-w-full"
+                      className="h-24 w-24 shrink-0 border border-line/60 object-cover sm:h-28 sm:w-28"
                     />
                   ) : (
-                    <div className="flex aspect-[4/3] items-center justify-center">
+                    <span className="flex h-24 w-24 shrink-0 items-center justify-center border border-dashed border-line sm:h-28 sm:w-28">
                       <span className="label text-[9px]">{t.letters.choosePhoto}</span>
-                    </div>
+                    </span>
                   )}
+                  <p aria-live="polite" className="text-[11px] leading-relaxed text-muted-strong">
+                    {preparing
+                      ? t.letters.preparingPhoto
+                      : photoError
+                        ? <span className="text-ember">{photoError}</span>
+                        : t.letters.photoHint}
+                  </p>
                 </div>
 
                 <input
@@ -506,20 +512,14 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
                   )}
                 </div>
 
-                <p
-                  aria-live="polite"
-                  className={`label mt-2 text-[9px] normal-case tracking-[0.08em] ${
-                    photoError ? "text-ember" : ""
-                  }`}
-                >
-                  {photoError ??
-                    (preparing ? t.letters.preparingPhoto : t.letters.photoHint)}
-                </p>
               </div>
 
               <div>
                 <div className="flex items-baseline justify-between gap-3">
                   <label htmlFor="letter-body" className="label block">
+                    <span aria-hidden="true" className="serial mr-2 text-plum/70">
+                      02
+                    </span>
                     {t.letters.bodyLabel}
                   </label>
                   <span
@@ -533,13 +533,13 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
                 <textarea
                   id="letter-body"
                   required
-                  rows={9}
+                  rows={13}
                   maxLength={MAX_BODY}
                   value={body}
                   placeholder={t.letters.bodyPlaceholder}
                   aria-describedby="letter-body-hint"
                   onChange={(event) => setBody(event.target.value)}
-                  className={`${fieldClass} mt-2 resize-y leading-relaxed`}
+                  className={`${fieldClass} mt-2 min-h-[16rem] resize-y text-[1.02rem] leading-[1.9]`}
                 />
                 <p
                   id="letter-body-hint"
@@ -551,7 +551,7 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
 
               <div className="border-t border-line/70 pt-5">
                 <div className="flex items-baseline justify-between gap-3">
-                  <SectionMark index="02">{t.letters.decorTitle}</SectionMark>
+                  <SectionMark index="03">{t.letters.decorTitle}</SectionMark>
                   <span className="font-mono text-[9px] tabular-nums tracking-[0.14em] text-muted-strong">
                     {decor.length}/{MAX_DECOR}
                   </span>
@@ -588,8 +588,10 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
                   </>
                 )}
 
-                <p className="label mt-4 block text-[9px]">{t.letters.stampsLabel}</p>
-                <div className="mt-2 flex flex-wrap gap-2">
+                <div className="mt-5 grid gap-6 sm:grid-cols-2 sm:gap-8">
+                  <div>
+                    <p className="label block text-[9px]">{t.letters.stampsLabel}</p>
+                    <div className="mt-2 flex flex-wrap gap-2">
                   {STAMPS.map((stamp) => {
                     const active = decor.some(
                       (item) => item.kind === "stamp" && item.value === stamp.id,
@@ -609,15 +611,17 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
                         <StampMark id={stamp.id} compact />
                       </button>
                     );
-                  })}
-                </div>
+                      })}
+                    </div>
+                  </div>
 
-                <p className="label mt-4 block text-[9px]">{t.letters.stickersLabel}</p>
-                <div
-                  className="mt-2 flex flex-wrap gap-1.5"
-                  role="group"
-                  aria-label={t.letters.stickersLabel}
-                >
+                  <div>
+                    <p className="label block text-[9px]">{t.letters.stickersLabel}</p>
+                    <div
+                      className="mt-2 flex flex-wrap gap-1.5"
+                      role="group"
+                      aria-label={t.letters.stickersLabel}
+                    >
                   {STICKERS.map((sticker) => {
                     const active = decor.some(
                       (item) => item.kind === "sticker" && item.value === sticker.id,
@@ -638,10 +642,12 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
                         <span aria-hidden="true">{sticker.glyph}</span>
                       </button>
                     );
-                  })}
+                      })}
+                    </div>
+                  </div>
                 </div>
 
-                <label htmlFor="letter-gif" className="label mt-4 block text-[9px]">
+                <label htmlFor="letter-gif" className="label mt-5 block text-[9px]">
                   {t.letters.gifLabel}
                 </label>
                 <div className="mt-2 flex flex-col gap-2 sm:flex-row">
@@ -685,11 +691,19 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
                 </p>
               </div>
 
-              {/* The preview, where the sheet is one column. */}
-              <div className="lg:hidden">
-                <p className="label mb-2 block text-[9px]">{t.letters.previewLabel}</p>
-                {previewSheet}
-              </div>
+              {/* The preview, folded away on a phone so the sheet stays short. */}
+              <details className="group border-t border-line/70 pt-4 lg:hidden">
+                <summary className="label flex cursor-pointer list-none items-center gap-2 text-[10px] marker:content-none [&::-webkit-details-marker]:hidden">
+                  <ChevronDown
+                    size={11}
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                    className="transition-transform duration-300 group-open:rotate-180"
+                  />
+                  {t.letters.previewLabel}
+                </summary>
+                <div className="mt-3">{previewSheet}</div>
+              </details>
             </div>
 
             <aside aria-label={t.letters.previewLabel} className="hidden lg:block">

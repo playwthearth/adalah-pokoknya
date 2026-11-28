@@ -3,6 +3,7 @@ import { ArrowUpRight, Menu, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { site } from "../data/site";
 import type { Route } from "../hooks/useHashRoute";
+import { useFocusTrap } from "../hooks/useFocusTrap";
 import { useLanguage } from "../hooks/useLanguage";
 import { LanguageSelector } from "./LanguageSelector";
 import { NotificationBell } from "./NotificationBell";
@@ -28,6 +29,8 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
   const { t } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
   const reduceMotion = useReducedMotion();
+  // The drawer covers the page, so focus stays inside it and Escape closes it.
+  const menuRef = useFocusTrap<HTMLDivElement>(menuOpen, () => setMenuOpen(false));
 
   // Close the mobile drawer when the route changes, on Escape, and lock scroll.
   useEffect(() => {
@@ -38,13 +41,8 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
     if (!menuOpen) return;
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
-    };
-    document.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = originalOverflow;
-      document.removeEventListener("keydown", onKeyDown);
     };
   }, [menuOpen]);
 
@@ -109,7 +107,7 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
               onClick={() => onNavigate("settings")}
               aria-label={t.nav.settings}
               aria-current={route === "settings" ? "page" : undefined}
-              className={`hidden h-10 w-10 items-center justify-center border transition-colors sm:inline-flex ${
+              className={`hidden h-11 w-11 items-center justify-center border transition-colors sm:inline-flex ${
                 route === "settings"
                   ? "border-navy/40 text-ink"
                   : "border-line/80 text-muted-strong hover:border-navy/30 hover:text-ink"
@@ -123,7 +121,7 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
               aria-label={t.nav.openMenu}
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
-              className="inline-flex h-10 w-10 items-center justify-center border border-line/80 text-navy transition-colors hover:border-navy/30 lg:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center border border-line/80 text-navy transition-colors hover:border-navy/30 lg:hidden"
             >
               <Menu size={17} strokeWidth={1.5} aria-hidden="true" />
             </button>
@@ -134,8 +132,13 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
       <AnimatePresence>
         {menuOpen && (
           <motion.div
+            ref={menuRef}
             id="mobile-menu"
-            className="fixed inset-0 z-[70] flex flex-col bg-mist lg:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t.nav.primary}
+            tabIndex={-1}
+            className="fixed inset-0 z-[70] flex flex-col bg-mist outline-none lg:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}

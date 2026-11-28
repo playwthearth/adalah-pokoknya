@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { Bookmark, ChevronLeft, ChevronRight, Pencil, Trash2, X } from "lucide-react";
-import { useEffect, useRef, useState, type UIEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type UIEvent } from "react";
 import { createPortal } from "react-dom";
 import { dictionaries } from "../i18n";
 import { useFocusTrap } from "../hooks/useFocusTrap";
@@ -85,6 +85,32 @@ export function LetterReader({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [onPrevious, onNext]);
+
+  /**
+   * A letter shorter than the sheet has nothing to scroll, so it is read in
+   * full the moment it opens. Measuring on mount, on resize and whenever the
+   * page grows (an image arriving) keeps the bar honest in every case.
+   */
+  const measure = useCallback(() => {
+    const node = scrollRef.current;
+    if (!node) return;
+    const scrollable = node.scrollHeight - node.clientHeight;
+    setProgress(scrollable > 8 ? Math.min(1, Math.max(0, node.scrollTop / scrollable)) : 1);
+  }, []);
+
+  useEffect(() => {
+    measure();
+    const node = scrollRef.current;
+    if (!node) return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(node);
+    if (node.firstElementChild) observer.observe(node.firstElementChild);
+    window.addEventListener("resize", measure);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [measure]);
 
   const trackProgress = (event: UIEvent<HTMLDivElement>) => {
     const node = event.currentTarget;
@@ -208,24 +234,25 @@ export function LetterReader({
             {collage.length > 0 && <DecorCollage items={collage} className="mt-6" />}
 
             {letter.image && (
-              <figure className="mt-7 max-w-md">
+              <figure className="mt-8 max-w-lg">
                 <span className="polaroid block">
                   <img
                     src={letter.image}
                     alt={t.letters.photoAlt}
                     loading="lazy"
                     decoding="async"
+                    onLoad={measure}
                     className="block max-h-[52vh] w-full object-cover"
                   />
                 </span>
               </figure>
             )}
 
-            <div className="mt-7 space-y-4">
+            <div className="mt-8 max-w-[62ch] space-y-4">
               {paragraphs.map((paragraph, index) => (
                 <p
                   key={index}
-                  className={`letter-body text-[1.1rem] leading-[1.95] text-navy/90 [text-wrap:pretty] ${
+                  className={`letter-body text-[1.08rem] leading-[1.95] text-navy/90 [text-wrap:pretty] sm:text-[1.12rem] ${
                     index === 0
                       ? "first-letter:float-left first-letter:mr-2 first-letter:font-display first-letter:text-[3.1rem] first-letter:leading-[0.82] first-letter:text-plum"
                       : ""

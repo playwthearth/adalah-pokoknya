@@ -24,10 +24,10 @@ export function MiniPlayer({ onOpenPlaylist }: MiniPlayerProps) {
         />
       </div>
 
-      <div className="mx-auto flex h-[64px] max-w-6xl items-center gap-3 px-4 sm:gap-5 sm:px-8">
+      <div className="mx-auto flex h-[64px] max-w-6xl items-center gap-2.5 px-3 sm:gap-5 sm:px-8">
         <span
           aria-hidden="true"
-          className={`relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${
+          className={`relative hidden h-9 w-9 shrink-0 items-center justify-center rounded-full sm:flex ${
             isPlaying ? "vinyl-spin" : ""
           }`}
         >
@@ -39,7 +39,7 @@ export function MiniPlayer({ onOpenPlaylist }: MiniPlayerProps) {
           type="button"
           onClick={toggle}
           aria-label={isPlaying ? t.playlist.pause : t.playlist.play}
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-plum/40 text-navy transition-colors hover:border-plum hover:bg-navy hover:text-mist"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-plum/40 text-navy transition-colors hover:border-plum hover:bg-navy hover:text-mist"
         >
           {isPlaying ? (
             <Pause size={13} strokeWidth={1.5} fill="currentColor" />
@@ -56,6 +56,10 @@ export function MiniPlayer({ onOpenPlaylist }: MiniPlayerProps) {
             {current?.artist ?? "—"} · {formatDuration(progress)}
           </p>
         </div>
+
+        <span className="hidden shrink-0 font-mono text-[9px] tabular-nums text-muted-strong sm:inline">
+          {formatDuration(duration)}
+        </span>
 
         <button
           type="button"
@@ -80,7 +84,7 @@ export function MiniPlayer({ onOpenPlaylist }: MiniPlayerProps) {
           type="button"
           onClick={onOpenPlaylist}
           aria-label={t.playlist.openPlayer}
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center border border-line/80 text-muted-strong transition-colors hover:border-navy/30 hover:text-ink sm:hidden"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center border border-line/80 text-muted-strong transition-colors hover:border-navy/30 hover:text-ink sm:hidden"
         >
           <ListMusic size={15} strokeWidth={1.5} />
         </button>

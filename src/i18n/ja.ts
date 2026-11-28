@@ -265,6 +265,7 @@ export const ja: Dict = {
     next: "次の曲",
     previous: "前の曲",
     volume: "音量",
+    seek: "曲内を移動",
     trackError: "この曲を読み込めませんでした。",
     placeholderNote:
       "まずは十曲。あなたの曲もここに置けます — 追加した曲はふたりのものになります。",

@@ -266,6 +266,7 @@ export const id: Dict = {
     next: "Lagu berikutnya",
     previous: "Lagu sebelumnya",
     volume: "Volume",
+    seek: "Geser di dalam lagu",
     trackError: "Lagu ini tidak dapat dimuat.",
     placeholderNote:
       "Sepuluh lagu untuk memulai, dan ruang untuk lagumu sendiri — apa pun yang kamu tambahkan tinggal di sini untuk kalian berdua.",

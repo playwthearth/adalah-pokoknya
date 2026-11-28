@@ -32,3 +32,6 @@ dist-ssr
 # Local scratch: screenshots, one-off scripts (may contain test credentials)
 artifacts/
 .cloud-attachments/
+
+.vercel
+.env*

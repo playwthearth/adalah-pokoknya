@@ -6,9 +6,7 @@ import { EnvelopeIntro } from "../components/EnvelopeIntro";
 import { LetterCard } from "../components/LetterCard";
 import { LetterEditor } from "../components/LetterEditor";
 import { LetterReader } from "../components/LetterReader";
-import { Plate } from "../components/Plate";
 import { SectionHeader } from "../components/SectionHeader";
-import { art } from "../data/art";
 import { letters as keptLetters } from "../data/letters";
 import { storageKeys } from "../data/site";
 import { useAuth } from "../hooks/useAuth";
@@ -161,7 +159,7 @@ export function Letters() {
   const narrowed = searching || filter !== "all" || favoritesOnly;
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+    <div className="page">
       <SectionHeader
         eyebrow={t.letters.eyebrow}
         title={t.letters.title}
@@ -207,11 +205,7 @@ export function Letters() {
             type="button"
             onClick={() => setFavoritesOnly((current) => !current)}
             aria-pressed={favoritesOnly}
-            className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-4 font-mono text-[9px] uppercase tracking-[0.16em] transition-colors ${
-              favoritesOnly
-                ? "border-plum bg-plum/10 text-plum"
-                : "border-line/80 text-navy/65 hover:border-plum/40 hover:text-plum"
-            }`}
+            className="chip min-h-11"
           >
             <Bookmark
               size={12}
@@ -220,18 +214,10 @@ export function Letters() {
               fill={favoritesOnly ? "currentColor" : "none"}
             />
             {t.letters.favoritesOnly}
-            <span className="tabular-nums text-[8px] opacity-70">
-              {String(favorites.ids.size).padStart(2, "0")}
+            <span className="chip-count tabular-nums">
+              {favorites.loading ? "··" : String(favorites.ids.size).padStart(2, "0")}
             </span>
           </button>
-
-          <Plate
-            src={art.scarf}
-            caption="you, looking away."
-            tilt="2deg"
-            tape
-            className="hidden w-24 xl:block"
-          />
 
           <button
             type="button"
@@ -258,20 +244,12 @@ export function Letters() {
               type="button"
               onClick={() => setFilter(item.key)}
               aria-pressed={isActive}
-              className={`group relative inline-flex min-h-9 items-baseline gap-1.5 pb-1 font-mono text-[10px] uppercase tracking-[0.18em] transition-colors ${
-                isActive ? "text-ink" : "text-navy/55 hover:text-navy"
-              }`}
+              className="chip min-h-9"
             >
               {item.label}
-              <span className={`text-[8px] ${isActive ? "text-plum" : "text-muted-strong"}`}>
+              <span className="chip-count tabular-nums">
                 {String(item.count).padStart(2, "0")}
               </span>
-              <span
-                aria-hidden="true"
-                className={`absolute inset-x-0 -bottom-[5px] h-px origin-left bg-navy transition-transform duration-300 ${
-                  isActive ? "scale-x-100" : "scale-x-0 group-hover:scale-x-100"
-                }`}
-              />
             </button>
           );
         })}
@@ -321,12 +299,20 @@ export function Letters() {
             <div key={row} className="h-32 animate-pulse border border-line/60 bg-surface/30" />
           ))}
         </div>
+      ) : favorites.loading && favoritesOnly ? (
+        // The bookmarks are still being read: an empty shelf here would be a lie.
+        <div className="mt-8 space-y-3" aria-busy="true" aria-live="polite">
+          {[0, 1].map((row) => (
+            <div key={row} className="h-32 animate-pulse border border-line/60 bg-surface/30" />
+          ))}
+        </div>
       ) : visible.length === 0 ? (
         <div className="mt-8">
           {narrowed ? (
-            <div className="space-y-4">
-              <EmptyState title={t.letters.searchEmpty} hint={t.letters.searchEmptyHint} />
-              <div className="flex justify-center">
+            <EmptyState
+              title={t.letters.searchEmpty}
+              hint={t.letters.searchEmptyHint}
+              action={
                 <button
                   type="button"
                   onClick={resetAll}
@@ -334,8 +320,8 @@ export function Letters() {
                 >
                   {t.letters.searchClear}
                 </button>
-              </div>
-            </div>
+              }
+            />
           ) : favoritesOnly ? (
             <EmptyState title={t.letters.noFavorites} hint={t.letters.noFavoritesHint} />
           ) : (
@@ -357,7 +343,7 @@ export function Letters() {
                 <span className="serial">{String(items.length).padStart(2, "0")}</span>
               </div>
 
-              <ol className="mt-4 space-y-3">
+              <ol className="mt-5 space-y-4">
                 {items.map((letter) => (
                   <li key={letter.id}>
                     <LetterCard

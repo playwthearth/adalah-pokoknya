@@ -156,7 +156,7 @@ export function Settings() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl px-5 py-10 sm:px-8 sm:py-14">
+    <div className="page max-w-4xl">
       <SectionHeader
         eyebrow={t.settings.eyebrow}
         title={t.settings.title}
@@ -179,7 +179,7 @@ export function Settings() {
             <button
               type="button"
               onClick={() => void signOut()}
-              className="inline-flex items-center gap-2 border border-line px-4 py-2.5 text-[10px] uppercase tracking-[0.18em] text-navy/70 transition-colors hover:border-navy/40 hover:text-ink"
+              className="inline-flex min-h-11 items-center gap-2 border border-line px-4 text-[10px] uppercase tracking-[0.18em] text-navy/70 transition-colors hover:border-navy/40 hover:text-ink"
             >
               <LogOut size={12} strokeWidth={1.5} aria-hidden="true" />
               {t.settings.signOut}
@@ -221,7 +221,7 @@ export function Settings() {
                       <button
                         type="button"
                         onClick={() => void removeMember(member.email)}
-                        className="btn-quiet hover:text-ember"
+                        className="btn-quiet min-h-11 px-2 hover:text-ember"
                       >
                         <Trash2 size={12} strokeWidth={1.5} aria-hidden="true" />
                         {t.settings.peopleRemove}
@@ -249,7 +249,7 @@ export function Settings() {
                 <button
                   type="submit"
                   disabled={memberBusy || !memberEmail.trim()}
-                  className="inline-flex items-center gap-2 border border-navy/70 px-4 py-2.5 text-[10px] uppercase tracking-[0.18em] text-navy transition-colors hover:bg-navy hover:text-mist disabled:cursor-not-allowed disabled:opacity-50"
+                  className="inline-flex min-h-11 items-center gap-2 border border-navy/70 px-4 text-[10px] uppercase tracking-[0.18em] text-navy transition-colors hover:bg-navy hover:text-mist disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   <Plus size={12} strokeWidth={1.5} aria-hidden="true" />
                   {memberBusy ? t.settings.peopleAdding : t.settings.peopleAdd}
@@ -357,7 +357,7 @@ export function Settings() {
             <button
               type="button"
               onClick={handleReset}
-              className={`inline-flex items-center gap-2 border px-4 py-2.5 text-[10px] uppercase tracking-[0.18em] transition-colors ${
+              className={`inline-flex min-h-11 items-center gap-2 border px-4 text-[10px] uppercase tracking-[0.18em] transition-colors ${
                 confirming
                   ? "border-ember bg-ember text-mist hover:bg-ember/90"
                   : "border-line text-navy/70 hover:border-navy/40 hover:text-ink"

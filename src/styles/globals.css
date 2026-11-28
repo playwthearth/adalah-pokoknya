@@ -144,11 +144,34 @@
 }
 
 @layer components {
+  /* The room every page is built in: one measure, one set of margins. */
+  .page {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding: 2.5rem 1.25rem 3.5rem;
+  }
+  @media (min-width: 640px) {
+    .page {
+      padding: 3.5rem 2rem 4.5rem;
+    }
+  }
+
+  /* Sections inside a page share the same beat, so pages feel related. */
+  .page-section {
+    margin-top: 3rem;
+  }
+  @media (min-width: 640px) {
+    .page-section {
+      margin-top: 4rem;
+    }
+  }
+
   .label {
     font-family: var(--font-mono);
-    font-size: 0.625rem;
-    line-height: 1;
-    letter-spacing: 0.2em;
+    font-size: 0.6875rem;
+    line-height: 1.1;
+    letter-spacing: 0.18em;
     text-transform: uppercase;
     color: var(--color-muted-strong);
   }
@@ -157,11 +180,49 @@
   .serial {
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
-    font-size: 0.5625rem;
+    font-size: 0.625rem;
     line-height: 1;
-    letter-spacing: 0.24em;
+    letter-spacing: 0.22em;
     text-transform: uppercase;
     color: var(--color-muted-strong);
+  }
+
+  /* One filter control everywhere: a quiet pill that fills when chosen. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.25rem;
+    padding: 0.4rem 0.875rem;
+    border: 1px solid color-mix(in srgb, var(--color-periwinkle) 62%, transparent);
+    border-radius: 999px;
+    background-color: transparent;
+    font-family: var(--font-mono);
+    font-size: 0.625rem;
+    line-height: 1;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-navy);
+    transition:
+      color 240ms ease,
+      background-color 240ms ease,
+      border-color 240ms ease;
+  }
+  .chip:hover {
+    border-color: color-mix(in srgb, var(--color-plum) 55%, transparent);
+    background-color: color-mix(in srgb, var(--color-lavender) 32%, transparent);
+    color: var(--color-ink);
+  }
+  .chip[aria-pressed="true"],
+  .chip[data-active="true"] {
+    border-color: var(--color-navy);
+    background-color: var(--color-navy);
+    color: var(--color-mist);
+  }
+  .chip .chip-count {
+    font-size: 0.5625rem;
+    letter-spacing: 0.08em;
+    opacity: 0.65;
   }
 
   /* A sheet of white paper laid on the page. No gloss, no glass — a hairline

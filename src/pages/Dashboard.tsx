@@ -134,8 +134,8 @@ export function Dashboard({ onNavigate }: DashboardProps) {
   ];
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
-      <section className="relative grid gap-10 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-14">
+    <div className="page">
+      <section className="relative grid gap-9 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start lg:gap-12">
         <VineLines className="pointer-events-none absolute -right-6 -top-16 hidden h-[300px] w-[180px] text-periwinkle/40 xl:block" />
         <div className="hero-halo">
           <p className="label flex items-center gap-2.5">
@@ -143,7 +143,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
             {t.dashboard.eyebrow}
           </p>
 
-          <h1 className="mt-7 min-h-[2.4em] font-display text-[clamp(2rem,5vw,3.5rem)] font-extralight leading-[1.08] text-ink">
+          <h1 className="mt-6 min-h-[1.2em] font-display text-[clamp(2rem,5vw,3.4rem)] font-extralight leading-[1.08] text-ink">
             <TypingText
               text={t.dashboard.greeting[greetingKey(now.getHours())](name)}
               speed={38}
@@ -151,31 +151,31 @@ export function Dashboard({ onNavigate }: DashboardProps) {
             />
           </h1>
 
-          <p className="jp mt-3 text-sm tracking-[0.32em] text-muted-strong">{t.dashboard.jp}</p>
-          <p className="mt-6 max-w-lg text-[13px] leading-loose text-muted-strong">
+          <p className="jp mt-2.5 text-sm tracking-[0.32em] text-muted-strong">{t.dashboard.jp}</p>
+          <p className="mt-4 max-w-lg text-[13.5px] leading-[1.9] text-muted-strong">
             {t.dashboard.intro}
           </p>
 
           {/* Two prints from the archive, left on the desk for today. */}
-          <div className="mt-8 flex items-start gap-4 sm:gap-5">
+          <div className="mt-6 flex items-start gap-4">
             <Plate
               src={art.winter}
               caption="winter, together."
               tilt="-2deg"
               tape
-              className="w-[42%] max-w-[180px]"
+              className="w-[42%] max-w-[156px]"
             />
             <Plate
               src={art.faces}
               caption="so close."
               tilt="1.6deg"
-              className="mt-6 w-[42%] max-w-[180px]"
+              className="mt-5 w-[42%] max-w-[156px]"
             />
           </div>
         </div>
 
         <Reveal delay={0.15} className="lg:pt-1">
-          <aside className="surface hud-grid h-full p-6">
+          <aside className="surface hud-grid h-full p-6 sm:p-7">
             <CornerTicks className="inset-0" />
             <div className="flex items-center justify-between">
               <p className="label">{t.dashboard.nowLabel}</p>
@@ -186,13 +186,24 @@ export function Dashboard({ onNavigate }: DashboardProps) {
               </span>
             </div>
 
-            <Clock className="mt-5" size="lg" showDate />
+            <Clock className="mt-4" size="lg" showDate />
 
-            <dl className="mt-7 divide-y divide-line/60 border-t border-line/60">
-              {systemRows.map(([label, value]) => (
-                <div key={label} className="flex items-center justify-between gap-4 py-2.5">
-                  <dt className="label">{label}</dt>
-                  <dd className="font-mono text-[10px] uppercase tracking-[0.18em] text-navy/75">
+            <div className="mt-6 flex items-center gap-2.5 border-t border-line/60 pt-4">
+              <span aria-hidden="true" className="signal-dot h-1.5 w-1.5 rounded-full bg-ember/80" />
+              <p className="label text-[10px] tracking-[0.22em] text-navy/70">
+                {t.dashboard.system.statusLabel}
+              </p>
+              <span aria-hidden="true" className="h-px flex-1 bg-line/60" />
+              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-navy/75">
+                {t.dashboard.system.statusValue}
+              </p>
+            </div>
+
+            <dl className="mt-1 divide-y divide-line/60">
+              {systemRows.slice(1).map(([label, value]) => (
+                <div key={label} className="flex items-baseline justify-between gap-4 py-3">
+                  <dt className="label text-[10px] tracking-[0.16em]">{label}</dt>
+                  <dd className="text-right font-mono text-[11px] uppercase tracking-[0.14em] text-navy/85">
                     {value}
                   </dd>
                 </div>
@@ -202,9 +213,9 @@ export function Dashboard({ onNavigate }: DashboardProps) {
         </Reveal>
       </section>
 
-      <section className="mt-12 grid gap-5 sm:mt-16 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+      <section className="page-section grid gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <Reveal>
-          <div className="surface hover-lift group relative flex h-full flex-col justify-between p-7 sm:p-9">
+          <div className="surface hover-lift group relative flex h-full flex-col justify-between overflow-hidden p-7 sm:p-8">
             <CornerTicks className="inset-0" />
             <div className="flex items-center justify-between">
               <p className="label">{t.dashboard.daily.label}</p>
@@ -213,21 +224,26 @@ export function Dashboard({ onNavigate }: DashboardProps) {
               </span>
             </div>
 
-            <blockquote className="mt-9 min-h-[5.5rem]">
+            <span
+              aria-hidden="true"
+              className="absolute inset-y-6 left-0 w-[2px] bg-gradient-to-b from-ember/50 via-periwinkle/60 to-transparent"
+            />
+
+            <blockquote className="mt-7 pl-5 sm:pl-6">
               <span
                 aria-hidden="true"
-                className="inline-block font-display text-2xl text-ember/60 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-translate-y-0.5 group-hover:text-ember/90"
+                className="inline-block font-display text-2xl leading-none text-ember/60 transition-colors duration-700 group-hover:text-ember/90"
               >
                 “
               </span>
-              <p className="mt-2 font-serif text-[1.35rem] italic leading-snug text-ink sm:text-[1.65rem]">
+              <p className="mt-1 font-serif text-[1.45rem] italic leading-[1.45] text-ink sm:text-[1.75rem]">
                 <TypingText text={dailyMessage} speed={26} delay={600} />
               </p>
             </blockquote>
 
-            <div className="mt-7 flex items-center gap-3">
+            <div className="mt-7 flex items-center gap-3 pl-5 sm:pl-6">
               <span aria-hidden="true" className="h-px w-8 bg-ember/70" />
-              <span className="label text-[10px] tracking-[0.24em] text-muted-strong">
+              <span className="label text-[10px] tracking-[0.22em] text-muted-strong">
                 {t.dashboard.daily.signature}
               </span>
             </div>
@@ -238,21 +254,33 @@ export function Dashboard({ onNavigate }: DashboardProps) {
           <div className="surface h-full p-7">
             <p className="label">{t.dashboard.together.label}</p>
 
-            <div className="mt-5 flex items-end gap-3">
+            <div className="mt-4 flex items-baseline gap-3">
               <CountUp
                 value={days}
-                className="font-display text-6xl font-extralight leading-none tabular-nums text-ink"
+                className="font-display text-[3.75rem] font-extralight leading-none tabular-nums text-ink"
               />
-              <span className="pb-1.5 text-[11px] uppercase tracking-[0.2em] text-muted-strong">
+              <span className="pb-1 text-[11px] uppercase tracking-[0.2em] text-muted-strong">
                 {t.dashboard.together.days}
               </span>
             </div>
-            <p className="mt-2 font-mono text-[11px] tabular-nums tracking-[0.12em] text-muted-strong">
-              {hours} {t.dashboard.together.hours} · {minutes} {t.dashboard.together.minutes}
-            </p>
-            <p className="label mt-4 text-[9px]">
+            <p className="label mt-3 text-[9px]">
               {t.dashboard.together.since(formatDate(settings.startDate, locale))}
             </p>
+
+            <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-line/60 pt-4">
+              <div>
+                <dt className="label text-[9px]">{t.dashboard.together.hours}</dt>
+                <dd className="mt-1 font-display text-2xl font-light tabular-nums text-navy">
+                  {String(hours).padStart(2, "0")}
+                </dd>
+              </div>
+              <div>
+                <dt className="label text-[9px]">{t.dashboard.together.minutes}</dt>
+                <dd className="mt-1 font-display text-2xl font-light tabular-nums text-navy">
+                  {String(minutes).padStart(2, "0")}
+                </dd>
+              </div>
+            </dl>
 
             <div className="mt-6 border-t border-line/60 pt-5">
               <p className="label">{t.dashboard.anniversary.label}</p>
@@ -267,7 +295,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
         </Reveal>
       </section>
 
-      <section className="mt-12 sm:mt-16">
+      <section className="page-section">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <p className="label">{t.notes.latest}</p>
           <button
@@ -335,7 +363,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
         )}
       </section>
 
-      <section className="mt-12 sm:mt-16">
+      <section className="page-section">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
           <p className="label">{t.dashboard.quick.label}</p>
           <p className="text-xs text-muted-strong">{t.dashboard.quick.subtitle}</p>
@@ -361,7 +389,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
                       0{index + 1}
                     </span>
                   </span>
-                  <span className="mt-9 block">
+                  <span className="mt-7 block">
                     <span className="flex items-center justify-between gap-2">
                       <span className="font-display text-base font-light text-ink">
                         {link.title}
