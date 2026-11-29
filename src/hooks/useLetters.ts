@@ -26,6 +26,8 @@ export interface LetterDraft {
   category: LetterCategory;
   /** ISO date, e.g. "2026-11-27". */
   date: string;
+  /** ISO date the letter stays tied shut until; "" means it is open. */
+  sealedUntil: string;
   /**
    * The language it was written in. The words are kept exactly as typed and
    * stand in for every language, rather than inventing translations.
@@ -45,6 +47,7 @@ interface LetterRow {
   body: string;
   category: LetterCategory;
   letter_date: string;
+  sealed_until: string | null;
   language: Language;
   image_path: string | null;
   decor: unknown;
@@ -52,7 +55,7 @@ interface LetterRow {
 }
 
 const COLUMNS =
-  "id, title, body, category, letter_date, language, image_path, decor, created_by";
+  "id, title, body, category, letter_date, sealed_until, language, image_path, decor, created_by";
 
 /** Signed links, so polling cannot make the same photo download again. */
 type SignedCache = Map<string, { url: string; expires: number }>;
@@ -68,6 +71,7 @@ function toLetter(row: LetterRow, image: string | null): Letter {
     content: inEveryLanguage(row.body),
     category: row.category,
     date: row.letter_date,
+    sealedUntil: row.sealed_until ?? null,
     added: true,
     authorId: row.created_by,
     image,
@@ -278,6 +282,7 @@ export function useLetters(): LettersValue {
           body: draft.body.trim(),
           category: draft.category,
           letter_date: draft.date,
+          sealed_until: draft.sealedUntil || null,
           language: draft.language,
           image_path: path,
           decor: draft.decor,
@@ -312,6 +317,7 @@ export function useLetters(): LettersValue {
         body: draft.body.trim(),
         category: draft.category,
         letter_date: draft.date,
+        sealed_until: draft.sealedUntil || null,
         language: draft.language,
         decor: draft.decor,
       };

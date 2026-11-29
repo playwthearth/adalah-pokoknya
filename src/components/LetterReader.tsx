@@ -6,8 +6,9 @@ import { dictionaries } from "../i18n";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import { useLanguage } from "../hooks/useLanguage";
 import type { Letter } from "../types";
-import { formatDate } from "../utils/format";
+import { formatDate, formatShortDate } from "../utils/format";
 import { letterIdentity } from "../utils/identity";
+import { daysUntil, isSealed } from "../utils/seal";
 import { DecorCollage, StampMark } from "./LetterDecor";
 
 interface LetterReaderProps {
@@ -25,6 +26,8 @@ interface LetterReaderProps {
   canDelete: boolean;
   onEdit?: () => void;
   onDelete: () => Promise<void>;
+  /** Today in the shared zone, so a sealed letter opens on the same morning. */
+  today: string;
 }
 
 /**
@@ -47,6 +50,7 @@ export function LetterReader({
   canDelete,
   onEdit,
   onDelete,
+  today,
 }: LetterReaderProps) {
   const { t, language, locale } = useLanguage();
   const reduceMotion = useReducedMotion();
@@ -64,6 +68,9 @@ export function LetterReader({
   // as a stray letter rather than as a flourish.
   const showDropCap = paragraphs.length > 1 || (paragraphs[0]?.length ?? 0) > 120;
   const writtenIn = letter.language && letter.language !== language;
+  // While the sheet is tied the words are not on it at all, only the knot.
+  const sealed = isSealed(letter.sealedUntil, today);
+  const sealDays = sealed && letter.sealedUntil ? daysUntil(letter.sealedUntil, today) : 0;
 
   useEffect(() => {
     const original = document.body.style.overflow;
@@ -229,58 +236,83 @@ export function LetterReader({
               )}
             </div>
 
-            <h2
-              id="letter-reader-title"
-              className="mt-6 font-display text-[clamp(1.9rem,4.4vw,2.6rem)] leading-[1.1] text-ink"
-            >
-              {letter.title[language]}
-            </h2>
-
-            {collage.length > 0 && <DecorCollage items={collage} className="mt-6" />}
-
-            {letter.image && (
-              <figure className="mt-8">
-                {/* A print mounted on the sheet: wide enough to read, centred so
-                    it never leaves a lopsided gap, and never cropped. */}
-                <span className="polaroid mx-auto block w-full max-w-[32rem]">
-                  <img
-                    src={letter.image}
-                    alt={t.letters.photoAlt}
-                    loading="lazy"
-                    decoding="async"
-                    onLoad={measure}
-                    className="block h-auto max-h-[42vh] w-full object-contain"
-                  />
-                </span>
-              </figure>
-            )}
-
-            <div className="mt-8 max-w-[62ch] space-y-4">
-              {paragraphs.map((paragraph, index) => (
-                <p
-                  key={index}
-                  className={`letter-body text-[1.08rem] leading-[1.95] text-navy/90 [text-wrap:pretty] sm:text-[1.12rem] ${
-                    index === 0 && showDropCap
-                      ? "id-dropcap first-letter:float-left first-letter:mr-2 first-letter:font-display first-letter:text-[3.1rem] first-letter:leading-[0.82]"
-                      : ""
-                  }`}
+            {sealed ? (
+              /* The reader refuses to open it: no title, no photograph, no
+                 words — a knot and the morning it comes free. */
+              <div className="mt-10 flex flex-col items-center border-y border-line/60 px-2 py-10 text-center">
+                <span aria-hidden="true" className="knot knot-lg text-plum/70" />
+                <h2
+                  id="letter-reader-title"
+                  className="mt-7 font-display text-[clamp(1.5rem,3.4vw,2rem)] leading-tight text-ink"
                 >
-                  {paragraph}
+                  {t.letters.sealedReaderTitle}
+                </h2>
+                <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-strong">
+                  {t.letters.sealCountdown(sealDays)}
                 </p>
-              ))}
-            </div>
+                <p className="mt-4 max-w-[32ch] text-[13px] leading-relaxed text-navy/70">
+                  {t.letters.sealedHint}
+                </p>
+                <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.14em] text-plum/80">
+                  {t.letters.sealedUntil(formatShortDate(letter.sealedUntil ?? "", locale))}
+                </p>
+              </div>
+            ) : (
+              <>
+                <h2
+                  id="letter-reader-title"
+                  className="mt-6 font-display text-[clamp(1.9rem,4.4vw,2.6rem)] leading-[1.1] text-ink"
+                >
+                  {letter.title[language]}
+                </h2>
 
-            <span
-              aria-hidden="true"
-              className="mt-9 block h-px w-16 bg-gradient-to-r from-periwinkle to-transparent"
-            />
+                {collage.length > 0 && <DecorCollage items={collage} className="mt-6" />}
 
-            <div className="mt-6 flex items-center justify-end gap-3">
-              <p className="label">{t.letters.from}</p>
-              <span className="id-deep font-serif text-[15px] italic tracking-[0.06em]">
-                {t.letters.signoff}
-              </span>
-            </div>
+                {letter.image && (
+                  <figure className="mt-8">
+                    {/* A print mounted on the sheet: wide enough to read, centred so
+                    it never leaves a lopsided gap, and never cropped. */}
+                    <span className="polaroid mx-auto block w-full max-w-[32rem]">
+                      <img
+                        src={letter.image}
+                        alt={t.letters.photoAlt}
+                        loading="lazy"
+                        decoding="async"
+                        onLoad={measure}
+                        className="block h-auto max-h-[42vh] w-full object-contain"
+                      />
+                    </span>
+                  </figure>
+                )}
+
+                <div className="mt-8 max-w-[62ch] space-y-4">
+                  {paragraphs.map((paragraph, index) => (
+                    <p
+                      key={index}
+                      className={`letter-body text-[1.08rem] leading-[1.95] text-navy/90 [text-wrap:pretty] sm:text-[1.12rem] ${
+                        index === 0 && showDropCap
+                          ? "id-dropcap first-letter:float-left first-letter:mr-2 first-letter:font-display first-letter:text-[3.1rem] first-letter:leading-[0.82]"
+                          : ""
+                      }`}
+                    >
+                      {paragraph}
+                    </p>
+                  ))}
+                </div>
+
+                <span
+                  aria-hidden="true"
+                  className="mt-9 block h-px w-16 bg-gradient-to-r from-periwinkle to-transparent"
+                />
+
+                <div className="mt-6 flex items-center justify-end gap-3">
+                  <p className="label">{t.letters.from}</p>
+                  <span className="id-deep font-serif text-[15px] italic tracking-[0.06em]">
+                    {t.letters.signoff}
+                  </span>
+                </div>
+              </>
+            )}
 
             <p className="caption mt-4 text-[13px] text-muted-strong">
               {t.letters.position(position.index, position.total)}

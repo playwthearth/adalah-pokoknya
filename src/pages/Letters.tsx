@@ -13,7 +13,11 @@ import { useAuth } from "../hooks/useAuth";
 import { useFavorites } from "../hooks/useFavorites";
 import { useLanguage } from "../hooks/useLanguage";
 import { useLetters } from "../hooks/useLetters";
+import { useNow } from "../hooks/useNow";
+import { useSettings } from "../hooks/useSettings";
 import type { Letter, LetterCategory } from "../types";
+import { zonedDateKey } from "../utils/format";
+import { isSealed } from "../utils/seal";
 
 type Filter = "all" | LetterCategory;
 
@@ -26,6 +30,11 @@ export function Letters() {
   const { added, hidden, loading, error, refresh, addLetter, editLetter, deleteLetter } =
     useLetters();
   const favorites = useFavorites();
+  const { settings } = useSettings();
+  // Both people read the same morning: a seal follows the shared zone, not
+  // whichever clock the device happens to be set to.
+  const now = useNow(60_000);
+  const today = zonedDateKey(now, settings.timezone);
 
   const [filter, setFilter] = useState<Filter>("all");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
@@ -61,9 +70,11 @@ export function Letters() {
         if (favoritesOnly && !favorites.ids.has(letter.id)) return false;
         if (!needle) return true;
         // Titles, words and collection names — in every language the letter holds.
+        // A sealed letter is findable by its title only: its words are not out yet.
+        const sealed = isSealed(letter.sealedUntil, today);
         const haystack = [
           ...Object.values(letter.title),
-          ...Object.values(letter.content),
+          ...(sealed ? [] : Object.values(letter.content)),
           t.letters.categories[letter.category],
           letter.category,
         ]
@@ -71,7 +82,7 @@ export function Letters() {
           .toLowerCase();
         return haystack.includes(needle);
       }),
-    [sorted, filter, favoritesOnly, favorites.ids, needle, t.letters.categories],
+    [sorted, filter, favoritesOnly, favorites.ids, needle, t.letters.categories, today],
   );
 
   /** One running number per letter, across the year headings. */
@@ -120,9 +131,15 @@ export function Letters() {
 
   const openLetter = useCallback(
     (id: string) => {
+      // A sealed letter has no envelope to unfold: it goes straight to the knot.
+      const letter = sorted.find((item) => item.id === id);
+      if (letter && isSealed(letter.sealedUntil, today)) {
+        setOpenId(id);
+        return;
+      }
       showLetter(id);
     },
-    [showLetter],
+    [showLetter, sorted, today],
   );
 
   const step = (delta: number) => {
@@ -352,6 +369,7 @@ export function Letters() {
                       onOpen={() => openLetter(letter.id)}
                       isFavorite={favorites.isFavorite(letter.id)}
                       onToggleFavorite={() => void favorites.toggle(letter.id)}
+                      today={today}
                     />
                   </li>
                 ))}
@@ -375,6 +393,7 @@ export function Letters() {
           canDelete={!active.added || active.authorId === userId}
           onEdit={() => startEditing(active)}
           onDelete={() => deleteLetter(active)}
+          today={today}
         />
       )}
 

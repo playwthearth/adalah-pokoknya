@@ -460,6 +460,10 @@ begin
 end
 $$;
 
+-- A letter can be tied shut until a date: the archive shows the sheet tied,
+-- the reader refuses to open it, and it opens on its own that morning.
+alter table public.letters add column if not exists sealed_until date;
+
 alter table public.letters enable row level security;
 
 grant select, insert, update, delete on public.letters to authenticated;

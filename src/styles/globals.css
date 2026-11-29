@@ -1107,3 +1107,84 @@ input[type="range"].range:disabled {
 .note-seal--square {
   border-radius: 2px;
 }
+
+/* The knot a sealed letter is tied with: two squares turned on their corner,
+   so the tie reads as string rather than as an icon. */
+.knot {
+  position: relative;
+  display: inline-block;
+  height: 0.6rem;
+  width: 0.6rem;
+  flex: none;
+  border: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+.knot::after {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  border: 1px solid currentColor;
+  opacity: 0.5;
+}
+.knot-lg {
+  height: 1.15rem;
+  width: 1.15rem;
+}
+.knot-lg::after {
+  inset: 3px;
+}
+
+/* ═══ Movement on the landing of the day ════════════════════════════════
+   Only transform and opacity, and `backwards` rather than `both`: the sheet
+   is never left carrying the animation's transform, so a hover can still
+   move it. Everything here switches off when the reader asks for less. */
+@keyframes settle-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.settle {
+  animation: settle-in 900ms var(--ease-soft) backwards;
+}
+
+/* The rule between the two voices draws itself across the column. */
+@keyframes rule-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+.rule-draw {
+  transform-origin: left center;
+  animation: rule-draw 1300ms var(--ease-soft) 420ms backwards;
+}
+
+/* A print picked up and set back down — only where there is a cursor, so a
+   touch device never pays for a state it cannot reach. */
+@media (hover: hover) and (pointer: fine) {
+  .print-lift {
+    transition: transform 520ms var(--ease-soft);
+  }
+  .print-lift:hover {
+    transform: translateY(-5px) scale(1.012);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settle,
+  .rule-draw {
+    animation: none;
+  }
+  .print-lift,
+  .print-lift:hover {
+    transition: none;
+    transform: none;
+  }
+}

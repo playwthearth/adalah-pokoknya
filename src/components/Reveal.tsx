@@ -1,6 +1,15 @@
 import { motion, useReducedMotion } from "framer-motion";
 import type { ReactNode } from "react";
 
+/**
+ * A viewport-sized blur is the one thing a phone GPU resents on every scroll, so
+ * a narrow screen keeps the fade and the lift and drops the filter. Read once,
+ * like the page transition: an entrance does not need to re-decide its shape
+ * when a window is dragged about mid-scroll.
+ */
+const canBlurReveal =
+  typeof window !== "undefined" && !window.matchMedia("(max-width: 639px)").matches;
+
 interface RevealProps {
   children: ReactNode;
   className?: string;
@@ -18,12 +27,13 @@ export function Reveal({
   immediate = false,
 }: RevealProps) {
   const reduceMotion = useReducedMotion();
+  const plain = reduceMotion || !canBlurReveal;
   const hidden = {
     opacity: 0,
-    y: reduceMotion ? 0 : distance,
-    filter: reduceMotion ? "blur(0px)" : "blur(6px)",
+    y: plain ? 0 : distance,
+    ...(plain ? {} : { filter: "blur(6px)" }),
   };
-  const visible = { opacity: 1, y: 0, filter: "blur(0px)" };
+  const visible = { opacity: 1, y: 0, ...(plain ? {} : { filter: "blur(0px)" }) };
 
   return (
     <motion.div

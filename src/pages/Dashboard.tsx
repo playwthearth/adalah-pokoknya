@@ -141,7 +141,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
 
   return (
     <div className="page">
-      <section className="duet-ground relative grid gap-9 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start lg:gap-12">
+      <section className="duet-ground relative grid gap-9 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-stretch lg:gap-12">
         <VineLines className="pointer-events-none absolute -right-6 -top-16 hidden h-[300px] w-[180px] text-periwinkle/40 xl:block" />
         <div className="hero-halo">
           <p className="label flex items-center gap-2.5">
@@ -158,67 +158,106 @@ export function Dashboard({ onNavigate }: DashboardProps) {
           </h1>
 
           <p className="jp mt-2.5 text-sm tracking-[0.32em] text-muted-strong">{t.dashboard.jp}</p>
-          <p className="mt-4 max-w-lg text-[13.5px] leading-[1.9] text-muted-strong">
+          {/* A measure the sentence can end in, instead of one orphaned word. */}
+          <p className="mt-4 max-w-[46ch] text-[13.5px] leading-[1.9] text-muted-strong">
             {t.dashboard.intro}
           </p>
 
-          {/* Two prints from the archive, left on the desk for today. */}
-          <div className="mt-6 flex items-start gap-4">
-            <Plate
-              src={art.winter}
-              caption="winter, together."
-              tilt="-2deg"
-              tape
-              className="identity id-subaru w-[42%] max-w-[156px]"
-            />
-            <Plate
-              src={art.faces}
-              caption="so close."
-              tilt="1.6deg"
-              tape
-              className="identity id-saku mt-5 w-[42%] max-w-[156px]"
-            />
+          {/* Two prints from the archive, left on the desk for today. They sit
+              on one baseline, the smaller one nudged up, so the pair reads as
+              placed rather than as two images that happen to be next to each
+              other. */}
+          <div className="mt-7 flex items-end gap-4">
+            <div
+              className="settle print-lift mb-3 w-[42%] max-w-[156px]"
+              style={{ animationDelay: "140ms" }}
+            >
+              <Plate
+                src={art.winter}
+                caption="winter, together."
+                tilt="-2deg"
+                tape
+                className="identity id-subaru w-full"
+              />
+            </div>
+            <div
+              className="settle print-lift w-[42%] max-w-[156px]"
+              style={{ animationDelay: "300ms" }}
+            >
+              <Plate
+                src={art.faces}
+                caption="so close."
+                tilt="1.6deg"
+                tape
+                className="identity id-saku w-full"
+              />
+            </div>
           </div>
-          <div aria-hidden="true" className="duet-rule mt-6 max-w-sm opacity-80" />
+          {/* The two voices meet here, across the whole column, rather than
+              stopping in mid-air under the prints. */}
+          <div aria-hidden="true" className="duet-rule rule-draw mt-7 opacity-80" />
         </div>
 
-        <Reveal delay={0.15} className="lg:pt-1">
-          <aside className="identity id-saku surface hud-grid id-hair h-full p-6 sm:p-7">
+        {/* The panel is on the first screen, so it settles on arrival instead
+            of waiting for a scroll reveal — one less blurred layer on a phone. */}
+        <div className="settle lg:h-full" style={{ animationDelay: "80ms" }}>
+          <aside className="identity id-saku surface hud-grid id-hair flex h-full flex-col p-6 sm:p-7">
             <CornerTicks className="inset-0" />
             <div className="flex items-center justify-between">
               <p className="label">{t.dashboard.nowLabel}</p>
               <span aria-hidden="true" className="flex items-center gap-1">
-                <span className="h-1 w-1 rounded-full bg-cyan" />
+                <span className="signal-dot h-1 w-1 rounded-full bg-cyan" />
                 <span className="h-1 w-1 rounded-full bg-cyan/70" />
                 <span className="h-1 w-1 rounded-full bg-ember/80" />
               </span>
             </div>
 
-            <Clock className="mt-4" size="lg" showDate />
-
-            <div className="mt-6 flex items-center gap-2.5 border-t border-line/60 pt-4">
-              <span aria-hidden="true" className="signal-dot h-1.5 w-1.5 rounded-full bg-ember/80" />
-              <p className="label text-[10px] tracking-[0.22em] text-navy/70">
-                {t.dashboard.system.statusLabel}
-              </p>
-              <span aria-hidden="true" className="h-px flex-1 bg-line/60" />
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-navy/75">
-                {t.dashboard.system.statusValue}
-              </p>
+            {/* The dial sits in the middle of whatever height the sheet has:
+                the label holds the top, the readouts hold the lower edge, and
+                the clock keeps the room between them. */}
+            <div
+              className="settle flex flex-1 items-center py-6"
+              style={{ animationDelay: "240ms" }}
+            >
+              <Clock size="lg" showDate />
             </div>
 
-            <dl className="mt-1 divide-y divide-line/60">
-              {systemRows.slice(1).map(([label, value]) => (
-                <div key={label} className="flex items-baseline justify-between gap-4 py-3">
-                  <dt className="label text-[10px] tracking-[0.16em]">{label}</dt>
-                  <dd className="text-right font-mono text-[11px] uppercase tracking-[0.14em] text-navy/85">
-                    {value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
+            {/* The readouts arrive one after another, like lines printing out. */}
+            <div className="pt-2">
+              <div
+                className="settle flex items-center gap-2.5 border-t border-line/60 pt-4"
+                style={{ animationDelay: "360ms" }}
+              >
+                <span
+                  aria-hidden="true"
+                  className="signal-dot h-1.5 w-1.5 rounded-full bg-ember/80"
+                />
+                <p className="label text-[10px] tracking-[0.22em] text-navy/70">
+                  {t.dashboard.system.statusLabel}
+                </p>
+                <span aria-hidden="true" className="h-px flex-1 bg-line/60" />
+                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-navy/75">
+                  {t.dashboard.system.statusValue}
+                </p>
+              </div>
+
+              <dl className="mt-1 divide-y divide-line/60">
+                {systemRows.slice(1).map(([label, value], index) => (
+                  <div
+                    key={label}
+                    className="settle flex items-baseline justify-between gap-4 py-3"
+                    style={{ animationDelay: `${450 + index * 70}ms` }}
+                  >
+                    <dt className="label text-[10px] tracking-[0.16em]">{label}</dt>
+                    <dd className="text-right font-mono text-[11px] uppercase tracking-[0.14em] text-navy/85">
+                      {value}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
           </aside>
-        </Reveal>
+        </div>
       </section>
 
       <section className="page-section grid gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">

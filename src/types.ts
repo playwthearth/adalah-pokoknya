@@ -41,6 +41,11 @@ export interface Letter {
    * stay exactly as typed, so this is shown as a label rather than translated.
    */
   language?: Language;
+  /**
+   * ISO date a letter stays tied shut until. On that morning it opens on its
+   * own; null or absent means it was never sealed.
+   */
+  sealedUntil?: string | null;
 }
 
 /** A moment either member added to the shared archive. */

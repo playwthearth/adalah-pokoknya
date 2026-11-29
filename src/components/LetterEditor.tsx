@@ -44,6 +44,7 @@ interface StoredDraft {
   body: string;
   category: LetterCategory;
   date: string;
+  sealedUntil: string;
   decor: LetterDecor[];
   savedAt: string;
 }
@@ -62,11 +63,16 @@ function readStoredDraft(key: string): StoredDraft | null {
       typeof parsed.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(parsed.date)
         ? parsed.date
         : "";
+    const sealedUntil =
+      typeof parsed.sealedUntil === "string" && /^\d{4}-\d{2}-\d{2}$/.test(parsed.sealedUntil)
+        ? parsed.sealedUntil
+        : "";
     return {
       title: parsed.title.slice(0, 120),
       body: parsed.body.slice(0, MAX_BODY),
       category,
       date,
+      sealedUntil,
       decor: readDecor(parsed.decor),
       savedAt: typeof parsed.savedAt === "string" ? parsed.savedAt : "",
     };
@@ -113,6 +119,9 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
   );
   const [date, setDate] = useState(
     () => restored?.date || letter?.date || zonedDateKey(new Date(), settings.timezone),
+  );
+  const [sealedUntil, setSealedUntil] = useState(
+    () => restored?.sealedUntil ?? letter?.sealedUntil ?? "",
   );
   const [body, setBody] = useState(restored?.body ?? letter?.content.en ?? "");
   const [decor, setDecor] = useState<LetterDecor[]>(restored?.decor ?? letter?.decor ?? []);
@@ -168,6 +177,7 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
           body,
           category,
           date,
+          sealedUntil,
           decor,
           savedAt: new Date().toISOString(),
         };
@@ -177,7 +187,7 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
       }
     }, 500);
     return () => window.clearTimeout(timer);
-  }, [busy, preparing, draftKey, title, body, category, date, decor]);
+  }, [busy, preparing, draftKey, title, body, category, date, sealedUntil, decor]);
 
   const clearStoredDraft = () => {
     try {
@@ -192,6 +202,7 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
     setBody(letter?.content.en ?? "");
     setCategory(letter?.category ?? "love");
     setDate(letter?.date ?? zonedDateKey(new Date(), settings.timezone));
+    setSealedUntil(letter?.sealedUntil ?? "");
     setDecor(letter?.decor ?? []);
     setPhoto(null);
     setRemoveExisting(false);
@@ -268,6 +279,7 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
         body,
         category,
         date,
+        sealedUntil,
         language,
         photo,
         removePhoto: removeExisting && !photo,
@@ -431,6 +443,43 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
                     onChange={(event) => setDate(event.target.value)}
                     className={`${fieldClass} mt-2 min-w-0 font-mono text-base sm:text-[12px]`}
                   />
+                </div>
+              </div>
+
+              {/* Tied shut until a date, so a letter can keep its own time. */}
+              <div className="grid gap-5 border-t border-line/70 pt-5 sm:grid-cols-[minmax(0,1fr)_11rem] sm:items-start sm:gap-6">
+                <div>
+                  <label htmlFor="letter-seal" className="label block">
+                    {t.letters.sealLabel}
+                  </label>
+                  <p className="mt-1 text-[10px] leading-relaxed text-muted-strong">
+                    {t.letters.sealHint}
+                  </p>
+                </div>
+
+                <div>
+                  <input
+                    id="letter-seal"
+                    type="date"
+                    value={sealedUntil}
+                    min={date || undefined}
+                    aria-describedby="letter-seal-hint"
+                    onChange={(event) => setSealedUntil(event.target.value)}
+                    className={`${fieldClass} min-w-0 font-mono text-base sm:text-[12px]`}
+                  />
+                  <p id="letter-seal-hint" className="mt-2 text-[10px] leading-relaxed text-muted-strong">
+                    {sealedUntil ? (
+                      <button
+                        type="button"
+                        onClick={() => setSealedUntil("")}
+                        className="font-mono text-[9px] uppercase tracking-[0.14em] text-plum underline decoration-line underline-offset-4 transition-colors hover:text-ink"
+                      >
+                        {t.letters.sealRemove}
+                      </button>
+                    ) : (
+                      "\u00a0"
+                    )}
+                  </p>
                 </div>
               </div>
 
