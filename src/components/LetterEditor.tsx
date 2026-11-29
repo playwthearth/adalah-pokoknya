@@ -19,6 +19,7 @@ import { useSettings } from "../hooks/useSettings";
 import type { Letter, LetterCategory, LetterDecor } from "../types";
 import { formatDate, zonedDateKey } from "../utils/format";
 import { compressImage, MAX_IMAGE_BYTES } from "../utils/image";
+import { letterIdentity } from "../utils/identity";
 import { DecorCollage, StampMark } from "./LetterDecor";
 
 const MAX_BODY = 4000;
@@ -284,9 +285,9 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
 
   // A small sheet of the letter as it is being written.
   const previewSheet = (
-    <div className="surface p-5">
+    <div className={`identity ${letterIdentity(category)} id-sheet p-5`}>
       <p className="label flex items-center gap-2">
-        <span aria-hidden="true" className="h-1 w-1 rounded-full bg-ember/80" />
+        <span aria-hidden="true" className="id-dot h-1 w-1 rounded-full" />
         {t.letters.categories[category]}
       </p>
       <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.16em] text-muted-strong">
@@ -342,7 +343,7 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
     >
       <form
         onSubmit={submit}
-        className="flex min-h-[100dvh] w-full flex-col bg-mist sm:min-h-0 sm:max-w-4xl sm:border sm:border-line sm:shadow-[0_30px_80px_-40px_rgba(34,58,79,0.5)]"
+        className="flex min-h-[100dvh] w-full flex-col bg-mist sm:min-h-0 sm:max-w-4xl sm:border sm:border-line sm:shadow-[0_30px_80px_-40px_rgba(58,44,52,0.4)]"
       >
         <header className="flex items-start justify-between gap-4 border-b border-line/70 px-5 py-4 sm:border-0 sm:p-8 sm:pb-0">
           <p className="label pt-2">{editing ? t.letters.editTitle : t.letters.addTitle}</p>

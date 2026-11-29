@@ -15,7 +15,7 @@ export function EmptyState({ title, hint, action }: EmptyStateProps) {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.5 }}
-      className="paper-tint relative flex flex-col items-center justify-center overflow-hidden px-6 py-14 text-center sm:py-16"
+      className="identity id-shared id-sheet relative flex flex-col items-center justify-center overflow-hidden px-6 py-14 text-center sm:py-16"
     >
       {/* A faint rule of ledger paper behind the blossom. */}
       <span
@@ -24,8 +24,9 @@ export function EmptyState({ title, hint, action }: EmptyStateProps) {
       />
 
       <span aria-hidden="true" className="relative mb-5 flex h-12 w-12 items-center justify-center">
-        <span className="absolute inset-0 rounded-full border border-periwinkle/50" />
-        <Blossom className="bloom-in h-8 w-8 text-periwinkle" />
+        <span className="absolute inset-0 rounded-full border border-rose/35" />
+        <span className="absolute inset-[7px] rounded-full border border-periwinkle/70" />
+        <Blossom className="bloom-in relative h-5 w-5 text-plum" />
       </span>
 
       <p className="relative font-display text-xl italic leading-snug text-navy sm:text-[1.35rem]">

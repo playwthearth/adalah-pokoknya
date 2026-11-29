@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from "framer-motion";
 import type { ReactNode } from "react";
 import { useLanguage } from "../hooks/useLanguage";
-import { Blossom } from "./Marks";
+import { DuetSeal } from "./Marks";
 
 interface SectionHeaderProps {
   eyebrow: string;
@@ -44,14 +44,14 @@ export function SectionHeader({ eyebrow, title, jp, description, aside }: Sectio
       <div className="relative flex flex-wrap items-end justify-between gap-x-8 gap-y-6">
         <div className="max-w-2xl">
           <motion.p {...rise(0)} className="label flex items-center gap-2.5">
-            <Blossom className="h-3 w-3 text-powder" />
+            <DuetSeal className="h-4 w-8 shrink-0" />
             {eyebrow}
             <motion.span
               aria-hidden="true"
               initial={{ scaleX: 0 }}
               animate={{ scaleX: 1 }}
               transition={{ duration: 1.1, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
-              className="h-px w-10 origin-left bg-periwinkle/70"
+              className="duet-rule w-10 origin-left"
             />
           </motion.p>
 
@@ -72,7 +72,7 @@ export function SectionHeader({ eyebrow, title, jp, description, aside }: Sectio
             initial={{ scaleX: 0 }}
             animate={{ scaleX: 1 }}
             transition={{ duration: 1.3, delay: 0.32, ease: [0.16, 1, 0.3, 1] }}
-            className="mt-4 block h-px w-28 origin-left bg-gradient-to-r from-plum/60 to-transparent"
+            className="mt-4 block h-px w-28 origin-left bg-gradient-to-r from-rose/50 via-periwinkle/60 to-transparent"
           />
 
           {description && (

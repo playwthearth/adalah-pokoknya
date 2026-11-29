@@ -7,12 +7,12 @@ Website:
 https://cennaandrin.vercel.app/
 
 ## Visual identity
-Inspired by Rei Ayanami from Neon Genesis Evangelion.
+Inspired by Hoshina Subaru and Natsusawa Saku (Kaoru Hana wa Rin to Saku). Two complementary voices, one shared visual identity.
 
-- Pale blue and muted cyan.
-- Off-white and cool grey.
-- Deep navy typography.
-- Solid-color backgrounds.
+- Warm ivory and cream paper, with soft charcoal typography.
+- Subaru: dusty rose, pale pink, warm ivory surfaces.
+- Saku: muted periwinkle, gentle blue, clean white surfaces.
+- Shared: lilac hairlines, muted shadows, subtle floral accents.
 - Minimalist Japanese editorial design.
 - Elegant serif headings.
 - Clean sans-serif body text.

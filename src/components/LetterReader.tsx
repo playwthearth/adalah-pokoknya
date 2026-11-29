@@ -7,6 +7,7 @@ import { useFocusTrap } from "../hooks/useFocusTrap";
 import { useLanguage } from "../hooks/useLanguage";
 import type { Letter } from "../types";
 import { formatDate } from "../utils/format";
+import { letterIdentity } from "../utils/identity";
 import { DecorCollage, StampMark } from "./LetterDecor";
 
 interface LetterReaderProps {
@@ -59,6 +60,9 @@ export function LetterReader({
   const stamps = (letter.decor ?? []).filter((item) => item.kind === "stamp");
   const collage = (letter.decor ?? []).filter((item) => item.kind !== "stamp");
   const paragraphs = letter.content[language].split(/\n{2,}/);
+  // A drop cap needs a paragraph to live in; beside a one-word letter it reads
+  // as a stray letter rather than as a flourish.
+  const showDropCap = paragraphs.length > 1 || (paragraphs[0]?.length ?? 0) > 120;
   const writtenIn = letter.language && letter.language !== language;
 
   useEffect(() => {
@@ -138,6 +142,7 @@ export function LetterReader({
   };
 
   const percent = Math.round(progress * 100);
+  const tone = letterIdentity(letter.category);
 
   return createPortal(
     <motion.div
@@ -159,7 +164,7 @@ export function LetterReader({
         animate={{ opacity: 1, y: 0 }}
         exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        className="relative flex h-[100dvh] w-full flex-col border-line bg-mist outline-none sm:h-auto sm:max-h-[92dvh] sm:max-w-3xl sm:border sm:shadow-[0_40px_120px_-50px_rgba(8,16,24,0.6)]"
+        className={`identity ${tone} id-sheet relative flex h-[100dvh] w-full flex-col outline-none sm:h-auto sm:max-h-[92dvh] sm:max-w-3xl sm:border sm:shadow-[0_40px_120px_-50px_rgba(58,44,52,0.45)]`}
       >
         <div
           role="progressbar"
@@ -170,7 +175,7 @@ export function LetterReader({
           className="relative h-[3px] w-full shrink-0 bg-line/40"
         >
           <span
-            className="block h-full origin-left bg-plum transition-transform duration-150 ease-out"
+            className="id-dot block h-full origin-left transition-transform duration-150 ease-out"
             style={{ transform: `scaleX(${progress})` }}
           />
         </div>
@@ -192,13 +197,13 @@ export function LetterReader({
           <article className="relative px-6 pb-12 pt-14 sm:px-12 sm:pb-16 sm:pt-16">
             <span
               aria-hidden="true"
-              className="absolute inset-y-0 left-0 w-px bg-gradient-to-b from-periwinkle/50 via-line to-transparent"
+              className="id-rail absolute inset-y-0 left-0 w-px"
             />
 
             <div className="flex flex-wrap items-start justify-between gap-4 pr-10">
               <div>
                 <span className="label flex items-center gap-2">
-                  <span aria-hidden="true" className="h-1 w-1 rounded-full bg-ember/80" />
+                  <span aria-hidden="true" className="id-dot h-1 w-1 rounded-full" />
                   {t.letters.categories[letter.category]}
                 </span>
                 <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-strong">
@@ -234,15 +239,17 @@ export function LetterReader({
             {collage.length > 0 && <DecorCollage items={collage} className="mt-6" />}
 
             {letter.image && (
-              <figure className="mt-8 max-w-lg">
-                <span className="polaroid block">
+              <figure className="mt-8">
+                {/* A print mounted on the sheet: wide enough to read, centred so
+                    it never leaves a lopsided gap, and never cropped. */}
+                <span className="polaroid mx-auto block w-full max-w-[32rem]">
                   <img
                     src={letter.image}
                     alt={t.letters.photoAlt}
                     loading="lazy"
                     decoding="async"
                     onLoad={measure}
-                    className="block max-h-[52vh] w-full object-cover"
+                    className="block h-auto max-h-[42vh] w-full object-contain"
                   />
                 </span>
               </figure>
@@ -253,8 +260,8 @@ export function LetterReader({
                 <p
                   key={index}
                   className={`letter-body text-[1.08rem] leading-[1.95] text-navy/90 [text-wrap:pretty] sm:text-[1.12rem] ${
-                    index === 0
-                      ? "first-letter:float-left first-letter:mr-2 first-letter:font-display first-letter:text-[3.1rem] first-letter:leading-[0.82] first-letter:text-plum"
+                    index === 0 && showDropCap
+                      ? "id-dropcap first-letter:float-left first-letter:mr-2 first-letter:font-display first-letter:text-[3.1rem] first-letter:leading-[0.82]"
                       : ""
                   }`}
                 >
@@ -270,7 +277,7 @@ export function LetterReader({
 
             <div className="mt-6 flex items-center justify-end gap-3">
               <p className="label">{t.letters.from}</p>
-              <span className="font-serif text-[15px] italic tracking-[0.06em] text-plum">
+              <span className="id-deep font-serif text-[15px] italic tracking-[0.06em]">
                 {t.letters.signoff}
               </span>
             </div>
@@ -332,7 +339,7 @@ export function LetterReader({
             aria-label={isFavorite ? t.letters.unfavorite : t.letters.favorite}
             className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-3 font-mono text-[9px] uppercase tracking-[0.14em] transition-colors ${
               isFavorite
-                ? "border-plum/50 text-plum"
+                ? "id-seal"
                 : "border-line/70 text-navy/60 hover:border-plum/40 hover:text-plum"
             }`}
           >

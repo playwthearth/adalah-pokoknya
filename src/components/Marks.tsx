@@ -94,11 +94,11 @@ export function VineLines({ className = "" }: MarkProps) {
 }
 
 const PETALS = [
-  { left: "8%", size: 9, delay: "0s", duration: "30s", rotate: "12deg" },
-  { left: "26%", size: 6, delay: "7s", duration: "36s", rotate: "-24deg" },
-  { left: "48%", size: 8, delay: "3s", duration: "33s", rotate: "40deg" },
-  { left: "67%", size: 5, delay: "12s", duration: "38s", rotate: "-8deg" },
-  { left: "86%", size: 7, delay: "18s", duration: "34s", rotate: "26deg" },
+  { left: "8%", size: 9, delay: "0s", duration: "30s", rotate: "12deg", warm: true },
+  { left: "26%", size: 6, delay: "7s", duration: "36s", rotate: "-24deg", warm: false },
+  { left: "48%", size: 8, delay: "3s", duration: "33s", rotate: "40deg", warm: true },
+  { left: "67%", size: 5, delay: "12s", duration: "38s", rotate: "-8deg", warm: false },
+  { left: "86%", size: 7, delay: "18s", duration: "34s", rotate: "26deg", warm: true },
 ];
 
 /** A handful of petals drifting down the page, never fast enough to notice. */
@@ -111,7 +111,7 @@ export function PetalField() {
       {PETALS.map((petal) => (
         <span
           key={petal.left}
-          className="petal absolute top-0 text-periwinkle/70"
+          className={`petal absolute top-0 ${petal.warm ? "text-rose/45" : "text-periwinkle/70"}`}
           style={{
             left: petal.left,
             animationDelay: petal.delay,
@@ -152,7 +152,7 @@ export function Sparkles({ className = "" }: MarkProps) {
           width={spark.size}
           height={spark.size}
           fill="currentColor"
-          className="hair-drift absolute text-powder/80"
+          className="hair-drift absolute text-powder/70"
           style={{
             left: spark.left,
             top: spark.top,
@@ -179,14 +179,68 @@ export function CornerTicks({ className = "" }: MarkProps) {
   );
 }
 
+/**
+ * The two voices in one mark: a rose ring and a blue ring overlapping at a
+ * single blossom. Used where the page introduces both characters at once —
+ * the dashboard, an empty shelf, the cover.
+ */
+export function DuetSeal({ className = "" }: MarkProps) {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 64 36"
+      fill="none"
+      preserveAspectRatio="xMidYMid meet"
+      className={className}
+    >
+      <circle
+        cx="22"
+        cy="18"
+        r="13.5"
+        stroke="currentColor"
+        strokeWidth="1"
+        className="text-rose"
+        opacity="0.75"
+      />
+      <circle
+        cx="42"
+        cy="18"
+        r="13.5"
+        stroke="currentColor"
+        strokeWidth="1"
+        className="text-sky"
+        opacity="0.9"
+      />
+      <g transform="translate(32 18) scale(0.24) translate(-20 -20)" fill="currentColor" className="text-plum">
+        {[0, 72, 144, 216, 288].map((angle) => (
+          <ellipse
+            key={angle}
+            cx="20"
+            cy="11.5"
+            rx="5.1"
+            ry="7.4"
+            transform={`rotate(${angle} 20 20)`}
+            opacity="0.85"
+          />
+        ))}
+        <circle cx="20" cy="20" r="2.6" />
+      </g>
+    </svg>
+  );
+}
+
 /** The seal at the head of the navigation: a blossom inside a hairline square. */
 export function FlowerSeal({ className = "" }: MarkProps) {
   return (
     <span
       className={`relative flex h-9 w-9 items-center justify-center border border-plum/25 transition-colors group-hover:border-plum/60 ${className}`}
     >
-      <span aria-hidden="true" className="absolute inset-[5px] border border-periwinkle/60" />
+      <span aria-hidden="true" className="absolute inset-[5px] border border-periwinkle/70" />
       <Blossom className="relative h-3.5 w-3.5 text-plum" />
+      <span
+        aria-hidden="true"
+        className="absolute -right-[3px] -top-[3px] h-1.5 w-1.5 rounded-full bg-rose/70"
+      />
     </span>
   );
 }

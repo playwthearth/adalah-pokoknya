@@ -24,6 +24,7 @@ import { useNotifications } from "../hooks/useNotifications";
 import { useSettings } from "../hooks/useSettings";
 import type { Note, NoteKind } from "../types";
 import { formatDate, zonedDateKey, zonedParts } from "../utils/format";
+import { noteIdentity } from "../utils/identity";
 
 const MAX_LENGTH = 1200;
 
@@ -135,6 +136,10 @@ export function Notes() {
 
   const open = notes.find((note) => note.id === openId) ?? null;
 
+  // This account's notes get a solid rail and a square seal; the other voice
+  // gets a dashed rail and a circle, so the two read apart without colour.
+  const isMine = (note: Note) => note.author_id === userId;
+
   // Reading the room is what clears the bell for notes.
   useEffect(() => {
     markSeen("notes");
@@ -199,7 +204,7 @@ export function Notes() {
 
       <div className="mt-8 grid gap-5 lg:grid-cols-[minmax(0,1fr)_10.5rem] lg:items-start">
         <section
-          className="surface scroll-mt-24 p-6 sm:p-8"
+          className={`identity ${noteIdentity(kind)} id-sheet scroll-mt-24 p-6 sm:p-8`}
           id="note-composer"
           aria-label={t.notes.composerTitle}
         >
@@ -237,11 +242,7 @@ export function Notes() {
                       <span
                         aria-hidden="true"
                         className={`h-1 w-1 rounded-full ${
-                          active
-                            ? "bg-mist/80"
-                            : option === "love"
-                              ? "bg-ember"
-                              : "bg-plum"
+                          active ? "bg-mist/80" : option === "love" ? "bg-rose" : "bg-sky"
                         }`}
                       />
                       {option === "daily" ? t.notes.kindDaily : t.notes.kindLove}
@@ -422,19 +423,18 @@ export function Notes() {
                   delay: Math.min(index, 6) * 0.045,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className={`rail group grid gap-3 border border-l-2 border-line/70 bg-surface/70 px-4 py-5 transition-colors duration-500 hover:bg-surface sm:grid-cols-[170px_minmax(0,1fr)] sm:gap-8 sm:px-6 sm:py-6 ${
-                  note.kind === "love"
-                    ? "border-l-ember/55 hover:border-l-ember"
-                    : "border-l-periwinkle hover:border-l-plum"
-                }`}
+                className={`note-card identity ${noteIdentity(
+                  note.kind,
+                )} id-sheet rail group grid gap-3 border border-l-2 px-4 py-5 transition-colors duration-500 sm:grid-cols-[170px_minmax(0,1fr)] sm:gap-8 sm:px-6 sm:py-6`}
+                data-mine={isMine(note)}
               >
                 <div className="flex items-start justify-between gap-3 sm:block">
                   <div>
                     <p className="label flex items-center gap-2 text-[9px]">
                       {note.kind === "love" ? (
-                        <Heart size={10} strokeWidth={1.5} aria-hidden="true" className="text-ember" />
+                        <Heart size={10} strokeWidth={1.5} aria-hidden="true" className="text-rose-deep" />
                       ) : (
-                        <Sun size={10} strokeWidth={1.5} aria-hidden="true" className="text-plum" />
+                        <Sun size={10} strokeWidth={1.5} aria-hidden="true" className="text-sky-deep" />
                       )}
                       {note.kind === "love" ? t.notes.kindLove : t.notes.kindDaily}
                     </p>
@@ -483,11 +483,17 @@ export function Notes() {
                     <p className="flex min-w-0 items-center gap-2">
                       <span
                         aria-hidden="true"
-                        className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full border border-periwinkle/60 bg-lavender/40 font-mono text-[9px] text-navy"
+                        className={`note-seal ${
+                          isMine(note) ? "note-seal--square" : "note-seal--circle"
+                        }`}
                       >
                         {authorName(note).trim().charAt(0).toUpperCase() || "—"}
                       </span>
-                      <span className="label truncate text-[9px]">{authorName(note)}</span>
+                      <span
+                        className={`label truncate text-[9px] ${isMine(note) ? "" : "italic"}`}
+                      >
+                        {authorName(note)}
+                      </span>
                     </p>
                     <button
                       type="button"
@@ -537,14 +543,14 @@ export function Notes() {
         labelledBy="note-detail-title"
       >
         {open && (
-          <article className="px-6 pb-10 pt-14 sm:px-12 sm:pb-14 sm:pt-16">
+          <article
+            className={`identity ${noteIdentity(open.kind)} px-6 pb-10 pt-14 sm:px-12 sm:pb-14 sm:pt-16`}
+          >
             <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
               <span className="label flex items-center gap-2">
                 <span
                   aria-hidden="true"
-                  className={`h-1 w-1 rounded-full ${
-                    open.kind === "love" ? "bg-ember" : "bg-cyan"
-                  }`}
+                  className="id-dot h-1 w-1 rounded-full"
                 />
                 {open.kind === "love" ? t.notes.kindLove : t.notes.kindDaily}
               </span>

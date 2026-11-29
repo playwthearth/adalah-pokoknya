@@ -4,8 +4,8 @@ import { ArrowRight } from "lucide-react";
 import { Ambient } from "../components/Ambient";
 import { Clock } from "../components/Clock";
 import {
-  Blossom,
   BlossomHalo,
+  DuetSeal,
   CornerTicks,
   PetalField,
   Sparkles,
@@ -77,7 +77,7 @@ export function Landing({ onEnter }: LandingProps) {
       <header className="relative z-10 flex items-start justify-between gap-6 px-7 pt-7 sm:px-11 sm:pt-9">
         <div>
           <p className="label">{t.landing.eyebrow}</p>
-          <p className="caption mt-2 text-[17px] text-plum/90">
+          <p className="caption mt-2 text-[17px] text-rose-deep/90">
             a scrapbook, kept for two
           </p>
         </div>
@@ -106,7 +106,7 @@ export function Landing({ onEnter }: LandingProps) {
             {/* Left print: Saku. */}
             <motion.figure
               {...rise(0.2)}
-              className="polaroid absolute left-0 top-[2%] w-[47%] -rotate-[2.5deg]"
+              className="identity id-saku polaroid absolute left-0 top-[2%] w-[47%] -rotate-[2.5deg]"
             >
               <span aria-hidden="true" className="tape -top-3 left-6 -rotate-[4deg]" />
               <img
@@ -124,7 +124,7 @@ export function Landing({ onEnter }: LandingProps) {
             {/* Right print: Subaru, crop biased to the bed and the water. */}
             <motion.figure
               {...rise(0.3)}
-              className="polaroid absolute right-0 top-0 w-[49%] rotate-[2deg]"
+              className="identity id-subaru polaroid absolute right-0 top-0 w-[49%] rotate-[2deg]"
             >
               <span aria-hidden="true" className="tape -top-3 right-6 rotate-[4deg]" />
               <img
@@ -143,7 +143,7 @@ export function Landing({ onEnter }: LandingProps) {
                 photo gets slipped into a scrapbook page. */}
             <motion.figure
               {...rise(0.42)}
-              className="polaroid absolute bottom-0 left-[22%] w-[56%] -rotate-[1.2deg]"
+              className="identity id-shared polaroid absolute bottom-0 left-[22%] w-[56%] -rotate-[1.2deg]"
             >
               <img
                 src={art.closeup}
@@ -162,7 +162,7 @@ export function Landing({ onEnter }: LandingProps) {
 
         {/* Front matter. */}
         <div className="order-2 min-w-0 md:order-1">
-          <motion.p {...rise(0)} className="caption text-[18px] text-plum">
+          <motion.p {...rise(0)} className="caption text-[18px] text-rose-deep">
             the two of us, on paper
           </motion.p>
 
@@ -172,7 +172,7 @@ export function Landing({ onEnter }: LandingProps) {
           >
             A Place
             <br />
-            <span className="italic text-plum">Beyond</span> Time
+            <span className="italic text-rose-deep">Beyond</span> Time
           </motion.h1>
 
           <motion.div
@@ -180,9 +180,9 @@ export function Landing({ onEnter }: LandingProps) {
             aria-hidden="true"
             className="mt-5 flex items-center gap-3"
           >
-            <span className="hair-rule w-10" />
-            <Blossom className="h-3.5 w-3.5 text-powder" />
-            <span className="hair-rule w-20 -scale-x-100" />
+            <span className="duet-rule w-10" />
+            <DuetSeal className="h-4 w-9 shrink-0" />
+            <span className="duet-rule w-20 -scale-x-100" />
           </motion.div>
 
           <motion.p
@@ -203,7 +203,7 @@ export function Landing({ onEnter }: LandingProps) {
             <button
               type="button"
               onClick={onEnter}
-              className="sheen press group inline-flex w-full items-center justify-between gap-6 rounded-full border border-plum/70 bg-surface/90 px-7 py-4 text-navy shadow-[0_18px_36px_-30px_rgba(119,125,170,0.9)] transition-colors hover:border-plum hover:bg-lavender/50 sm:w-auto"
+              className="sheen press group inline-flex w-full items-center justify-between gap-6 rounded-full border border-rose-deep/45 bg-surface/90 px-7 py-4 text-navy shadow-[0_18px_36px_-30px_rgba(143,84,104,0.55)] transition-colors hover:border-rose-deep hover:bg-blush/70 sm:w-auto"
             >
               <span className="font-mono text-[10px] uppercase tracking-[0.34em]">
                 {t.landing.enter}

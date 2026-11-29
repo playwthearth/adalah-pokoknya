@@ -5,29 +5,39 @@
      muted blue and one dusty-rose signal. The semantic names are kept from the
      previous identity so every `bg-mist` / `text-navy` utility keeps working;
      only the values moved. */
-  --color-mist: #fcfcff; /* page ground — white paper */
-  --color-pale: #f4f3fa; /* secondary surface */
-  --color-cyan: #c9cceb; /* soft periwinkle — the tint of everything */
-  --color-hair: #e9e7f5; /* pale lavender */
-  --color-surface: #ffffff; /* raised page */
-  --color-scrim: #2a2b3d; /* behind a dialog, in both themes */
-  --color-glow-warm: #f7eef1;
-  --color-glow-pale: #eeecf9;
-  --color-glow-cold: #eff3fb;
-  --color-line: #e7e6f2; /* hairlines */
-  --color-muted: #8a8a9b;
-  --color-muted-strong: #6b6b7d; /* WCAG AA on white and pale */
-  --color-navy: #4b4c64; /* primary type */
-  --color-ink: #343440; /* headings */
-  --color-ember: #9d6076; /* dusty rose — the one warm signal */
+  --color-mist: #fbf7f3; /* page ground — warm ivory */
+  --color-pale: #f6f0ea; /* secondary surface — cream */
+  --color-cyan: #ded7e6; /* the shared lilac tint */
+  --color-hair: #ece3ee; /* pale lavender hairline */
+  --color-surface: #fffdfa; /* raised page — cream white */
+  --color-scrim: #2f2a31; /* behind a dialog, in both themes */
+  --color-glow-warm: #f8eae6;
+  --color-glow-pale: #efeaf4;
+  --color-glow-cold: #eceff9;
+  --color-line: #eadfdb; /* hairlines */
+  --color-muted: #8d8792;
+  --color-muted-strong: #6b6473; /* WCAG AA on ivory and cream */
+  --color-navy: #4c4854; /* primary type — soft charcoal */
+  --color-ink: #38343d; /* headings */
+  --color-ember: #a1607a; /* dusty rose — the warm signal */
   --color-lcl: #a9825a;
 
   /* The palette by its own names, for decoration. */
-  --color-lavender: #e9e7f5;
-  --color-periwinkle: #c9cceb;
-  --color-powder: #aab8df;
-  --color-plum: #777daa;
-  --color-blush: #f5eaee;
+  --color-lavender: #ebe6f1;
+  --color-periwinkle: #c7cae2;
+  --color-powder: #a8b5d7;
+  --color-plum: #6b7099;
+  --color-blush: #f8ecef;
+
+  /* The two voices. Subaru: dusty rose, cherry blossom, ivory. Saku: gentle
+     blue, lavender, clean white. `shared` is the lilac both of them make. */
+  --color-rose: #b8758c;
+  --color-rose-deep: #8f5468;
+  --color-rose-wash: #fbf0f2;
+  --color-sakura: #f2dae1;
+  --color-sky: #8c9dc7;
+  --color-sky-deep: #5d6a92;
+  --color-cool-wash: #f2f1f9;
 
   /* Type */
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -53,8 +63,8 @@
     /* Daylight in an empty room: a cool wash high on the right, the faintest
        blush rising from the lower left. */
     background-image:
-      radial-gradient(64% 46% at 90% -8%, rgba(170, 184, 223, 0.18), transparent 70%),
-      radial-gradient(54% 40% at 0% 104%, rgba(245, 234, 238, 0.55), transparent 74%);
+      radial-gradient(62% 46% at 92% -8%, rgba(140, 157, 199, 0.19), transparent 70%),
+      radial-gradient(56% 44% at 0% 104%, rgba(216, 168, 183, 0.22), transparent 74%);
     background-attachment: fixed;
     color: var(--color-navy);
     font-family: var(--font-sans);
@@ -230,7 +240,7 @@
   .surface {
     position: relative;
     background-color: var(--color-surface);
-    background-image: linear-gradient(180deg, #ffffff 0%, #fdfdff 100%);
+    background-image: linear-gradient(180deg, #fffefa 0%, #fdf9f4 100%);
     border: 1px solid color-mix(in srgb, var(--color-cyan) 46%, transparent);
     border-radius: var(--radius-panel);
     box-shadow:
@@ -256,7 +266,7 @@
 
   /* The pale lavender sheet, for secondary cards and quiet blocks. */
   .paper-tint {
-    background-color: color-mix(in srgb, var(--color-lavender) 42%, #ffffff);
+    background-color: color-mix(in srgb, var(--color-lavender) 36%, #fffdf8);
     border: 1px solid color-mix(in srgb, var(--color-periwinkle) 60%, transparent);
     border-radius: var(--radius-panel);
   }
@@ -266,7 +276,7 @@
     position: absolute;
     height: 1.25rem;
     width: 4.5rem;
-    background-color: color-mix(in srgb, var(--color-periwinkle) 38%, #ffffff);
+    background-color: color-mix(in srgb, var(--color-periwinkle) 34%, #fffdf8);
     opacity: 0.75;
     box-shadow: 0 1px 2px rgba(52, 52, 64, 0.07);
     backdrop-filter: blur(1px);
@@ -906,4 +916,194 @@ input[type="range"].range:disabled {
   .hero-halo::before {
     animation: none;
   }
+}
+
+/* ═══ Two voices — Subaru × Saku ══════════════════════════════════════════
+   One identity system in two families. `.identity` carries the tokens, the
+   two character classes swap them, and the `id-*` helpers spend them, so no
+   component has to know a hex value. Subaru: dusty rose on ivory. Saku:
+   gentle blue on lavender. Shared: the lilac the two of them make. */
+
+.identity {
+  --id-accent: var(--color-plum);
+  --id-deep: #5f648c;
+  --id-wash: #f3f1f8;
+  --id-line: color-mix(in srgb, var(--color-periwinkle) 62%, transparent);
+  --id-tape: color-mix(in srgb, var(--color-periwinkle) 34%, #fffdf8);
+}
+
+.identity.id-subaru {
+  --id-accent: var(--color-rose);
+  --id-deep: var(--color-rose-deep);
+  --id-wash: var(--color-rose-wash);
+  --id-line: color-mix(in srgb, var(--color-rose) 46%, transparent);
+  --id-tape: color-mix(in srgb, var(--color-rose) 30%, #fffdf8);
+}
+
+.identity.id-saku {
+  --id-accent: var(--color-sky);
+  --id-deep: var(--color-sky-deep);
+  --id-wash: var(--color-cool-wash);
+  --id-line: color-mix(in srgb, var(--color-sky) 48%, transparent);
+  --id-tape: color-mix(in srgb, var(--color-sky) 30%, #fffdf8);
+}
+
+.identity.id-shared {
+  --id-accent: var(--color-rose);
+  --id-deep: #6d6484;
+  --id-wash: #f8f1f3;
+  --id-line: color-mix(in srgb, #b98da0 32%, transparent);
+  --id-tape: color-mix(in srgb, #c9a5b3 28%, #fffdf8);
+}
+
+/* A sheet of paper with one of the tones rising through it. */
+.id-sheet {
+  background-color: var(--color-surface);
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--id-wash) 88%, #fffdfa) 0%,
+    #fffdfa 58%
+  );
+  border: 1px solid var(--id-line);
+}
+
+/* The margin rail: a pen stroke in the content's own voice. */
+.id-rail {
+  background-image: linear-gradient(
+    180deg,
+    var(--id-accent),
+    color-mix(in srgb, var(--id-accent) 30%, transparent) 70%,
+    transparent
+  );
+}
+
+/* Shared content carries both voices down the same rail. */
+.id-shared .id-rail {
+  background-image: linear-gradient(
+    180deg,
+    var(--color-rose) 0%,
+    var(--color-periwinkle) 62%,
+    transparent 100%
+  );
+}
+
+.id-wash {
+  background-color: var(--id-wash);
+}
+.id-dot {
+  background-color: var(--id-accent);
+}
+.id-deep {
+  color: var(--id-deep);
+}
+.id-hair {
+  border-color: var(--id-line);
+}
+
+/* A heading and its "read" line take the content's colour on hover. */
+.id-sheet .id-deep-hover,
+.id-wash .id-deep-hover {
+  transition: color 320ms ease;
+}
+.id-sheet:hover .id-deep-hover,
+.id-sheet:focus-within .id-deep-hover,
+.id-wash:hover .id-deep-hover {
+  color: var(--id-deep);
+}
+
+/* Photographs and handwriting inside a toned sheet follow the sheet. */
+.id-sheet .caption {
+  color: var(--id-deep);
+}
+.id-sheet .tape {
+  background-color: var(--id-tape);
+}
+.id-sheet .polaroid {
+  border-color: var(--id-line);
+}
+.id-sheet.rail::before {
+  background-image: linear-gradient(to bottom, var(--id-accent) 0%, transparent 92%);
+}
+
+/* A seal that takes its tone from the surrounding identity. */
+.id-seal {
+  border-color: var(--id-line);
+  background-color: color-mix(in srgb, var(--id-wash) 80%, #fffdfa);
+  color: var(--id-deep);
+}
+
+/* The drop cap of a letter, in the letter's own voice. */
+.id-dropcap::first-letter {
+  color: var(--id-deep);
+}
+
+/* A warm wash behind the hero: rose at the left shoulder, blue at the right. */
+.duet-ground {
+  background-image:
+    radial-gradient(44% 54% at 0% 32%, rgba(184, 117, 140, 0.085), transparent 72%),
+    radial-gradient(52% 58% at 100% 6%, rgba(140, 157, 199, 0.13), transparent 74%);
+}
+
+/* A hairline where the two voices meet. */
+.duet-rule {
+  height: 1px;
+  background-image: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-rose) 62%, transparent),
+    color-mix(in srgb, var(--color-periwinkle) 80%, transparent) 52%,
+    color-mix(in srgb, var(--color-sky) 55%, transparent)
+  );
+}
+
+.duet-rule-v {
+  width: 1px;
+  background-image: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in srgb, var(--color-rose) 55%, transparent) 26%,
+    color-mix(in srgb, var(--color-sky) 55%, transparent) 74%,
+    transparent
+  );
+}
+
+/* Ruled stationery for the notes room. The 2.05rem pitch matches the writing
+   line, so the rules sit between the lines rather than across them. */
+.stationery {
+  background-image: repeating-linear-gradient(
+    180deg,
+    transparent 0,
+    transparent calc(2.05rem - 1px),
+    color-mix(in srgb, var(--color-line) 55%, transparent) calc(2.05rem - 1px),
+    color-mix(in srgb, var(--color-line) 55%, transparent) 2.05rem
+  );
+}
+
+/* Authors in the shared journal: shape first, colour second, so the two
+   voices are still distinguishable without relying on hue. */
+.note-card[data-mine="true"] {
+  border-left-style: solid;
+}
+.note-card[data-mine="false"] {
+  border-left-style: dashed;
+}
+
+.note-seal {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.5rem;
+  width: 1.5rem;
+  flex-shrink: 0;
+  border: 1px solid var(--id-line);
+  background-color: color-mix(in srgb, var(--id-wash) 70%, #fffdfa);
+  color: var(--id-deep);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1;
+}
+.note-seal--circle {
+  border-radius: 999px;
+}
+.note-seal--square {
+  border-radius: 2px;
 }

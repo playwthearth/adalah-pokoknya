@@ -2,7 +2,7 @@ import { ArrowUpRight, Images, Mail, Music2, SlidersHorizontal } from "lucide-re
 import type { ComponentType } from "react";
 import { Clock } from "../components/Clock";
 import { CountUp } from "../components/CountUp";
-import { Blossom, CornerTicks, VineLines } from "../components/Marks";
+import { Blossom, CornerTicks, DuetSeal, VineLines } from "../components/Marks";
 import { Plate } from "../components/Plate";
 import { Reveal } from "../components/Reveal";
 import { TypingText } from "../components/TypingText";
@@ -106,40 +106,46 @@ export function Dashboard({ onNavigate }: DashboardProps) {
     icon: ComponentType<{ size?: number; strokeWidth?: number; className?: string }>;
     title: string;
     description: string;
+    /** Which of the two voices the door belongs to; nothing for the quiet ones. */
+    tone: "id-subaru" | "id-saku" | "id-shared" | "";
   }[] = [
     {
       route: "letters",
       icon: Mail,
       title: t.dashboard.quick.letters,
       description: t.dashboard.quick.lettersDesc,
+      tone: "id-subaru",
     },
     {
       route: "memories",
       icon: Images,
       title: t.dashboard.quick.memories,
       description: t.dashboard.quick.memoriesDesc,
+      tone: "id-shared",
     },
     {
       route: "playlist",
       icon: Music2,
       title: t.dashboard.quick.playlist,
       description: t.dashboard.quick.playlistDesc,
+      tone: "id-saku",
     },
     {
       route: "settings",
       icon: SlidersHorizontal,
       title: t.dashboard.quick.settings,
       description: t.dashboard.quick.settingsDesc,
+      tone: "",
     },
   ];
 
   return (
     <div className="page">
-      <section className="relative grid gap-9 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start lg:gap-12">
+      <section className="duet-ground relative grid gap-9 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:items-start lg:gap-12">
         <VineLines className="pointer-events-none absolute -right-6 -top-16 hidden h-[300px] w-[180px] text-periwinkle/40 xl:block" />
         <div className="hero-halo">
           <p className="label flex items-center gap-2.5">
-            <Blossom className="h-3 w-3 text-powder" />
+            <DuetSeal className="h-4 w-8 shrink-0" />
             {t.dashboard.eyebrow}
           </p>
 
@@ -163,19 +169,21 @@ export function Dashboard({ onNavigate }: DashboardProps) {
               caption="winter, together."
               tilt="-2deg"
               tape
-              className="w-[42%] max-w-[156px]"
+              className="identity id-subaru w-[42%] max-w-[156px]"
             />
             <Plate
               src={art.faces}
               caption="so close."
               tilt="1.6deg"
-              className="mt-5 w-[42%] max-w-[156px]"
+              tape
+              className="identity id-saku mt-5 w-[42%] max-w-[156px]"
             />
           </div>
+          <div aria-hidden="true" className="duet-rule mt-6 max-w-sm opacity-80" />
         </div>
 
         <Reveal delay={0.15} className="lg:pt-1">
-          <aside className="surface hud-grid h-full p-6 sm:p-7">
+          <aside className="identity id-saku surface hud-grid id-hair h-full p-6 sm:p-7">
             <CornerTicks className="inset-0" />
             <div className="flex items-center justify-between">
               <p className="label">{t.dashboard.nowLabel}</p>
@@ -215,7 +223,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
 
       <section className="page-section grid gap-5 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <Reveal>
-          <div className="surface hover-lift group relative flex h-full flex-col justify-between overflow-hidden p-7 sm:p-8">
+          <div className="identity id-subaru id-sheet hover-lift group relative flex h-full flex-col justify-between overflow-hidden p-7 sm:p-8">
             <CornerTicks className="inset-0" />
             <div className="flex items-center justify-between">
               <p className="label">{t.dashboard.daily.label}</p>
@@ -226,13 +234,13 @@ export function Dashboard({ onNavigate }: DashboardProps) {
 
             <span
               aria-hidden="true"
-              className="absolute inset-y-6 left-0 w-[2px] bg-gradient-to-b from-ember/50 via-periwinkle/60 to-transparent"
+              className="id-rail absolute inset-y-6 left-0 w-[2px]"
             />
 
             <blockquote className="mt-7 pl-5 sm:pl-6">
               <span
                 aria-hidden="true"
-                className="inline-block font-display text-2xl leading-none text-ember/60 transition-colors duration-700 group-hover:text-ember/90"
+                className="inline-block font-display text-2xl leading-none text-rose/70 transition-colors duration-700 group-hover:text-rose"
               >
                 “
               </span>
@@ -242,7 +250,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
             </blockquote>
 
             <div className="mt-7 flex items-center gap-3 pl-5 sm:pl-6">
-              <span aria-hidden="true" className="h-px w-8 bg-ember/70" />
+              <span aria-hidden="true" className="h-px w-8 bg-rose/70" />
               <span className="label text-[10px] tracking-[0.22em] text-muted-strong">
                 {t.dashboard.daily.signature}
               </span>
@@ -251,7 +259,8 @@ export function Dashboard({ onNavigate }: DashboardProps) {
         </Reveal>
 
         <Reveal delay={0.1}>
-          <div className="surface h-full p-7">
+          <div className="identity id-saku id-sheet relative h-full overflow-hidden p-7">
+            <Blossom className="pointer-events-none absolute right-6 top-6 h-7 w-7 text-periwinkle/45" />
             <p className="label">{t.dashboard.together.label}</p>
 
             <div className="mt-4 flex items-baseline gap-3">
@@ -282,7 +291,9 @@ export function Dashboard({ onNavigate }: DashboardProps) {
               </div>
             </dl>
 
-            <div className="mt-6 border-t border-line/60 pt-5">
+            <span aria-hidden="true" className="duet-rule mt-6 block opacity-80" />
+
+            <div className="pt-5">
               <p className="label">{t.dashboard.anniversary.label}</p>
               <p className="mt-2 font-display text-xl font-light text-navy">{countdown}</p>
               {nextAnniversaryISO && started && (
@@ -337,15 +348,15 @@ export function Dashboard({ onNavigate }: DashboardProps) {
             {notes.slice(0, 3).map((note) => (
               <article
                 key={note.id}
-                className="hover-lift rail flex flex-col justify-between border border-line/80 bg-surface/45 p-5 hover:border-navy/20 hover:bg-surface/70"
+                className={`identity ${
+                  note.kind === "love" ? "id-subaru" : "id-saku"
+                } id-sheet hover-lift rail flex flex-col justify-between p-5`}
               >
                 <div>
                   <p className="label flex items-center gap-2 text-[9px]">
                     <span
                       aria-hidden="true"
-                      className={`h-1 w-1 rounded-full ${
-                        note.kind === "love" ? "bg-ember" : "bg-cyan"
-                      }`}
+                      className="id-dot h-1 w-1 rounded-full"
                     />
                     {note.kind === "love" ? t.notes.kindLove : t.notes.kindDaily}
                   </p>
@@ -377,7 +388,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate(link.route)}
-                  className="hover-lift sheen press rail group flex h-full w-full flex-col justify-between border border-line/80 bg-surface/45 p-5 text-left hover:border-navy/30 hover:bg-surface/75"
+                  className={`identity ${link.tone} id-sheet hover-lift sheen press rail group flex h-full w-full flex-col justify-between p-5 text-left`}
                 >
                   <span className="flex items-start justify-between">
                     <Icon
@@ -385,7 +396,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
                       strokeWidth={1.4}
                       className="text-navy/70 transition-colors group-hover:text-ink"
                     />
-                    <span aria-hidden="true" className="serial text-ember">
+                    <span aria-hidden="true" className="serial id-deep">
                       0{index + 1}
                     </span>
                   </span>

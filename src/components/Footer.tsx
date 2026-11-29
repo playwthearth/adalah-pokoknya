@@ -6,7 +6,8 @@ export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="mt-20 border-t border-line/70">
+    <footer className="relative mt-20 border-t border-line/70">
+      <span aria-hidden="true" className="duet-rule absolute inset-x-0 top-0 opacity-70" />
       <div className="mx-auto flex max-w-6xl flex-col gap-5 px-5 py-9 sm:flex-row sm:items-end sm:justify-between sm:px-8">
         <div>
           <p className="font-display text-[11px] uppercase tracking-[0.26em] text-ink">
@@ -17,7 +18,10 @@ export function Footer() {
           </p>
         </div>
         <div className="hidden flex-col items-center gap-2 sm:flex">
-          <span aria-hidden="true" className="h-1 w-1 rounded-full bg-ember/70" />
+          <span aria-hidden="true" className="flex items-center gap-1">
+            <span className="h-1 w-1 rounded-full bg-rose/70" />
+            <span className="h-1 w-1 rounded-full bg-sky/70" />
+          </span>
           <p className="label">{t.footer.note}</p>
         </div>
         <div>

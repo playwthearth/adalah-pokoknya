@@ -45,7 +45,13 @@ function AuthShell({ children }: { children: ReactNode }) {
 
       {/* A print left at the threshold, waiting for whoever comes in. */}
       <div className="pointer-events-none absolute bottom-[13%] right-[7%] hidden w-[10.5rem] xl:block">
-        <Plate src={art.shore} caption="the sea between us." tilt="3deg" tape />
+        <Plate
+          src={art.shore}
+          caption="the sea between us."
+          tilt="3deg"
+          tape
+          className="identity id-shared"
+        />
       </div>
 
       <main className="relative z-10 flex flex-1 items-center justify-center px-6 py-10">

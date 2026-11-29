@@ -222,7 +222,7 @@ export function Letters() {
           <button
             type="button"
             onClick={() => setWriting(true)}
-            className="press inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-plum/50 px-5 font-mono text-[10px] uppercase tracking-[0.18em] text-navy transition-colors hover:bg-navy hover:text-mist"
+            className="press inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-rose/60 px-5 font-mono text-[10px] uppercase tracking-[0.18em] text-navy transition-colors hover:border-rose-deep hover:bg-navy hover:text-mist"
           >
             <Plus size={12} strokeWidth={1.5} aria-hidden="true" />
             {t.letters.add}
@@ -339,7 +339,7 @@ export function Letters() {
             <section key={year} className="mt-8" aria-label={year}>
               <div className="flex items-baseline gap-4">
                 <h2 className="font-display text-xl leading-none text-navy/80">{year}</h2>
-                <span aria-hidden="true" className="h-px flex-1 bg-line/70" />
+                <span aria-hidden="true" className="duet-rule flex-1 opacity-75" />
                 <span className="serial">{String(items.length).padStart(2, "0")}</span>
               </div>
 

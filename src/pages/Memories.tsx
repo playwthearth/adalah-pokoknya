@@ -30,7 +30,7 @@ export function Memories() {
     <button
       type="button"
       onClick={() => setCreating(true)}
-      className="press inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-plum/50 px-5 font-mono text-[10px] uppercase tracking-[0.18em] text-navy transition-colors hover:bg-navy hover:text-mist sm:w-auto"
+      className="press inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-rose/60 px-5 font-mono text-[10px] uppercase tracking-[0.18em] text-navy transition-colors hover:border-rose-deep hover:bg-navy hover:text-mist sm:w-auto"
     >
       <Plus size={12} strokeWidth={1.5} aria-hidden="true" />
       {t.memories.add}
@@ -52,7 +52,7 @@ export function Memories() {
           src={art.desks}
           caption="an afternoon apart."
           tilt="-1.4deg"
-          className="hidden w-28 sm:block sm:w-32"
+          className="identity id-shared hidden w-28 sm:block sm:w-32"
         />
         {addButton}
       </div>
@@ -86,7 +86,7 @@ export function Memories() {
           {/* The spine of the scrapbook: a two-pixel pen stroke, not a hairline. */}
           <span
             aria-hidden="true"
-            className="absolute bottom-2 left-[9px] top-2 w-[2px] -translate-x-1/2 rounded-full bg-gradient-to-b from-transparent via-periwinkle to-transparent md:left-1/2"
+            className="absolute bottom-2 left-[9px] top-2 w-[2px] -translate-x-1/2 rounded-full bg-gradient-to-b from-rose/25 via-periwinkle to-sky/30 md:left-1/2"
           />
           <ol className="space-y-14 md:space-y-24">
             {memories.map((memory, index) => (

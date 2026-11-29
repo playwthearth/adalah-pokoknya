@@ -50,7 +50,9 @@ export function Ambient() {
       {SPECKS.map((speck, index) => (
         <span
           key={index}
-          className={`transform-gpu absolute rounded-full bg-ember/40 ${index > 2 ? "hidden sm:block" : ""}`}
+          className={`transform-gpu absolute rounded-full ${
+            index % 2 === 0 ? "bg-rose/35" : "bg-sky/35"
+          } ${index > 2 ? "hidden sm:block" : ""}`}
           style={{
             left: speck.left,
             top: speck.top,

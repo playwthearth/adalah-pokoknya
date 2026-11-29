@@ -2,6 +2,7 @@ import { ArrowUpRight, Image as ImageIcon, Pencil } from "lucide-react";
 import { useLanguage } from "../hooks/useLanguage";
 import type { Memory } from "../types";
 import { formatDate } from "../utils/format";
+import { alternateIdentity } from "../utils/identity";
 
 interface MemoryCardProps {
   memory: Memory;
@@ -25,13 +26,15 @@ export function MemoryCard({ memory, index, onOpen, onEdit }: MemoryCardProps) {
   const tilt = flipped ? "rotate-[1.4deg]" : "-rotate-[1.4deg]";
 
   return (
-    <article className="group/card relative pl-8 md:grid md:grid-cols-2 md:items-center md:gap-12 md:pl-0 lg:gap-16">
+    <article
+      className={`identity ${alternateIdentity(index)} group/card relative pl-8 md:grid md:grid-cols-2 md:items-center md:gap-12 md:pl-0 lg:gap-16`}
+    >
       {/* The entry's mark on the timeline: a small seal on the pen stroke. */}
       <span
         aria-hidden="true"
         className="absolute left-[9px] top-4 flex h-4 w-4 -translate-x-1/2 items-center justify-center rounded-full bg-mist md:left-1/2 md:top-1/2 md:-translate-y-1/2"
       >
-        <span className="h-2.5 w-2.5 rounded-full bg-plum/80 ring-4 ring-mist transition-colors duration-500 group-hover/card:bg-ember" />
+        <span className="id-dot h-2.5 w-2.5 rounded-full ring-4 ring-mist transition-transform duration-500 group-hover/card:scale-110" />
       </span>
 
       <div className={flipped ? "md:order-2" : "md:order-1"}>
@@ -80,7 +83,7 @@ export function MemoryCard({ memory, index, onOpen, onEdit }: MemoryCardProps) {
         <p
           className={`label flex items-center gap-2.5 ${flipped ? "md:justify-end" : ""}`}
         >
-          <span aria-hidden="true" className="serial text-ember">
+          <span aria-hidden="true" className="serial id-deep">
             {String(index + 1).padStart(2, "0")}
           </span>
           <span aria-hidden="true" className="h-px w-6 bg-line" />

@@ -30,12 +30,16 @@ export function Ticker() {
       <div className="marquee items-center gap-10">
         {[0, 1].map((copy) => (
           <div key={copy} className="flex shrink-0 items-center gap-10 pr-10">
-            {LABELS.map((label) => (
+            {LABELS.map((label, index) => (
               <span key={label} className="flex items-center gap-10">
                 <span className="label whitespace-nowrap text-[9px] tracking-[0.32em]">
                   {label}
                 </span>
-                <span className="h-1 w-1 shrink-0 rounded-full bg-ember/70" />
+                <span
+                  className={`h-1 w-1 shrink-0 rounded-full ${
+                    index % 2 === 0 ? "bg-rose/70" : "bg-sky/60"
+                  }`}
+                />
               </span>
             ))}
           </div>

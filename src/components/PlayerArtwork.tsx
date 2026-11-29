@@ -30,6 +30,8 @@ export function PlayerArtwork({ index, active, title, cover, className }: Player
   // A song with its own cover shows that; anything else falls back to a plate.
   const plate = cover || SLEEVES[index % SLEEVES.length];
   const spinning = active && !reduceMotion;
+  // Sides alternate between the two voices, the way a record's two faces do.
+  const warm = index % 2 === 0;
 
   return (
     <div aria-hidden="true" className={`relative w-full ${className ?? ""}`}>
@@ -68,11 +70,15 @@ export function PlayerArtwork({ index, active, title, cover, className }: Player
 
         {/* The printed band of the sleeve — nothing sits on top of the plate. */}
         <div className="flex flex-1 flex-col justify-center px-1 pt-2">
-          <p className="line-clamp-2 font-display text-[15px] italic leading-tight text-[#343440]">
+          <p className="line-clamp-2 font-display text-[15px] italic leading-tight text-ink">
             {title ?? "—"}
           </p>
-          <p className="label mt-1.5 text-[8px] tracking-[0.22em] text-[#6b6b7d]">
-            side a · {String(index + 1).padStart(2, "0")}
+          <p className="label mt-1.5 flex items-center gap-1.5 text-[8px] tracking-[0.22em]">
+            <span
+              aria-hidden="true"
+              className={`h-1 w-1 rounded-full ${warm ? "bg-rose" : "bg-sky"}`}
+            />
+            side {warm ? "a" : "b"} · {String(index + 1).padStart(2, "0")}
           </p>
         </div>
       </figure>

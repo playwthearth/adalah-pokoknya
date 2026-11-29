@@ -11,6 +11,7 @@ import { useMusicPlayer } from "../hooks/useMusicPlayer";
 import { useTracks } from "../hooks/useTracks";
 import type { Track } from "../types";
 import { formatDuration } from "../utils/format";
+import { alternateIdentity } from "../utils/identity";
 
 export function Playlist() {
   const { t } = useLanguage();
@@ -65,7 +66,7 @@ export function Playlist() {
               <button
                 type="button"
                 onClick={() => setAdding(true)}
-                className="press inline-flex min-h-11 items-center gap-2 rounded-full border border-plum/50 px-5 font-mono text-[10px] uppercase tracking-[0.18em] text-navy transition-colors hover:bg-navy hover:text-mist"
+                className="press inline-flex min-h-11 items-center gap-2 rounded-full border border-rose/60 px-5 font-mono text-[10px] uppercase tracking-[0.18em] text-navy transition-colors hover:border-rose-deep hover:bg-navy hover:text-mist"
               >
                 <Plus size={12} strokeWidth={1.5} aria-hidden="true" />
                 {t.playlist.add}
@@ -100,19 +101,22 @@ export function Playlist() {
             const active = index === currentIndex;
             const playing = active && isPlaying;
             return (
-              <li key={track.id} className="flex items-stretch border-t border-line/70">
+              <li
+                key={track.id}
+                className={`identity ${alternateIdentity(index)} flex items-stretch border-t border-line/70`}
+              >
                 <button
                   type="button"
                   onClick={() => (active ? toggle() : playTrack(track.id))}
                   aria-label={`${t.playlist.select}: ${track.title}`}
                   aria-current={active ? "true" : undefined}
                   className={`group relative flex min-w-0 flex-1 items-center gap-3.5 overflow-hidden px-2 py-3.5 text-left transition-colors sm:gap-5 sm:px-3 ${
-                    active ? "bg-lavender/35" : "hover:bg-lavender/20"
+                    active ? "id-wash" : "hover:bg-lavender/25"
                   }`}
                 >
                   <span
                     aria-hidden="true"
-                    className={`absolute inset-y-0 left-0 w-[2px] bg-ember transition-transform duration-500 ${
+                    className={`id-rail absolute inset-y-0 left-0 w-[2px] transition-transform duration-500 ${
                       active ? "scale-y-100" : "scale-y-0"
                     }`}
                   />
@@ -122,7 +126,7 @@ export function Playlist() {
                         {[0, 1, 2].map((bar) => (
                           <span
                             key={bar}
-                            className="eq-bar h-full w-[2px] bg-ember/80"
+                            className="eq-bar id-dot h-full w-[2px] opacity-80"
                             style={{ animationDelay: `${bar * 0.18}s` }}
                           />
                         ))}
@@ -130,7 +134,7 @@ export function Playlist() {
                     ) : (
                       <span
                         className={`font-mono text-[10px] tabular-nums ${
-                          active ? "text-ember" : "text-muted-strong"
+                          active ? "id-deep" : "text-muted-strong"
                         }`}
                       >
                         {String(index + 1).padStart(2, "0")}
@@ -152,7 +156,7 @@ export function Playlist() {
                         <span className="shrink-0 text-plum">· {t.playlist.uploaded}</span>
                       )}
                       {active && (
-                        <span className="shrink-0 text-ember">· {t.playlist.nowPlaying}</span>
+                        <span className="id-deep shrink-0">· {t.playlist.nowPlaying}</span>
                       )}
                     </span>
                   </span>
