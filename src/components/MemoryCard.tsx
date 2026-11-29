@@ -19,10 +19,6 @@ interface MemoryCardProps {
 export function MemoryCard({ memory, index, onOpen, onEdit }: MemoryCardProps) {
   const { t, locale } = useLanguage();
   const flipped = index % 2 === 1;
-  // Portrait, landscape and square plates in rotation, so no two neighbours
-  // are cropped the same way.
-  const shape =
-    index % 3 === 1 ? "aspect-[4/3]" : index % 3 === 2 ? "aspect-square" : "aspect-[4/5]";
   const tilt = flipped ? "rotate-[1.4deg]" : "-rotate-[1.4deg]";
 
   return (
@@ -49,19 +45,20 @@ export function MemoryCard({ memory, index, onOpen, onEdit }: MemoryCardProps) {
             className={`tape -top-3 ${flipped ? "right-7 rotate-[3deg]" : "left-7 -rotate-[3deg]"}`}
           />
           {memory.image ? (
+            /* The print keeps the photograph's own shape: a landscape photo is
+               mounted landscape, a portrait one portrait. Only a print taller
+               than the window is held back, and then it is fitted rather than
+               cut; a small photograph is never blown up past its own size.
+               Nothing of the picture is cropped away. */
             <img
               src={memory.image}
               alt={memory.title}
-              width={1184}
-              height={880}
               loading="lazy"
               decoding="async"
-              className={`block w-full object-cover ${shape}`}
+              className="mx-auto block h-auto max-h-[70vh] max-w-full object-contain"
             />
           ) : (
-            <span
-              className={`flex w-full flex-col items-center justify-center gap-3 bg-lavender/40 text-muted-strong ${shape}`}
-            >
+            <span className="flex aspect-[4/5] w-full flex-col items-center justify-center gap-3 bg-lavender/40 text-muted-strong">
               <ImageIcon size={22} strokeWidth={1.2} aria-hidden="true" />
               <span className="label text-[9px]">{t.memories.noPhoto}</span>
             </span>
