@@ -1032,6 +1032,44 @@ input[type="range"].range:disabled {
   color: var(--id-deep);
 }
 
+/* A print is mounted, not merely taped: four hairline corner marks sit just
+   inside the paper's edge. Eight gradients on one pseudo-element draw the four
+   Ls, so nothing has to be added to the markup or measured against the photo. */
+.frame-mark::before {
+  content: "";
+  position: absolute;
+  inset: 0.22rem;
+  pointer-events: none;
+  --corner-ink: color-mix(in srgb, var(--id-deep) 42%, transparent);
+  background-image: linear-gradient(var(--corner-ink), var(--corner-ink)),
+    linear-gradient(var(--corner-ink), var(--corner-ink)),
+    linear-gradient(var(--corner-ink), var(--corner-ink)),
+    linear-gradient(var(--corner-ink), var(--corner-ink)),
+    linear-gradient(var(--corner-ink), var(--corner-ink)),
+    linear-gradient(var(--corner-ink), var(--corner-ink)),
+    linear-gradient(var(--corner-ink), var(--corner-ink)),
+    linear-gradient(var(--corner-ink), var(--corner-ink));
+  background-repeat: no-repeat;
+  background-size: 0.85rem 1px, 1px 0.85rem, 0.85rem 1px, 1px 0.85rem,
+    0.85rem 1px, 1px 0.85rem, 0.85rem 1px, 1px 0.85rem;
+  background-position: left top, left top, right top, right top, left bottom,
+    left bottom, right bottom, right bottom;
+}
+
+/* The plate number, ringed like a lab mark on the print's margin. */
+.plate-no {
+  border: 1px solid color-mix(in srgb, var(--id-deep) 32%, transparent);
+  border-radius: 999px;
+  padding: 0.1rem 0.34rem;
+  color: var(--id-deep);
+}
+
+/* A shorter second strip, so the corner reads as taped by hand. */
+.tape-short {
+  width: 2.5rem;
+  height: 0.9rem;
+}
+
 /* The drop cap of a letter, in the letter's own voice. */
 .id-dropcap::first-letter {
   color: var(--id-deep);

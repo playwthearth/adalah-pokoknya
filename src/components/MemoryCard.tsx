@@ -38,11 +38,18 @@ export function MemoryCard({ memory, index, onOpen, onEdit }: MemoryCardProps) {
           type="button"
           onClick={onOpen}
           aria-label={`${t.memories.view}: ${memory.title}`}
-          className={`polaroid group relative mx-auto block w-full max-w-[420px] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] hover:rotate-0 ${tilt}`}
+          className={`polaroid frame-mark group relative mx-auto block w-full max-w-[420px] transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] hover:rotate-0 ${tilt}`}
         >
+          {/* Taped twice, the second strip shorter and leaning the other way. */}
           <span
             aria-hidden="true"
             className={`tape -top-3 ${flipped ? "right-7 rotate-[3deg]" : "left-7 -rotate-[3deg]"}`}
+          />
+          <span
+            aria-hidden="true"
+            className={`tape tape-short -top-2 ${
+              flipped ? "left-9 -rotate-[8deg]" : "right-9 rotate-[8deg]"
+            }`}
           />
           {memory.image ? (
             /* The print keeps the photograph's own shape: a landscape photo is
@@ -69,7 +76,7 @@ export function MemoryCard({ memory, index, onOpen, onEdit }: MemoryCardProps) {
             className="pointer-events-none absolute inset-x-3 bottom-2.5 flex items-baseline justify-between gap-3"
           >
             <span className="caption truncate text-[15px]">{memory.title}</span>
-            <span className="label shrink-0 text-[8px]">
+            <span className="label plate-no shrink-0 text-[8px]">
               {String(index + 1).padStart(2, "0")}
             </span>
           </span>
