@@ -17,27 +17,22 @@ import { Plate } from "../components/Plate";
 import { SectionHeader } from "../components/SectionHeader";
 import { art } from "../data/art";
 import { useAuth } from "../hooks/useAuth";
+import { getHashParam, useHashParam } from "../hooks/useHashRoute";
 import { useLanguage } from "../hooks/useLanguage";
 import { useMyName, useNoteAuthorName } from "../hooks/useNoteAuthorName";
 import { useNotes } from "../hooks/useNotes";
 import { useNotifications } from "../hooks/useNotifications";
+import { useNow } from "../hooks/useNow";
 import { useSettings } from "../hooks/useSettings";
 import type { Note, NoteKind } from "../types";
-import { formatClockInZone, formatDate, zonedDateKey, zonedParts } from "../utils/format";
+import { formatClockInZone, formatDate, hoursUntilMidnight, zonedDateKey } from "../utils/format";
 import { noteIdentity } from "../utils/identity";
 
 const MAX_LENGTH = 1200;
+const SEARCH_DELAY_MS = 200;
 
 /** All notes, or one of the two kinds the database actually stores. */
 type Filter = "all" | NoteKind;
-
-/** True when a daily note will disappear at the next midnight in the shared zone. */
-function fadesTonight(note: Note, timeZone: string): boolean {
-  if (note.kind !== "daily") return false;
-  const parts = zonedParts(new Date(note.created_at), timeZone);
-  if (!parts) return false;
-  return parts.hour >= 18;
-}
 
 export function Notes() {
   const { t, locale } = useLanguage();
@@ -58,6 +53,13 @@ export function Notes() {
   } = useNotes();
   const { settings } = useSettings();
   const { markSeen } = useNotifications();
+  // The hint counts down in the shared zone, so both people read the same day.
+  const now = useNow(60_000);
+  const fadeHint = (note: Note): string | null => {
+    if (note.kind !== "daily") return null;
+    const hours = hoursUntilMidnight(now, settings.timezone);
+    return hours <= 1 ? t.notes.fadesTonight : t.notes.fadesIn(hours);
+  };
 
   const [kind, setKind] = useState<NoteKind>("daily");
   const [body, setBody] = useState("");
@@ -71,8 +73,32 @@ export function Notes() {
   const [deleteError, setDeleteError] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
   const [query, setQuery] = useState("");
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [needle, setNeedle] = useState("");
+  const [openId, setOpenIdState] = useState<string | null>(() => getHashParam("id"));
+  const [paramId, setParamId] = useHashParam("id");
   const [editingId, setEditingId] = useState<string | null>(null);
+
+  const setOpenId = useCallback(
+    (id: string | null) => {
+      setOpenIdState(id);
+      setParamId(id);
+    },
+    [setParamId],
+  );
+
+  // Sync hash deep-link when arriving or traversing history
+  useEffect(() => {
+    if (paramId && paramId !== openId) {
+      setOpenIdState(paramId);
+    } else if (!paramId && openId) {
+      setOpenIdState(null);
+    }
+  }, [paramId, openId]);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setNeedle(query.trim().toLowerCase()), SEARCH_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [query]);
 
   const confirmTimeoutRef = useRef<number | null>(null);
 
@@ -123,7 +149,6 @@ export function Notes() {
   }, []);
 
   const visible = useMemo(() => {
-    const needle = query.trim().toLowerCase();
     return notes.filter((note) => {
       if (filter !== "all" && note.kind !== filter) return false;
       if (!needle) return true;
@@ -132,7 +157,7 @@ export function Notes() {
         authorName(note).toLowerCase().includes(needle)
       );
     });
-  }, [notes, filter, query, authorName]);
+  }, [notes, filter, needle, authorName]);
 
   const open = notes.find((note) => note.id === openId) ?? null;
 
@@ -447,8 +472,8 @@ export function Notes() {
                     <p className="serial mt-1 text-[9px] text-muted-strong">
                       {formatClockInZone(new Date(note.created_at), locale, settings.timezone)}
                     </p>
-                    {fadesTonight(note, settings.timezone) && (
-                      <p className="label mt-2 text-[9px] text-ember">{t.notes.fadesTonight}</p>
+                    {fadeHint(note) && (
+                      <p className="label mt-2 text-[9px] text-ember">{fadeHint(note)}</p>
                     )}
                   </div>
 
@@ -563,8 +588,8 @@ export function Notes() {
                 {" · "}
                 {formatClockInZone(new Date(open.created_at), locale, settings.timezone)}
               </span>
-              {fadesTonight(open, settings.timezone) && (
-                <span className="label text-ember">{t.notes.fadesTonight}</span>
+              {fadeHint(open) && (
+                <span className="label text-ember">{fadeHint(open)}</span>
               )}
             </div>
 

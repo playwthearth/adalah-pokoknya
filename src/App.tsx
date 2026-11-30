@@ -14,6 +14,7 @@ import { site } from "./data/site";
 import { AuthProvider } from "./hooks/useAuth";
 import { useHashRoute } from "./hooks/useHashRoute";
 import { LanguageProvider, useLanguage } from "./hooks/useLanguage";
+import { MemoriesProvider } from "./hooks/useMemories";
 import { MusicPlayerProvider } from "./hooks/useMusicPlayer";
 import { TracksProvider } from "./hooks/useTracks";
 import { NotesProvider } from "./hooks/useNotes";
@@ -126,44 +127,51 @@ function Experience() {
       <ScrollProgress />
       <div className="relative z-10 flex flex-1 flex-col">
         <AuthGate>
-          <NotesProvider>
-            <NotificationsProvider>
-              <Navbar route={route} onNavigate={navigate} />
-              <NotificationToasts onNavigate={navigate} />
+          <MemoriesProvider>
+            <NotesProvider>
+              <NotificationsProvider>
+                <Navbar route={route} onNavigate={navigate} />
+                <NotificationToasts onNavigate={navigate} />
 
-              <main id="main" tabIndex={-1} className="flex-1 pt-16 outline-none">
-                <motion.div
-                  key={route}
-                  initial={
-                    canAnimatePageBlur
-                      ? { opacity: 0, y: 14, filter: "blur(6px)" }
-                      : { opacity: 0, y: 14 }
-                  }
-                  animate={
-                    canAnimatePageBlur ? { opacity: 1, y: 0, filter: "blur(0px)" } : { opacity: 1, y: 0 }
-                  }
-                  transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-                >
-                  <ErrorBoundary>
-                    <Suspense fallback={<PageFallback />}>
-                      {route === "dashboard" && <Dashboard onNavigate={navigate} />}
-                      {route === "letters" && <Letters />}
-                      {route === "memories" && <Memories />}
-                      {route === "playlist" && <Playlist />}
-                      {route === "notes" && <Notes />}
-                      {route === "settings" && <Settings />}
-                      {route === "not-found" && <NotFound onNavigate={navigate} />}
-                    </Suspense>
-                  </ErrorBoundary>
-                </motion.div>
-              </main>
+                <main id="main" tabIndex={-1} className="flex-1 pt-16 outline-none">
+                  <motion.div
+                    key={route}
+                    initial={
+                      canAnimatePageBlur
+                        ? { opacity: 0, y: 14, filter: "blur(6px)" }
+                        : { opacity: 0, y: 14 }
+                    }
+                    animate={
+                      canAnimatePageBlur
+                        ? { opacity: 1, y: 0, filter: "blur(0px)" }
+                        : { opacity: 1, y: 0 }
+                    }
+                    transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                  >
+                    <ErrorBoundary>
+                      <Suspense fallback={<PageFallback />}>
+                        {route === "dashboard" && <Dashboard onNavigate={navigate} />}
+                        {route === "letters" && <Letters />}
+                        {route === "memories" && <Memories />}
+                        {route === "playlist" && <Playlist />}
+                        {route === "notes" && <Notes />}
+                        {route === "settings" && <Settings />}
+                        {route === "not-found" && <NotFound onNavigate={navigate} />}
+                      </Suspense>
+                    </ErrorBoundary>
+                  </motion.div>
+                </main>
 
-              <Ticker />
-              <Footer />
-              <div aria-hidden="true" className="h-[calc(4rem+env(safe-area-inset-bottom,0px))]" />
-              <MiniPlayer onOpenPlaylist={() => navigate("playlist")} />
-            </NotificationsProvider>
-          </NotesProvider>
+                <Ticker />
+                <Footer />
+                <div
+                  aria-hidden="true"
+                  className="h-[calc(4rem+env(safe-area-inset-bottom,0px))]"
+                />
+                <MiniPlayer onOpenPlaylist={() => navigate("playlist")} />
+              </NotificationsProvider>
+            </NotesProvider>
+          </MemoriesProvider>
         </AuthGate>
       </div>
     </motion.div>

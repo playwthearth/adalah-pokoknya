@@ -11,6 +11,7 @@ import { letters as keptLetters } from "../data/letters";
 import { storageKeys } from "../data/site";
 import { useAuth } from "../hooks/useAuth";
 import { useFavorites } from "../hooks/useFavorites";
+import { getHashParam, useHashParam } from "../hooks/useHashRoute";
 import { useLanguage } from "../hooks/useLanguage";
 import { useLetters } from "../hooks/useLetters";
 import { useNotifications } from "../hooks/useNotifications";
@@ -48,10 +49,28 @@ export function Letters() {
   const [favoritesOnly, setFavoritesOnly] = useState(false);
   const [query, setQuery] = useState("");
   const [needle, setNeedle] = useState("");
-  const [openId, setOpenId] = useState<string | null>(null);
+  const [openId, setOpenIdState] = useState<string | null>(() => getHashParam("id"));
+  const [paramId, setParamId] = useHashParam("id");
   const [introId, setIntroId] = useState<string | null>(null);
   const [writing, setWriting] = useState(false);
   const [editing, setEditing] = useState<Letter | null>(null);
+
+  const setOpenId = useCallback(
+    (id: string | null) => {
+      setOpenIdState(id);
+      setParamId(id);
+    },
+    [setParamId],
+  );
+
+  // Sync hash deep-link when arriving or traversing history
+  useEffect(() => {
+    if (paramId && paramId !== openId) {
+      setOpenIdState(paramId);
+    } else if (!paramId && openId) {
+      setOpenIdState(null);
+    }
+  }, [paramId, openId]);
 
   // Typing filters after a beat, not on every character.
   useEffect(() => {

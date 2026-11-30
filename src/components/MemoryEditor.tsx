@@ -4,7 +4,7 @@ import { createPortal } from "react-dom";
 import { MAX_PHOTO_BYTES, type MemoryDraft } from "../hooks/useMemories";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import { useLanguage } from "../hooks/useLanguage";
-import type { Memory } from "../types";
+import type { Memory, MemoryTag } from "../types";
 import { PhotoCropper } from "./PhotoCropper";
 
 interface MemoryEditorProps {
@@ -25,7 +25,8 @@ export function MemoryEditor({ memory, onClose, onSave, onDelete }: MemoryEditor
   const { t } = useLanguage();
   const [title, setTitle] = useState(memory?.title ?? "");
   const [note, setNote] = useState(memory?.note ?? "");
-  const [date, setDate] = useState(memory?.date ?? new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(() => memory?.date ?? new Date().toISOString().slice(0, 10));
+  const [tag, setTag] = useState<MemoryTag | null>(memory?.tag ?? null);
   const [photo, setPhoto] = useState<File | null>(null);
   /** A file or existing photo being framed before it becomes the memory's photo. */
   const [cropSource, setCropSource] = useState<File | string | null>(null);
@@ -107,7 +108,7 @@ export function MemoryEditor({ memory, onClose, onSave, onDelete }: MemoryEditor
     setBusy(true);
     setError(null);
     try {
-      await onSave({ title, note, date, photo });
+      await onSave({ title, note, date, photo, tag });
       onClose();
     } catch (failure) {
       console.error("[memories] save failed", failure);
@@ -270,6 +271,36 @@ export function MemoryEditor({ memory, onClose, onSave, onDelete }: MemoryEditor
                 onChange={(event) => setDate(event.target.value)}
                 className={`${fieldClass} mt-2 min-w-0 font-mono text-base sm:max-w-[220px] sm:text-[12px]`}
               />
+            </div>
+
+            <div>
+              <span className="label block">{t.memories.tagLabel}</span>
+              <div className="mt-2.5 flex flex-wrap gap-2">
+                {(["everyday", "journey", "milestone", "special"] as const).map((option) => {
+                  const active = tag === option;
+                  return (
+                    <button
+                      key={option}
+                      type="button"
+                      onClick={() => setTag(active ? null : option)}
+                      aria-pressed={active}
+                      className="chip min-h-9"
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          active
+                            ? "bg-rose"
+                            : option === "special" || option === "milestone"
+                              ? "bg-ember"
+                              : "bg-sky"
+                        }`}
+                      />
+                      {t.memories.tags[option]}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
             <div>

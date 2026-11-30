@@ -22,16 +22,13 @@ export function TypingText({
   const [count, setCount] = useState(0);
 
   useEffect(() => {
-    if (reduceMotion) {
-      setCount(text.length);
-      return;
-    }
+    if (reduceMotion) return;
 
-    setCount(0);
     let index = 0;
     let interval: number | undefined;
 
     const start = window.setTimeout(() => {
+      setCount(0);
       interval = window.setInterval(() => {
         index += 1;
         setCount(index);
@@ -45,13 +42,14 @@ export function TypingText({
     };
   }, [text, speed, delay, reduceMotion]);
 
-  const complete = count >= text.length;
+  const displayCount = reduceMotion ? text.length : count;
+  const complete = displayCount >= text.length;
 
   return (
     <span className={className}>
       <span className="sr-only">{text}</span>
       <span aria-hidden="true">
-        {text.slice(0, count)}
+        {text.slice(0, displayCount)}
         {!complete && showCaret && <span className="caret" />}
       </span>
     </span>

@@ -12,6 +12,7 @@ import {
 import { storageKeys } from "../data/site";
 import { isSupabaseConfigured, recoveryLink, supabase } from "../lib/supabase";
 import type { MemberRole } from "../types";
+import { isValidEmail } from "../utils/validation";
 
 export type AuthStatus =
   | "loading"
@@ -40,8 +41,6 @@ interface AuthContextValue {
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
-
-const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Leave the site untouched for this long and the visit ends. */
 const IDLE_LIMIT_MS = 30 * 60 * 1000;
@@ -95,10 +94,6 @@ function describeError(err: unknown): string {
     hint?: string;
   };
   return [code, message, hint].filter(Boolean).join(" · ") || String(err);
-}
-
-export function isValidEmail(value: string): boolean {
-  return EMAIL_PATTERN.test(value.trim());
 }
 
 export function AuthProvider({ children }: { children: ReactNode }) {

@@ -2,7 +2,8 @@ import { Loader2, Music2, Upload } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import { useLanguage } from "../hooks/useLanguage";
 import { useMusicPlayer } from "../hooks/useMusicPlayer";
-import { MAX_TRACK_BYTES, isSupportedAudio, useTracks } from "../hooks/useTracks";
+import { useTracks } from "../hooks/useTracks";
+import { MAX_TRACK_BYTES, isSupportedAudio } from "../utils/audio";
 import { formatDuration } from "../utils/format";
 import { Modal } from "./Modal";
 

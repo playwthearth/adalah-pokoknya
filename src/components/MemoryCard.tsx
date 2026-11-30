@@ -92,6 +92,14 @@ export function MemoryCard({ memory, index, onOpen, onEdit }: MemoryCardProps) {
           </span>
           <span aria-hidden="true" className="h-px w-6 bg-line" />
           {formatDate(memory.date, locale)}
+          {memory.tag && (
+            <>
+              <span aria-hidden="true" className="h-px w-3 bg-line" />
+              <span className="font-mono text-[9px] uppercase tracking-[0.16em] text-rose-deep">
+                {t.memories.tags[memory.tag]}
+              </span>
+            </>
+          )}
         </p>
         <h2 className="mt-2 font-display text-2xl leading-tight text-ink sm:text-[1.9rem]">
           {memory.title}

@@ -193,3 +193,14 @@ export function greetingKey(hour: number): "morning" | "afternoon" | "evening" |
   if (hour >= 18 && hour < 23) return "evening";
   return "night";
 }
+
+/**
+ * Hours left until the next midnight in a named zone, so a note's expiry hint
+ * counts down from the afternoon instead of switching on at six.
+ */
+export function hoursUntilMidnight(date: Date, timeZone: string): number {
+  const parts = zonedParts(date, timeZone);
+  if (!parts) return 24;
+  const minutesLeft = 24 * 60 - (parts.hour * 60 + parts.minute);
+  return Math.max(1, Math.ceil(minutesLeft / 60));
+}

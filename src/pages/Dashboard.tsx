@@ -1,5 +1,5 @@
 import { ArrowUpRight, Images, Mail, Music2, SlidersHorizontal } from "lucide-react";
-import type { ComponentType } from "react";
+import { useMemo, type ComponentType } from "react";
 import { Clock } from "../components/Clock";
 import { CountUp } from "../components/CountUp";
 import { Blossom, CornerTicks, DuetSeal, VineLines } from "../components/Marks";
@@ -98,6 +98,32 @@ export function Dashboard({ onNavigate }: DashboardProps) {
       nextAnniversaryISO = new Date(next * 86_400_000).toISOString().slice(0, 10);
     }
   }
+
+  // Look for a throwback note from this exact calendar day in a past year or month
+  const throwback = useMemo(() => {
+    if (notes.length === 0) return null;
+    // 1. Same month and day in a previous year
+    for (const note of notes) {
+      const parts = zonedParts(new Date(note.created_at), zone);
+      if (!parts) continue;
+      if (parts.month === zoneNow.month && parts.day === zoneNow.day && parts.year < zoneNow.year) {
+        const yearsAgo = zoneNow.year - parts.year;
+        return { note, label: t.dashboard.throwback.yearsAgo(yearsAgo) };
+      }
+    }
+    // 2. Same day of month in a previous month
+    for (const note of notes) {
+      const parts = zonedParts(new Date(note.created_at), zone);
+      if (!parts) continue;
+      if (parts.day === zoneNow.day && (parts.year < zoneNow.year || parts.month < zoneNow.month)) {
+        const monthsDiff = (zoneNow.year - parts.year) * 12 + (zoneNow.month - parts.month);
+        if (monthsDiff >= 1) {
+          return { note, label: t.dashboard.throwback.monthsAgo(monthsDiff) };
+        }
+      }
+    }
+    return null;
+  }, [notes, zone, zoneNow.year, zoneNow.month, zoneNow.day, t.dashboard.throwback]);
 
   const systemRows = [
     [t.dashboard.system.statusLabel, t.dashboard.system.statusValue],
@@ -376,6 +402,51 @@ export function Dashboard({ onNavigate }: DashboardProps) {
           </div>
         </Reveal>
       </section>
+
+      {throwback && (
+        <section className="page-section">
+          <Reveal>
+            <div className="identity id-shared id-sheet hover-lift group relative overflow-hidden p-6 sm:p-8">
+              <CornerTicks className="inset-0" />
+              <Blossom className="pointer-events-none absolute right-6 top-6 h-8 w-8 text-periwinkle/30" />
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="label flex items-center gap-2">
+                  <span aria-hidden="true" className="signal-dot h-1.5 w-1.5 rounded-full bg-ember" />
+                  {t.dashboard.throwback.label}
+                  <span aria-hidden="true" className="h-px w-4 bg-line" />
+                  <span className="font-mono text-[9px] text-rose-deep">{throwback.label}</span>
+                </p>
+                <span className="jp text-[10px] tracking-[0.2em] text-muted-strong">
+                  {t.dashboard.throwback.jp}
+                </span>
+              </div>
+
+              <blockquote className="mt-4 border-l border-rose/50 pl-4 sm:pl-5">
+                <p className="whitespace-pre-wrap font-serif text-lg leading-relaxed text-ink sm:text-xl">
+                  “{throwback.note.body}”
+                </p>
+                <footer className="label mt-3 text-[9px]">
+                  {noteAuthor(throwback.note)} ·{" "}
+                  {formatDate(zonedDateKey(new Date(throwback.note.created_at), zone), locale)}
+                  {" · "}
+                  {formatClockInZone(new Date(throwback.note.created_at), locale, zone)}
+                </footer>
+              </blockquote>
+
+              <div className="mt-5 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => onNavigate("notes")}
+                  className="btn-quiet text-[9px]"
+                >
+                  {t.dashboard.throwback.viewNotes}
+                  <ArrowUpRight size={11} strokeWidth={1.5} aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </Reveal>
+        </section>
+      )}
 
       <section className="page-section">
         <div className="flex flex-wrap items-baseline justify-between gap-3">

@@ -10,48 +10,12 @@ import {
 } from "react";
 import { supabase } from "../lib/supabase";
 import type { Track } from "../types";
+import { audioMimeFor, extensionFor, isSupportedAudio } from "../utils/audio";
 import { useAuth } from "./useAuth";
 
 /** Private bucket: songs are read through signed links, like the photos. */
 const BUCKET = "music";
 const SIGNED_URL_TTL = 60 * 60 * 6;
-
-export const MAX_TRACK_BYTES = 40 * 1024 * 1024;
-
-/** Everything a browser can usually play, FLAC in Chrome and Safari included. */
-const EXTENSIONS = ["mp3", "m4a", "mp4", "aac", "flac", "wav", "ogg", "oga", "opus", "webm"];
-
-const MIME_BY_EXTENSION: Record<string, string> = {
-  mp3: "audio/mpeg",
-  m4a: "audio/mp4",
-  mp4: "audio/mp4",
-  aac: "audio/aac",
-  flac: "audio/flac",
-  wav: "audio/wav",
-  ogg: "audio/ogg",
-  oga: "audio/ogg",
-  opus: "audio/ogg",
-  webm: "audio/webm",
-};
-
-export function extensionFor(file: File): string {
-  const fromName = file.name.split(".").pop()?.toLowerCase() ?? "";
-  if (EXTENSIONS.includes(fromName)) return fromName;
-  const fromType = file.type.split("/")[1]?.toLowerCase() ?? "";
-  return EXTENSIONS.includes(fromType) ? fromType : "mp3";
-}
-
-/** Windows often hands over an empty MIME for .m4a and .flac; the name decides. */
-function mimeFor(file: File): string {
-  if (file.type.startsWith("audio/")) return file.type;
-  return MIME_BY_EXTENSION[extensionFor(file)] ?? "audio/mpeg";
-}
-
-export function isSupportedAudio(file: File): boolean {
-  if (file.size > MAX_TRACK_BYTES) return false;
-  const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
-  return file.type.startsWith("audio/") || EXTENSIONS.includes(extension);
-}
 
 export interface TrackDraft {
   title: string;
@@ -236,7 +200,7 @@ export function TracksProvider({ children }: { children: ReactNode }) {
         .from(BUCKET)
         .upload(path, draft.file, {
           cacheControl: "86400",
-          contentType: mimeFor(draft.file),
+          contentType: audioMimeFor(draft.file),
           upsert: false,
         });
       if (uploadFailure) throw uploadFailure;

@@ -1,0 +1,7 @@
+/** Form validation kept out of the auth hook so Fast Refresh keeps state. */
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+export function isValidEmail(value: string): boolean {
+  return EMAIL_PATTERN.test(value.trim());
+}

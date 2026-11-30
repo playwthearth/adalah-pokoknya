@@ -292,11 +292,14 @@ create table if not exists public.memories (
   memory_date date not null default current_date,
   image_path text,
   image_url text,
+  tag text,
   created_by uuid references auth.users (id) on delete set null,
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now(),
   updated_by uuid references auth.users (id) on delete set null
 );
+
+alter table public.memories add column if not exists tag text;
 
 create index if not exists memories_date_idx on public.memories (memory_date);
 

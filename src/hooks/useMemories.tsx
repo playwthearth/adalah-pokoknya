@@ -1,6 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { supabase } from "../lib/supabase";
-import type { Memory } from "../types";
+import type { Memory, MemoryTag } from "../types";
 import { useAuth } from "./useAuth";
 
 /** Private bucket: photos are read through short-lived signed links. */
@@ -22,6 +30,7 @@ export interface MemoryDraft {
   /** ISO date, e.g. "2026-08-28". */
   date: string;
   photo: File | null;
+  tag?: MemoryTag | null;
 }
 
 interface MemoryRow {
@@ -31,9 +40,13 @@ interface MemoryRow {
   memory_date: string | null;
   image_path: string | null;
   image_url: string | null;
+  tag?: string | null;
+  created_at?: string | null;
+  created_by?: string | null;
 }
 
-const COLUMNS = "id, title, note, memory_date, image_path, image_url";
+const COLUMNS = "id, title, note, memory_date, image_path, image_url, tag, created_at, created_by";
+const BASE_COLUMNS = "id, title, note, memory_date, image_path, image_url, created_at, created_by";
 
 /** Signed links, so polling cannot make the same photo download again. */
 type SignedCache = Map<string, { url: string; expires: number }>;
@@ -75,6 +88,9 @@ async function withPhotos(
     image:
       (row.image_path ? cache?.get(row.image_path)?.url : null) ?? row.image_url ?? null,
     imagePath: row.image_path,
+    tag: (row.tag as MemoryTag) || null,
+    createdAt: row.created_at ?? undefined,
+    createdBy: row.created_by ?? null,
   }));
 }
 
@@ -92,7 +108,7 @@ export interface MemoriesValue {
  * The shared memory archive. Both members can add, edit and delete, and photos
  * come from whichever device they are using.
  */
-export function useMemories(): MemoriesValue {
+function useMemoriesState(): MemoriesValue {
   const { userId } = useAuth();
   const [memories, setMemories] = useState<Memory[]>([]);
   const [loading, setLoading] = useState(true);
@@ -118,18 +134,30 @@ export function useMemories(): MemoriesValue {
     }
 
     const before = changes.current;
-    const { data, error: failure } = await client
+    let data: unknown[] | null = null;
+    const { data: fullData, error: failure } = await client
       .from("memories")
       .select(COLUMNS)
       .order("memory_date", { ascending: true });
 
     if (failure) {
-      console.error("[memories] load failed", failure);
-      if (!silent) {
-        setError(true);
-        setLoading(false);
+      // Fallback if tag column has not been added to supabase yet
+      const { data: baseData, error: baseFailure } = await client
+        .from("memories")
+        .select(BASE_COLUMNS)
+        .order("memory_date", { ascending: true });
+
+      if (baseFailure) {
+        console.error("[memories] load failed", failure);
+        if (!silent) {
+          setError(true);
+          setLoading(false);
+        }
+        return;
       }
-      return;
+      data = baseData;
+    } else {
+      data = fullData;
     }
 
     if (silent && changes.current !== before) return;
@@ -224,24 +252,41 @@ export function useMemories(): MemoriesValue {
       if (!client || !userId) throw new Error("not signed in");
 
       const path = draft.photo ? await uploadPhoto(draft.photo) : null;
+      const insertPayload: Record<string, unknown> = {
+        title: draft.title.trim(),
+        note: draft.note.trim(),
+        memory_date: draft.date,
+        image_path: path,
+        created_by: userId,
+      };
+      if (draft.tag) insertPayload.tag = draft.tag;
+
+      let rowData: unknown = null;
       const { data, error: failure } = await client
         .from("memories")
-        .insert({
-          title: draft.title.trim(),
-          note: draft.note.trim(),
-          memory_date: draft.date,
-          image_path: path,
-          created_by: userId,
-        })
+        .insert(insertPayload)
         .select(COLUMNS)
         .single();
 
       if (failure) {
-        if (path) void client.storage.from(BUCKET).remove([path]);
-        throw failure;
+        // Fallback without tag if column doesn't exist
+        delete insertPayload.tag;
+        const { data: baseData, error: baseFailure } = await client
+          .from("memories")
+          .insert(insertPayload)
+          .select(BASE_COLUMNS)
+          .single();
+
+        if (baseFailure) {
+          if (path) void client.storage.from(BUCKET).remove([path]);
+          throw baseFailure;
+        }
+        rowData = baseData;
+      } else {
+        rowData = data;
       }
 
-      const [memory] = await withPhotos(client, [data as MemoryRow], signed.current);
+      const [memory] = await withPhotos(client, [rowData as MemoryRow], signed.current);
       changes.current += 1;
       // The realtime echo of this insert is deduplicated by id.
       setMemories((current) =>
@@ -264,11 +309,13 @@ export function useMemories(): MemoriesValue {
         title: draft.title.trim(),
         note: draft.note.trim(),
         memory_date: draft.date,
+        tag: draft.tag ?? null,
         updated_at: new Date().toISOString(),
         updated_by: userId,
       };
       if (path) patch.image_path = path;
 
+      let rowData: unknown = null;
       const { data, error: failure } = await client
         .from("memories")
         .update(patch)
@@ -277,15 +324,28 @@ export function useMemories(): MemoriesValue {
         .single();
 
       if (failure) {
-        if (path) void client.storage.from(BUCKET).remove([path]);
-        throw failure;
+        delete patch.tag;
+        const { data: baseData, error: baseFailure } = await client
+          .from("memories")
+          .update(patch)
+          .eq("id", id)
+          .select(BASE_COLUMNS)
+          .single();
+
+        if (baseFailure) {
+          if (path) void client.storage.from(BUCKET).remove([path]);
+          throw baseFailure;
+        }
+        rowData = baseData;
+      } else {
+        rowData = data;
       }
 
       if (path && previous?.imagePath) {
         void client.storage.from(BUCKET).remove([previous.imagePath]);
       }
 
-      const [memory] = await withPhotos(client, [data as MemoryRow], signed.current);
+      const [memory] = await withPhotos(client, [rowData as MemoryRow], signed.current);
       changes.current += 1;
       setMemories((current) =>
         [...current.filter((item) => item.id !== id), memory].sort((a, b) =>
@@ -315,4 +375,21 @@ export function useMemories(): MemoriesValue {
   );
 
   return { memories, loading, error, refresh, addMemory, saveMemory, deleteMemory };
+}
+
+const MemoriesContext = createContext<MemoriesValue | null>(null);
+
+/**
+ * One archive for the whole app: the memories room and the bell read the same
+ * query, socket and photo links instead of each keeping their own.
+ */
+export function MemoriesProvider({ children }: { children: ReactNode }) {
+  const value = useMemoriesState();
+  return <MemoriesContext.Provider value={value}>{children}</MemoriesContext.Provider>;
+}
+
+export function useMemories(): MemoriesValue {
+  const context = useContext(MemoriesContext);
+  if (!context) throw new Error("useMemories must be used inside MemoriesProvider");
+  return context;
 }

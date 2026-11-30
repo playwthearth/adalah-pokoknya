@@ -67,7 +67,7 @@ export function NotificationBell({ onNavigate }: NotificationBellProps) {
         title={label}
         aria-expanded={open}
         aria-controls="notification-panel"
-        className={`relative inline-flex h-10 w-10 items-center justify-center border transition-colors ${
+        className={`relative inline-flex h-11 w-11 items-center justify-center border transition-colors ${
           open
             ? "border-navy/40 text-ink"
             : "border-line/80 text-muted-strong hover:border-navy/30 hover:text-ink"

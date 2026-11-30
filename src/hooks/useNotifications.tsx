@@ -9,9 +9,9 @@ import {
   type ReactNode,
 } from "react";
 import { storageKeys } from "../data/site";
-import { supabase } from "../lib/supabase";
 import { civilMs } from "../utils/format";
 import { useAuth } from "./useAuth";
+import { useMemories } from "./useMemories";
 import { useNotes } from "./useNotes";
 import { useSealedLetters, type SealedLetter } from "./useSealedLetters";
 
@@ -45,10 +45,6 @@ interface NotificationsValue {
 
 const NotificationsContext = createContext<NotificationsValue | null>(null);
 
-const MEMORY_COLUMNS = "id, title, created_at, created_by";
-const MEMORY_LIMIT = 40;
-/** Safety net under realtime, the same rhythm the archive uses. */
-const POLL_MS = 60000;
 /** How much of a note the list shows before it trails off. */
 const SNIPPET = 90;
 /** How long a banner stays before it folds away on its own. */
@@ -118,8 +114,20 @@ function dayBefore(iso: string): string {
 export function NotificationsProvider({ children }: { children: ReactNode }) {
   const { userId } = useAuth();
   const { notes } = useNotes();
+  const { memories: archive } = useMemories();
   const { sealed, today } = useSealedLetters();
-  const [memories, setMemories] = useState<MemoryMark[]>([]);
+  // The bell only needs the marks the archive already loaded: no second query,
+  // no second socket, no second timer against the same table.
+  const memories = useMemo<MemoryMark[]>(
+    () =>
+      archive.map((memory) => ({
+        id: memory.id,
+        title: memory.title,
+        created_at: memory.createdAt ?? "",
+        created_by: memory.createdBy ?? null,
+      })),
+    [archive],
+  );
   const [seen, setSeen] = useState<Record<NotificationKind, string | null>>(() => ({
     notes: readSeen("notes"),
     memories: readSeen("memories"),
@@ -174,60 +182,6 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       pending.clear();
     };
   }, []);
-
-  const loadMemories = useCallback(async () => {
-    const client = supabase;
-    if (!client || !userId) return;
-    const { data, error } = await client
-      .from("memories")
-      .select(MEMORY_COLUMNS)
-      .order("created_at", { ascending: false })
-      .limit(MEMORY_LIMIT);
-    if (error) {
-      console.error("[notifications] memories read failed", error);
-      return;
-    }
-    setMemories((data ?? []) as MemoryMark[]);
-  }, [userId]);
-
-  useEffect(() => {
-    void loadMemories();
-  }, [loadMemories]);
-
-  // A memory added while the page is open should reach the bell on its own.
-  useEffect(() => {
-    const client = supabase;
-    if (!client || !userId) return;
-
-    const channel = client
-      .channel(`notifications-live-${Math.random().toString(36).slice(2, 10)}`)
-      .on(
-        "postgres_changes",
-        { event: "INSERT", schema: "public", table: "memories" },
-        (payload) => {
-          const incoming = payload.new as MemoryMark;
-          setMemories((current) =>
-            [incoming, ...current.filter((memory) => memory.id !== incoming.id)].slice(
-              0,
-              MEMORY_LIMIT,
-            ),
-          );
-        },
-      )
-      .subscribe();
-
-    const tick = () => {
-      if (document.visibilityState === "visible") void loadMemories();
-    };
-    const timer = window.setInterval(tick, POLL_MS);
-    document.addEventListener("visibilitychange", tick);
-
-    return () => {
-      window.clearInterval(timer);
-      document.removeEventListener("visibilitychange", tick);
-      void client.removeChannel(channel);
-    };
-  }, [userId, loadMemories]);
 
   const items = useMemo<NotificationItem[]>(() => {
     const noteItems: NotificationItem[] = notes

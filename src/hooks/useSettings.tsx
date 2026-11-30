@@ -116,7 +116,9 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   // Latest shared values, so a debounced save posts what is on screen.
   const sharedRef = useRef(shared);
-  sharedRef.current = shared;
+  useEffect(() => {
+    sharedRef.current = shared;
+  }, [shared]);
   const saveTimer = useRef<number | null>(null);
   // A local edit must win over a read or an echo that is already on its way.
   const editing = useRef(false);

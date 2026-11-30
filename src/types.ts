@@ -48,6 +48,8 @@ export interface Letter {
   sealedUntil?: string | null;
 }
 
+export type MemoryTag = "everyday" | "journey" | "milestone" | "special";
+
 /** A moment either member added to the shared archive. */
 export interface Memory {
   id: string;
@@ -59,6 +61,12 @@ export interface Memory {
   image: string | null;
   /** Storage path of an uploaded photo, used when the photo is replaced. */
   imagePath: string | null;
+  /** Optional category or mood tag for the moment. */
+  tag?: MemoryTag | null;
+  /** When the row was added, used by the bell's unread comparison. */
+  createdAt?: string;
+  /** The member who added it. */
+  createdBy?: string | null;
 }
 
 export interface Track {

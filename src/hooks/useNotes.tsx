@@ -170,7 +170,7 @@ export function NotesProvider({ children }: { children: ReactNode }) {
             if (current.some((note) => note.id === incoming.id)) return current;
             return [incoming, ...current]
               .sort((a, b) => b.created_at.localeCompare(a.created_at))
-              .slice(0, NOTE_LIMIT);
+              .slice(0, Math.max(current.length + 1, limit));
           });
         },
       )

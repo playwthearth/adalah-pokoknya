@@ -67,7 +67,7 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
             </span>
           </a>
 
-          <nav aria-label={t.nav.primary} className="hidden items-center gap-7 lg:flex">
+          <nav aria-label={t.nav.primary} className="hidden items-center gap-4 md:flex lg:gap-7">
             {order.map((item, index) => (
               <a
                 key={item.route}
@@ -75,12 +75,12 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
                 onClick={() => onNavigate(item.route)}
                 aria-current={route === item.route ? "page" : undefined}
                 data-active={route === item.route}
-                className="link-underline group relative flex items-baseline gap-2"
+                className="link-underline group relative flex items-baseline gap-1.5 lg:gap-2"
               >
                 <span className="font-mono text-[9px] text-muted-strong transition-colors duration-300 group-data-[active=true]:text-rose-deep">
                   0{index + 1}
                 </span>
-                <span className="text-[11px] uppercase tracking-[0.18em] text-navy/75 transition-colors duration-300 group-hover:text-ink group-data-[active=true]:text-ink">
+                <span className="text-[10px] uppercase tracking-[0.16em] text-navy/75 transition-colors duration-300 group-hover:text-ink group-data-[active=true]:text-ink lg:text-[11px] lg:tracking-[0.18em]">
                   {t.nav[item.key]}
                 </span>
                 <span
@@ -121,7 +121,7 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
               aria-label={t.nav.openMenu}
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
-              className="inline-flex h-11 w-11 items-center justify-center border border-line/80 text-navy transition-colors hover:border-navy/30 lg:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center border border-line/80 text-navy transition-colors hover:border-navy/30 md:hidden"
             >
               <Menu size={17} strokeWidth={1.5} aria-hidden="true" />
             </button>
