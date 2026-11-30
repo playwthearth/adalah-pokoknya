@@ -22,8 +22,6 @@ npm run build    # typecheck + production build
 | Interface copy (EN / ID / JA) | `src/i18n/` |
 | Name + anniversary defaults | `src/data/site.ts` |
 | Colours, type, textures | `src/styles/globals.css` |
-| Dark theme tokens | `src/styles/theme-dark.css` |
-| Theme choice (light / dark / system) | `src/hooks/useTheme.tsx`, `abt.theme` in localStorage |
 
 Letters, memories, the daily messages and every interface label exist in all
 three languages. Add an entry to a data file and it appears in the interface —
@@ -79,8 +77,9 @@ delete only their own notes. Daily notes belong to the day they were written and
 fade when that day ends in the shared timezone; love messages are kept.
 
 The Notes page filters by kind, searches the text, and opens any note in a
-reading sheet. The theme switch (sun / moon in the top bar, or **Settings →
-Appearance**) follows your device until you pick light or dark explicitly.
+reading sheet. The design stays on its one paper palette — warm ivory, lilac
+hairlines, soft charcoal and dusty rose — with no theme switch, so every room
+reads the same in any light.
 
 ## Privacy
 
