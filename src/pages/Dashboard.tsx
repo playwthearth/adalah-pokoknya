@@ -13,10 +13,12 @@ import type { Route } from "../hooks/useHashRoute";
 import { useLanguage } from "../hooks/useLanguage";
 import { useNoteAuthorName } from "../hooks/useNoteAuthorName";
 import { useNotes } from "../hooks/useNotes";
+import { useNotifications } from "../hooks/useNotifications";
 import { useNow } from "../hooks/useNow";
 import { useSettings } from "../hooks/useSettings";
 import {
   civilMs,
+  formatClockInZone,
   formatDate,
   greetingKey,
   parseISODate,
@@ -37,6 +39,9 @@ export function Dashboard({ onNavigate }: DashboardProps) {
   const now = useNow(60_000);
   const { notes, loading: notesLoading, error: notesError } = useNotes();
   const noteAuthor = useNoteAuthorName();
+  const { waiting } = useNotifications();
+  // The soonest seal is the one worth counting toward; the rest are a count.
+  const [nextSeal, ...otherSeals] = waiting;
 
   // Greet whoever is signed in: the owner seat by one name, the member by another.
   const name = (role && site.greetings[role]) || settings.recipient.trim() || site.names.recipient;
@@ -330,6 +335,33 @@ export function Dashboard({ onNavigate }: DashboardProps) {
               </div>
             </dl>
 
+            {nextSeal && (
+              <button
+                type="button"
+                onClick={() => onNavigate("letters")}
+                className="group mt-5 block w-full border-t border-line/60 pt-4 text-left"
+              >
+                <span className="label flex items-center justify-between gap-3 text-[9px]">
+                  {t.dashboard.sealed.label}
+                  <ArrowUpRight
+                    size={11}
+                    strokeWidth={1.5}
+                    aria-hidden="true"
+                    className="shrink-0 text-muted-strong transition-all duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-navy"
+                  />
+                </span>
+                <span className="mt-1.5 block truncate font-display text-lg font-light leading-snug text-navy">
+                  {nextSeal.title}
+                </span>
+                <span className="label mt-1 block text-[9px]">
+                  {t.dashboard.sealed.opensOn(formatDate(nextSeal.opensOn, locale))}
+                  {otherSeals.length > 0
+                    ? ` · ${t.dashboard.sealed.more(otherSeals.length)}`
+                    : ""}
+                </span>
+              </button>
+            )}
+
             <span aria-hidden="true" className="duet-rule mt-6 block opacity-80" />
 
             <div className="pt-5">
@@ -406,6 +438,8 @@ export function Dashboard({ onNavigate }: DashboardProps) {
                 <p className="label mt-5 text-[9px]">
                   {noteAuthor(note)} ·{" "}
                   {formatDate(zonedDateKey(new Date(note.created_at), zone), locale)}
+                  {" · "}
+                  {formatClockInZone(new Date(note.created_at), locale, zone)}
                 </p>
               </article>
             ))}

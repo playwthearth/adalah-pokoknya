@@ -31,6 +31,8 @@ export const storageKeys = {
   seenNotes: "abt.seen.notes",
   /** Newest memory this device has seen. */
   seenMemories: "abt.seen.memories",
+  /** Latest seal date this device has cleared from the bell. */
+  seenLetters: "abt.seen.letters",
   /** Device-only player volume; names and the start date live in Supabase. */
   volume: "abt.settings.volume.v1",
   /** Earlier per-device copy of the settings; removed on load. */

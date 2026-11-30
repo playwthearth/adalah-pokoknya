@@ -10,19 +10,21 @@ import {
 } from "react";
 import { storageKeys } from "../data/site";
 import { supabase } from "../lib/supabase";
+import { civilMs } from "../utils/format";
 import { useAuth } from "./useAuth";
 import { useNotes } from "./useNotes";
+import { useSealedLetters, type SealedLetter } from "./useSealedLetters";
 
 /**
- * The two places content is added at runtime. Letters are written into the
- * code, so they never arrive while someone is looking.
+ * Notes and memories are added at runtime; a sealed letter arrives on the
+ * morning its seal lifts, without anyone writing a row.
  */
-export type NotificationKind = "notes" | "memories";
+export type NotificationKind = "notes" | "memories" | "letters";
 
 export interface NotificationItem {
   id: string;
   kind: NotificationKind;
-  /** The name the note was signed with; memories do not carry one. */
+  /** The name the note was signed with; only notes carry one. */
   author: string;
   /** The note's opening words, or the memory's title. */
   text: string;
@@ -34,6 +36,8 @@ interface NotificationsValue {
   unread: number;
   /** Arrivals worth interrupting for, newest first. */
   toasts: NotificationItem[];
+  /** Letters still tied shut, soonest first: the dashboard counts down to the next. */
+  waiting: SealedLetter[];
   /** Called when the reader opens the room a kind lives in. */
   markSeen: (kind: NotificationKind) => void;
   dismissToast: (id: string) => void;
@@ -63,8 +67,14 @@ function snippet(body: string): string {
   return body.length > SNIPPET ? `${body.slice(0, SNIPPET).trimEnd()}…` : body;
 }
 
+const SEEN_KEYS: Record<NotificationKind, string> = {
+  notes: storageKeys.seenNotes,
+  memories: storageKeys.seenMemories,
+  letters: storageKeys.seenLetters,
+};
+
 function seenKey(kind: NotificationKind): string {
-  return kind === "notes" ? storageKeys.seenNotes : storageKeys.seenMemories;
+  return SEEN_KEYS[kind];
 }
 
 function readSeen(kind: NotificationKind): string | null {
@@ -91,6 +101,12 @@ function newestOf(rows: { created_at: string }[]): string | null {
   );
 }
 
+/** The civil date before an ISO day, without the device's zone in the way. */
+function dayBefore(iso: string): string {
+  const [year, month, day] = iso.split("-").map(Number);
+  return new Date(civilMs({ year, month, day }) - 86_400_000).toISOString().slice(0, 10);
+}
+
 /**
  * What the other person has added since this device last looked.
  *
@@ -102,10 +118,14 @@ function newestOf(rows: { created_at: string }[]): string | null {
 export function NotificationsProvider({ children }: { children: ReactNode }) {
   const { userId } = useAuth();
   const { notes } = useNotes();
+  const { sealed, today } = useSealedLetters();
   const [memories, setMemories] = useState<MemoryMark[]>([]);
   const [seen, setSeen] = useState<Record<NotificationKind, string | null>>(() => ({
     notes: readSeen("notes"),
     memories: readSeen("memories"),
+    // A seal that lifted this morning is still news, so the bell starts from
+    // yesterday; older seals stay quiet.
+    letters: readSeen("letters") ?? dayBefore(today),
   }));
 
   const [toasts, setToasts] = useState<NotificationItem[]>([]);
@@ -232,10 +252,23 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
         createdAt: memory.created_at,
       }));
 
-    return [...noteItems, ...memoryItems].sort((a, b) =>
+    // A sealed letter is not news while it is tied shut. The morning its seal
+    // lifts it joins the list, and stays until the Letters room is opened.
+    const letterItems: NotificationItem[] = sealed
+      .filter((letter) => letter.opensOn <= today)
+      .filter((letter) => letter.opensOn > (seen.letters ?? today))
+      .map((letter) => ({
+        id: `letter-${letter.id}`,
+        kind: "letters" as const,
+        author: "",
+        text: letter.title,
+        createdAt: `${letter.opensOn}T00:00:00`,
+      }));
+
+    return [...noteItems, ...memoryItems, ...letterItems].sort((a, b) =>
       b.createdAt.localeCompare(a.createdAt),
     );
-  }, [notes, memories, seen.notes, seen.memories, userId]);
+  }, [notes, memories, sealed, seen.notes, seen.memories, seen.letters, today, userId]);
 
   // A banner for what arrives while the page is open. Each list is seeded on
   // its first read, so the archive that was already there is not announced;
@@ -306,14 +339,33 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     setSeen((current) => ({ ...current, memories: newest }));
   }, [memories, seen.memories]);
 
+  // Keep the starting mark on disk, so the next visit compares against it.
+  useEffect(() => {
+    if (readSeen("letters") === null) writeSeen("letters", dayBefore(today));
+  }, [today]);
+
   const markSeen = useCallback(
     (kind: NotificationKind) => {
+      // A letter is marked by the day the bell was cleared, not by a row's
+      // timestamp: the seal lifting is the event.
+      if (kind === "letters") {
+        writeSeen("letters", today);
+        setSeen((current) =>
+          current.letters === today ? current : { ...current, letters: today },
+        );
+        return;
+      }
       const newest = kind === "notes" ? newestOf(notes) : newestOf(memories);
       if (!newest) return;
       writeSeen(kind, newest);
       setSeen((current) => (current[kind] === newest ? current : { ...current, [kind]: newest }));
     },
-    [notes, memories],
+    [notes, memories, today],
+  );
+
+  const waiting = useMemo(
+    () => sealed.filter((letter) => letter.opensOn > today),
+    [sealed, today],
   );
 
   const value = useMemo<NotificationsValue>(
@@ -321,10 +373,11 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       items,
       unread: items.length,
       toasts,
+      waiting,
       markSeen,
       dismissToast,
     }),
-    [items, toasts, markSeen, dismissToast],
+    [items, toasts, waiting, markSeen, dismissToast],
   );
 
   return (

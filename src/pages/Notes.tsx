@@ -23,7 +23,7 @@ import { useNotes } from "../hooks/useNotes";
 import { useNotifications } from "../hooks/useNotifications";
 import { useSettings } from "../hooks/useSettings";
 import type { Note, NoteKind } from "../types";
-import { formatDate, zonedDateKey, zonedParts } from "../utils/format";
+import { formatClockInZone, formatDate, zonedDateKey, zonedParts } from "../utils/format";
 import { noteIdentity } from "../utils/identity";
 
 const MAX_LENGTH = 1200;
@@ -444,6 +444,9 @@ export function Notes() {
                         locale,
                       )}
                     </p>
+                    <p className="serial mt-1 text-[9px] text-muted-strong">
+                      {formatClockInZone(new Date(note.created_at), locale, settings.timezone)}
+                    </p>
                     {fadesTonight(note, settings.timezone) && (
                       <p className="label mt-2 text-[9px] text-ember">{t.notes.fadesTonight}</p>
                     )}
@@ -557,6 +560,8 @@ export function Notes() {
               <span aria-hidden="true" className="h-px w-5 bg-line" />
               <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-strong">
                 {formatDate(zonedDateKey(new Date(open.created_at), settings.timezone), locale)}
+                {" · "}
+                {formatClockInZone(new Date(open.created_at), locale, settings.timezone)}
               </span>
               {fadesTonight(open, settings.timezone) && (
                 <span className="label text-ember">{t.notes.fadesTonight}</span>

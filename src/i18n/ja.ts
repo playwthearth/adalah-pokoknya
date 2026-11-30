@@ -21,10 +21,11 @@ export const ja: Dict = {
     label: "お知らせ",
     close: "お知らせを閉じる",
     empty: "まだ新しいものはありません。",
-    emptyHint: "ここに追加されたノートや思い出が表示されます。",
+    emptyHint: "ここに追加されたノートや思い出、開いた手紙が表示されます。",
     markAll: "すべて既読にする",
     noteTitle: "新しいノート",
     memoryTitle: "新しい思い出",
+    letterTitle: "開いた手紙",
     untitled: "無題",
   },
 
@@ -81,6 +82,11 @@ export const ja: Dict = {
       today: "今日",
       upcoming: (n: number) => `あと${n}日`,
       notStarted: (n: number) => `はじまりまで、あと${n}日`,
+    },
+    sealed: {
+      label: "封じられた手紙",
+      opensOn: (date: string) => `${date} に開きます`,
+      more: (n: number) => `ほか${n}通`,
     },
     quick: {
       label: "クイックアクセス",

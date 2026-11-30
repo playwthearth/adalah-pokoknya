@@ -13,6 +13,7 @@ import { useAuth } from "../hooks/useAuth";
 import { useFavorites } from "../hooks/useFavorites";
 import { useLanguage } from "../hooks/useLanguage";
 import { useLetters } from "../hooks/useLetters";
+import { useNotifications } from "../hooks/useNotifications";
 import { useNow } from "../hooks/useNow";
 import { useSettings } from "../hooks/useSettings";
 import type { Letter, LetterCategory } from "../types";
@@ -35,6 +36,13 @@ export function Letters() {
   // whichever clock the device happens to be set to.
   const now = useNow(60_000);
   const today = zonedDateKey(now, settings.timezone);
+  const { markSeen } = useNotifications();
+
+  // Opening the room clears a letter from the bell, the way reading the archive
+  // clears a memory.
+  useEffect(() => {
+    markSeen("letters");
+  }, [markSeen]);
 
   const [filter, setFilter] = useState<Filter>("all");
   const [favoritesOnly, setFavoritesOnly] = useState(false);

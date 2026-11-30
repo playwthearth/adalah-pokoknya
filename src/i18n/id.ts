@@ -21,10 +21,11 @@ export const id: Dict = {
     label: "Notifikasi",
     close: "Tutup notifikasi",
     empty: "Belum ada yang baru.",
-    emptyHint: "Catatan atau kenangan yang baru ditambahkan akan muncul di sini.",
+    emptyHint: "Catatan, kenangan, atau surat yang terbuka akan muncul di sini.",
     markAll: "Tandai semua dibaca",
     noteTitle: "Catatan baru",
     memoryTitle: "Kenangan baru",
+    letterTitle: "Surat terbuka",
     untitled: "Tanpa judul",
   },
 
@@ -82,6 +83,11 @@ export const id: Dict = {
       today: "Hari ini",
       upcoming: (n: number) => `Dalam ${n} hari`,
       notStarted: (n: number) => `Cerita ini dimulai dalam ${n} hari`,
+    },
+    sealed: {
+      label: "SURAT TERSEGEL",
+      opensOn: (date: string) => `Terbuka ${date}`,
+      more: (n: number) => `dan ${n} lainnya menunggu`,
     },
     quick: {
       label: "AKSES CEPAT",

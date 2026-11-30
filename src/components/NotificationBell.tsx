@@ -50,6 +50,13 @@ export function NotificationBell({ onNavigate }: NotificationBellProps) {
 
   const label = unread > 0 ? `${t.notifications.label} (${unread})` : t.notifications.label;
 
+  const kindTitle = (kind: NotificationItem["kind"]) =>
+    kind === "notes"
+      ? t.notifications.noteTitle
+      : kind === "letters"
+        ? t.notifications.letterTitle
+        : t.notifications.memoryTitle;
+
   return (
     <div ref={wrapper} className="relative">
       <button
@@ -93,6 +100,7 @@ export function NotificationBell({ onNavigate }: NotificationBellProps) {
                   onClick={() => {
                     markSeen("notes");
                     markSeen("memories");
+                    markSeen("letters");
                   }}
                   className="btn-quiet min-h-9 px-1 text-[9px]"
                 >
@@ -131,11 +139,7 @@ export function NotificationBell({ onNavigate }: NotificationBellProps) {
                     className="block px-4 py-3 transition-colors hover:bg-surface/70"
                   >
                     <span className="flex items-baseline justify-between gap-3">
-                      <span className="label text-[9px]">
-                        {item.kind === "notes"
-                          ? t.notifications.noteTitle
-                          : t.notifications.memoryTitle}
-                      </span>
+                      <span className="label text-[9px]">{kindTitle(item.kind)}</span>
                       <span className="serial shrink-0 text-[8px] text-muted-strong/80">
                         {relativeTime(item.createdAt, locale)}
                       </span>

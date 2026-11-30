@@ -23,10 +23,11 @@ export const en = {
     label: "Notifications",
     close: "Close notifications",
     empty: "Nothing new just yet.",
-    emptyHint: "A note or a memory added here will turn up in this list.",
+    emptyHint: "A note, a memory or a letter that opens will turn up in this list.",
     markAll: "Mark all as read",
     noteTitle: "A new note",
     memoryTitle: "A new memory",
+    letterTitle: "A letter, unsealed",
     untitled: "Untitled",
   },
 
@@ -84,6 +85,11 @@ export const en = {
       today: "Today",
       upcoming: (n: number) => `In ${n} days`,
       notStarted: (n: number) => `The story begins in ${n} days`,
+    },
+    sealed: {
+      label: "SEALED LETTER",
+      opensOn: (date: string) => `Opens ${date}`,
+      more: (n: number) => `and ${n} more waiting`,
     },
     quick: {
       label: "QUICK ACCESS",
