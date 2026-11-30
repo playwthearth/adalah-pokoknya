@@ -70,6 +70,28 @@ export function Dashboard({ onNavigate }: DashboardProps) {
   const hours = started ? Math.floor(elapsedMs / 3_600_000) % 24 : 0;
   const minutes = started ? Math.floor(elapsedMs / 60_000) % 60 : 0;
 
+  // The countdown rolls to next year on the day itself, so the day is caught
+  // here: same month and day as the start, at least one year later.
+  const isAnniversary =
+    started &&
+    startParts !== null &&
+    zoneNow.month === startParts.month &&
+    zoneNow.day === startParts.day;
+  const yearsTogether = isAnniversary && startParts ? zoneNow.year - startParts.year : 0;
+  const todayKey = zonedDateKey(now, zone);
+  // Notes arrive newest first, so the first one written today is the one to open.
+  const todayNote = notes.find(
+    (note) => zonedDateKey(new Date(note.created_at), zone) === todayKey,
+  );
+  // One door: read what was written today, or write the first note of the day.
+  const openTodayNote = () => {
+    if (todayNote) {
+      window.location.hash = `#/notes?id=${encodeURIComponent(todayNote.id)}`;
+      return;
+    }
+    onNavigate("notes");
+  };
+
   const daysInYear =
     new Date(Date.UTC(zoneNow.year, 1, 29)).getUTCMonth() === 1 ? 366 : 365;
   const dayOfYear =
@@ -391,12 +413,46 @@ export function Dashboard({ onNavigate }: DashboardProps) {
             <span aria-hidden="true" className="duet-rule mt-6 block opacity-80" />
 
             <div className="pt-5">
-              <p className="label">{t.dashboard.anniversary.label}</p>
-              <p className="mt-2 font-display text-xl font-light text-navy">{countdown}</p>
-              {nextAnniversaryISO && started && (
-                <p className="label mt-1.5 text-[9px]">
-                  {formatDate(nextAnniversaryISO, locale)}
-                </p>
+              <p className="label">
+                {isAnniversary
+                  ? t.dashboard.anniversary.dayLabel
+                  : t.dashboard.anniversary.label}
+              </p>
+              {isAnniversary ? (
+                <div className="relative mt-3 overflow-hidden border-t border-rose/30 pt-4">
+                  <Blossom className="blossom-drift pointer-events-none absolute -right-2 -top-3 h-20 w-20 text-rose/25" />
+                  <span className="inline-flex items-center gap-2 border border-rose/45 bg-rose-wash/70 px-3 py-1">
+                    <span
+                      aria-hidden="true"
+                      className="signal-dot h-1 w-1 rounded-full bg-ember"
+                    />
+                    <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-rose-deep">
+                      {t.dashboard.anniversary.milestone(days)}
+                    </span>
+                  </span>
+                  <p className="mt-3 max-w-[15rem] font-display text-xl font-light leading-snug text-ink">
+                    {t.dashboard.anniversary.years(yearsTogether)}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={openTodayNote}
+                    className="btn-quiet mt-3 min-h-11 text-[9px]"
+                  >
+                    {todayNote
+                      ? t.dashboard.anniversary.openNote
+                      : t.dashboard.anniversary.writeNote}
+                    <ArrowUpRight size={11} strokeWidth={1.5} aria-hidden="true" />
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <p className="mt-2 font-display text-xl font-light text-navy">{countdown}</p>
+                  {nextAnniversaryISO && started && (
+                    <p className="label mt-1.5 text-[9px]">
+                      {formatDate(nextAnniversaryISO, locale)}
+                    </p>
+                  )}
+                </>
               )}
             </div>
           </div>
