@@ -21,6 +21,7 @@ import {
   formatClockInZone,
   formatDate,
   greetingKey,
+  isAnniversaryDate,
   parseISODate,
   zonedDateKey,
   zonedParts,
@@ -73,10 +74,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
   // The countdown rolls to next year on the day itself, so the day is caught
   // here: same month and day as the start, at least one year later.
   const isAnniversary =
-    started &&
-    startParts !== null &&
-    zoneNow.month === startParts.month &&
-    zoneNow.day === startParts.day;
+    started && startParts !== null && isAnniversaryDate(zoneNow, startParts);
   const yearsTogether = isAnniversary && startParts ? zoneNow.year - startParts.year : 0;
   const todayKey = zonedDateKey(now, zone);
   // Notes arrive newest first, so the first one written today is the one to open.

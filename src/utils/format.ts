@@ -194,6 +194,14 @@ export function greetingKey(hour: number): "morning" | "afternoon" | "evening" |
   return "night";
 }
 
+/** True when a reading falls on the start date's month and day, any year. */
+export function isAnniversaryDate(
+  now: Pick<ZonedParts, "month" | "day">,
+  start: Pick<ZonedParts, "month" | "day">,
+): boolean {
+  return now.month === start.month && now.day === start.day;
+}
+
 /**
  * Hours left until the next midnight in a named zone, so a note's expiry hint
  * counts down from the afternoon instead of switching on at six.
