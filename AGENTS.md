@@ -37,7 +37,7 @@ Avoid:
 - Memory timeline.
 - Optional music player.
 - English, Indonesian, and Japanese.
-- Light and dark themes.
+- Light-only paper theme.
 - Responsive mobile-first design.
 
 ## Development rules

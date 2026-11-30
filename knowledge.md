@@ -32,7 +32,7 @@ Avoid generic romantic website templates.
 - Memory timeline.
 - Optional music player.
 - English, Indonesian, and Japanese.
-- Light and dark themes.
+- Light-only paper theme.
 - Responsive layouts.
 
 ## Development Rules
