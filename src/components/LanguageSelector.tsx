@@ -21,7 +21,7 @@ export function LanguageSelector({ className = "", verbose = false }: LanguageSe
         value={language}
         onChange={(event) => setLanguage(event.target.value as Language)}
         aria-label={t.settings.languageTitle}
-        className="min-h-11 cursor-pointer appearance-none bg-transparent pr-5 text-[12px] font-medium text-navy outline-none"
+        className="min-h-11 cursor-pointer appearance-none bg-transparent pr-5 text-[12px] font-medium text-navy"
       >
         {languages.map((option) => (
           <option key={option.code} value={option.code}>

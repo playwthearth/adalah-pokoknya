@@ -5,6 +5,10 @@
 **Role:** Primary Development Agent  
 **Reference Document:** [WEBSITE_AUDIT.md](file:///c:/Users/zuree/.freebuff/worktrees/bfbe4ba8/6149568e4fd6542e0093f061baafa9731b25ec7644496a5e/WEBSITE_AUDIT.md)
 
+> **Historical plan — 2026-11-24.** Written before the Meridian redesign;
+> references to the Rei Ayanami aesthetic describe the superseded interface.
+> The deployed palette and typography are documented in [AGENTS.md](AGENTS.md).
+
 ---
 
 ## Plan Structure & Methodology

@@ -47,7 +47,7 @@ export function LetterCard({
         type="button"
         onClick={onOpen}
         aria-label={`${sealed ? t.letters.sealed : t.letters.read}: ${title}`}
-        className="absolute inset-0 z-0 cursor-pointer outline-none"
+        className="absolute inset-0 z-0 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-3px] focus-visible:outline-ember"
       />
 
       <div className="pointer-events-none relative flex flex-col gap-4 p-6 sm:flex-row sm:gap-8 sm:p-7">

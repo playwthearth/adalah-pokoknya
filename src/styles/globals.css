@@ -18,7 +18,7 @@
   --color-glow-cold: #dde4dc;
   --color-line: #d2d8cc; /* hairlines */
   --color-muted: #78847b;
-  --color-muted-strong: #5c6a61; /* WCAG AA on lichen and chalk */
+  --color-muted-strong: #58655d; /* WCAG AA on lichen, chalk and tinted chrome */
   --color-navy: #3e4d44; /* primary type */
   --color-ink: #1b2620; /* headings — green-black */
   --color-ember: #a4472f; /* oxide — the one signal */
@@ -124,6 +124,17 @@
   :focus-visible {
     outline: 2px solid var(--color-ember);
     outline-offset: 3px;
+  }
+
+  /* Chromium focuses the shadow field inside native date controls, so the
+     host itself never matches :focus-visible. */
+  input[type="date"]:focus-within,
+  input[type="datetime-local"]:focus-within,
+  input[type="month"]:focus-within,
+  input[type="time"]:focus-within,
+  input[type="week"]:focus-within {
+    outline: 2px solid var(--color-ember);
+    outline-offset: 2px;
   }
 
   img {
@@ -255,7 +266,7 @@
   .chip .chip-count {
     font-size: 0.6875rem;
     font-variant-numeric: tabular-nums;
-    opacity: 0.7;
+    opacity: 0.85;
   }
 
   /* A sheet laid on the page: a hairline edge, almost no shadow. */
@@ -477,7 +488,7 @@
       background-color 200ms ease;
   }
   .field::placeholder {
-    color: color-mix(in srgb, var(--color-muted-strong) 72%, transparent);
+    color: var(--color-muted-strong);
   }
   .field:focus {
     border-color: var(--color-ink);

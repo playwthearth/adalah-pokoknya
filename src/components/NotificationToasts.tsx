@@ -64,7 +64,7 @@ export function NotificationToasts({ onNavigate }: NotificationToastsProps) {
                     ? t.notifications.noteTitle
                     : t.notifications.memoryTitle}
                 </span>
-                <span className="serial shrink-0 text-[8px] text-muted-strong/80">
+                <span className="serial shrink-0 text-[8px] text-muted-strong">
                   {relativeTime(toast.createdAt, locale)}
                 </span>
               </span>

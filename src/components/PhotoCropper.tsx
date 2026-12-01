@@ -573,7 +573,7 @@ export function PhotoCropper({ source, onCancel, onConfirm }: PhotoCropperProps)
               className={`inline-flex min-h-9 items-center border px-3 font-mono text-[9px] tracking-[0.14em] transition-colors ${
                 preset === item.id
                   ? "border-navy bg-navy text-mist"
-                  : "border-line text-navy/70 hover:border-navy/40 hover:text-ink"
+                  : "border-line text-navy/85 hover:border-navy/40 hover:text-ink"
               }`}
             >
               {item.ratio === null ? t.memories.freeCrop : item.label}
@@ -602,7 +602,7 @@ export function PhotoCropper({ source, onCancel, onConfirm }: PhotoCropperProps)
               setRotation(0);
               setBox(null);
             }}
-            className="inline-flex min-h-9 items-center border border-line px-2 font-mono text-[9px] tracking-[0.14em] text-navy/70 transition-colors hover:border-navy/40 hover:text-ink"
+            className="inline-flex min-h-9 items-center border border-line px-2 font-mono text-[9px] tracking-[0.14em] text-navy/85 transition-colors hover:border-navy/40 hover:text-ink"
           >
             {t.memories.resetCrop}
           </button>
@@ -633,7 +633,7 @@ export function PhotoCropper({ source, onCancel, onConfirm }: PhotoCropperProps)
             type="button"
             onClick={onCancel}
             aria-label={t.memories.cancel}
-            className={`${actionClass} border-line px-3 text-navy/70 hover:border-navy/40 hover:text-ink`}
+            className={`${actionClass} border-line px-3 text-navy/85 hover:border-navy/40 hover:text-ink`}
           >
             <X size={13} strokeWidth={1.5} aria-hidden="true" />
           </button>

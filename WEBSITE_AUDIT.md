@@ -5,6 +5,12 @@
 **Role:** Primary Development Agent  
 **Scope:** Comprehensive Codebase & Architecture Audit (Non-destructive, zero code modifications)
 
+> **Historical snapshot — 2026-11-24.** This audit describes the interface
+> before the Meridian redesign. The Rei-era palette and typography in §5 are
+> superseded by the deployed system documented in [AGENTS.md](AGENTS.md):
+> pale lichen paper, green-black ink, one oxide-red signal, Newsreader and
+> Archivo. The findings below record the codebase at the audit date.
+
 ---
 
 ## 1. Executive Summary

@@ -140,7 +140,7 @@ export function NotificationBell({ onNavigate }: NotificationBellProps) {
                   >
                     <span className="flex items-baseline justify-between gap-3">
                       <span className="label text-[9px]">{kindTitle(item.kind)}</span>
-                      <span className="serial shrink-0 text-[8px] text-muted-strong/80">
+                      <span className="serial shrink-0 text-[8px] text-muted-strong">
                         {relativeTime(item.createdAt, locale)}
                       </span>
                     </span>

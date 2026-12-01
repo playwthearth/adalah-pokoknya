@@ -32,12 +32,12 @@ const CATEGORIES: LetterCategory[] = [
 ];
 
 const fieldClass =
-  "w-full border-0 border-b border-line bg-transparent py-2.5 text-base text-ink outline-none transition-colors placeholder:text-muted-strong focus:border-navy sm:text-sm";
+  "w-full border-0 border-b border-line bg-transparent py-2.5 text-base text-ink transition-colors placeholder:text-muted-strong focus:border-navy sm:text-sm";
 
 const actionClass =
   "inline-flex min-h-11 items-center justify-center gap-2 border px-4 text-[10px] tracking-[0.18em] transition-colors";
 
-const photoActionClass = `${actionClass} w-full border-line text-navy/75 hover:border-navy/40 hover:text-ink disabled:opacity-60 sm:w-auto`;
+const photoActionClass = `${actionClass} w-full border-line text-navy hover:border-navy/40 hover:text-ink disabled:opacity-60 sm:w-auto`;
 /** What is kept on this device between visits, before the letter is saved. */
 interface StoredDraft {
   title: string;
@@ -85,7 +85,7 @@ function readStoredDraft(key: string): StoredDraft | null {
 function SectionMark({ index, children }: { index: string; children: ReactNode }) {
   return (
     <span className="label flex items-baseline gap-2">
-      <span aria-hidden="true" className="serial text-plum/70">
+      <span aria-hidden="true" className="serial text-plum">
         {index}
       </span>
       {children}
@@ -512,6 +512,7 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
                   ref={fileInput}
                   type="file"
                   accept="image/*"
+                  tabIndex={-1}
                   className="sr-only"
                   onChange={(event) => {
                     void choosePhoto(event.target.files?.[0] ?? null);
@@ -523,6 +524,7 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
                   type="file"
                   accept="image/*"
                   capture="environment"
+                  tabIndex={-1}
                   className="sr-only"
                   onChange={(event) => {
                     void choosePhoto(event.target.files?.[0] ?? null);
@@ -567,7 +569,7 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
               <div>
                 <div className="flex items-baseline justify-between gap-3">
                   <label htmlFor="letter-body" className="label block">
-                    <span aria-hidden="true" className="serial mr-2 text-plum/70">
+                    <span aria-hidden="true" className="serial mr-2 text-plum">
                       02
                     </span>
                     {t.letters.bodyLabel}
@@ -624,7 +626,7 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
                               setDecor((current) => current.filter((_, i) => i !== index))
                             }
                             aria-label={`${t.letters.removeDecor}: ${decorName(item)}`}
-                            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line/80 px-2.5 text-[9px] tracking-[0.12em] text-navy/70 transition-colors hover:border-ember/50 hover:text-ember"
+                            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line/80 px-2.5 text-[9px] tracking-[0.12em] text-navy/85 transition-colors hover:border-ember/50 hover:text-ember"
                           >
                             <span aria-hidden="true">{decorGlyph(item)}</span>
                             <span className="max-w-[110px] truncate normal-case tracking-[0.04em]">
@@ -724,7 +726,7 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
                     type="button"
                     onClick={addGif}
                     disabled={!gifUrl.trim()}
-                    className={`${actionClass} shrink-0 border-line text-navy/75 hover:border-navy/40 hover:text-ink disabled:opacity-50`}
+                    className={`${actionClass} shrink-0 border-line text-navy hover:border-navy/40 hover:text-ink disabled:opacity-50`}
                   >
                     <Plus size={12} strokeWidth={1.5} aria-hidden="true" />
                     {t.letters.gifAdd}
@@ -793,7 +795,7 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
           <button
             type="button"
             onClick={onClose}
-            className={`${actionClass} border-line text-navy/70 hover:border-navy/40 hover:text-ink`}
+            className={`${actionClass} border-line text-navy/85 hover:border-navy/40 hover:text-ink`}
           >
             {t.letters.cancel}
           </button>

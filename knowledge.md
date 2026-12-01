@@ -7,17 +7,15 @@ Live website:
 https://cennaandrin.vercel.app/
 
 ## Design Direction
-Inspired by Rei Ayanami from Neon Genesis Evangelion.
+The deployed interface is **Meridian — an almanac for two places**: printed timekeeping with a cool, quiet instrument panel.
 
 Visual identity:
-- Minimalist Japanese aesthetic.
-- Pale blue and muted cyan.
-- Off-white and cool grey.
-- Deep navy typography.
-- Solid-color backgrounds.
-- Elegant serif headings.
-- Clean sans-serif body typography.
-- Generous whitespace.
+- Pale lichen paper (`#EDEFE9`) with chalk sheets (`#F8F9F4`).
+- Green-black ink (`#1B2620`), cedar body text (`#3E4D44`) and sage hairlines (`#D2D8CC`).
+- One oxide-red signal (`#A4472F`); brass (`#97763C`) reserved for time marks.
+- Newsreader for display and prose; Archivo for the interface, numbers and clock; Noto Sans JP for Japanese.
+- Flat mounted photographs, square 2px corners, generous whitespace.
+- Light-only. Photographs supply the warmth; the interface stays precise.
 
 ## Design Philosophy
 The website should feel like a quiet digital sanctuary.

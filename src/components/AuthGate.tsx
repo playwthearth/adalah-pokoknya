@@ -34,7 +34,7 @@ function AuthShell({ children }: { children: ReactNode }) {
         </div>
       </header>
 
-      <main className="relative z-10 flex flex-1 items-center px-6 py-10 sm:px-10">
+      <main id="main" tabIndex={-1} className="relative z-10 flex flex-1 items-center px-6 py-10 sm:px-10">
         <div className="mx-auto grid w-full max-w-5xl gap-14 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] lg:items-center">
           <div className="hidden lg:block">
             <p className="label">{t.landing.labels.space}</p>

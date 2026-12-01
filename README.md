@@ -1,6 +1,6 @@
 # A Place Beyond Time
 
-A private, multilingual digital sanctuary — minimalist, futuristic, quiet.
+A private, multilingual digital sanctuary — printed, quiet, kept for two.
 
 ## Run it
 
@@ -77,9 +77,10 @@ delete only their own notes. Daily notes belong to the day they were written and
 fade when that day ends in the shared timezone; love messages are kept.
 
 The Notes page filters by kind, searches the text, and opens any note in a
-reading sheet. The design stays on its one paper palette — warm ivory, lilac
-hairlines, soft charcoal and dusty rose — with no theme switch, so every room
-reads the same in any light.
+reading sheet. The design is a light-only printed almanac — pale lichen paper,
+green-black ink, sage hairlines and a single oxide-red signal — with Newsreader
+for prose and Archivo for the interface, so every room reads the same in any
+light.
 
 ## Privacy
 

@@ -25,7 +25,7 @@ export function SectionHeader({ eyebrow, title, jp, description, aside }: Sectio
         <div>
           <p className="label flex flex-wrap items-baseline gap-x-3 gap-y-1">
             {eyebrow}
-            {showJp && <span className="jp text-[11px] text-muted">{jp}</span>}
+            {showJp && <span className="jp text-[11px] text-muted-strong">{jp}</span>}
           </p>
           <h1 className="mt-3 max-w-[24ch] text-[clamp(2.3rem,4.6vw,3.5rem)] font-normal leading-[1.0] tracking-[-0.02em] text-ink">
             {title}

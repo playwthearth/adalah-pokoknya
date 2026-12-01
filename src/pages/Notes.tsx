@@ -286,7 +286,7 @@ export function Notes() {
               onChange={(event) => setBody(event.target.value)}
               placeholder={t.notes.placeholder}
               aria-describedby="note-composer-meta"
-              className="mt-4 min-h-[8.5rem] w-full resize-y border-0 border-b border-line bg-transparent py-3 text-[1.02rem] leading-[1.85] text-ink outline-none transition-colors placeholder:text-muted-strong/70 focus:border-navy"
+              className="mt-4 min-h-[8.5rem] w-full resize-y border-0 border-b border-line bg-transparent py-3 text-[1.02rem] leading-[1.85] text-ink transition-colors placeholder:text-muted-strong focus:border-navy"
             />
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">

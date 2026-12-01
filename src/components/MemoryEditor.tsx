@@ -16,7 +16,7 @@ interface MemoryEditorProps {
 }
 
 const fieldClass =
-  "w-full border-0 border-b border-line bg-transparent py-2.5 text-base text-ink outline-none transition-colors placeholder:text-muted-strong focus:border-navy sm:text-sm";
+  "w-full border-0 border-b border-line bg-transparent py-2.5 text-base text-ink transition-colors placeholder:text-muted-strong focus:border-navy sm:text-sm";
 
 const actionClass =
   "inline-flex min-h-11 items-center justify-center gap-2 border px-4 text-[10px] tracking-[0.18em] transition-colors";
@@ -199,6 +199,7 @@ export function MemoryEditor({ memory, onClose, onSave, onDelete }: MemoryEditor
             ref={fileInput}
             type="file"
             accept="image/*"
+            tabIndex={-1}
             className="sr-only"
             onChange={(event) => {
               chooseFile(event.target.files?.[0] ?? null);
@@ -212,7 +213,7 @@ export function MemoryEditor({ memory, onClose, onSave, onDelete }: MemoryEditor
                 <button
                   type="button"
                   onClick={() => fileInput.current?.click()}
-                  className={`${actionClass} w-full border-line text-navy/75 hover:border-navy/40 hover:text-ink sm:w-auto`}
+                  className={`${actionClass} w-full border-line text-navy hover:border-navy/40 hover:text-ink sm:w-auto`}
                 >
                   <Upload size={13} strokeWidth={1.5} aria-hidden="true" />
                   {preview ? t.memories.changePhoto : t.memories.addPhoto}
@@ -222,7 +223,7 @@ export function MemoryEditor({ memory, onClose, onSave, onDelete }: MemoryEditor
                     type="button"
                     onClick={() => void adjust()}
                     disabled={preparing}
-                    className={`${actionClass} w-full border-line text-navy/75 hover:border-navy/40 hover:text-ink disabled:opacity-60 sm:w-auto`}
+                    className={`${actionClass} w-full border-line text-navy hover:border-navy/40 hover:text-ink disabled:opacity-60 sm:w-auto`}
                   >
                     {preparing ? (
                       <Loader2 size={13} strokeWidth={1.5} className="animate-spin" aria-hidden="true" />
@@ -340,7 +341,7 @@ export function MemoryEditor({ memory, onClose, onSave, onDelete }: MemoryEditor
           <button
             type="button"
             onClick={onClose}
-            className={`${actionClass} border-line text-navy/70 hover:border-navy/40 hover:text-ink`}
+            className={`${actionClass} border-line text-navy/85 hover:border-navy/40 hover:text-ink`}
           >
             {t.memories.cancel}
           </button>
