@@ -19,7 +19,7 @@ const fieldClass =
   "w-full border-0 border-b border-line bg-transparent py-2.5 text-base text-ink outline-none transition-colors placeholder:text-muted-strong focus:border-navy sm:text-sm";
 
 const actionClass =
-  "inline-flex min-h-11 items-center justify-center gap-2 border px-4 text-[10px] uppercase tracking-[0.18em] transition-colors";
+  "inline-flex min-h-11 items-center justify-center gap-2 border px-4 text-[10px] tracking-[0.18em] transition-colors";
 
 export function MemoryEditor({ memory, onClose, onSave, onDelete }: MemoryEditorProps) {
   const { t } = useLanguage();

@@ -30,7 +30,7 @@ export const id: Dict = {
   },
 
   landing: {
-    eyebrow: "TRANSMISI PRIBADI · 001",
+    eyebrow: "Tempat untuk berdua",
     title: "A Place Beyond Time",
     subtitle: "Alam kecil yang tenang, dibuat khusus untukmu.",
     greeting:
@@ -38,7 +38,7 @@ export const id: Dict = {
     enter: "Masuk",
     hint: "Tidak ada yang terburu-buru di sini. Luangkan waktumu.",
     jp: "時を越えた場所",
-    clockLabel: "WAKTU LOKAL",
+    clockLabel: "Waktu lokal",
     plates: "Lembaran dari arsip",
     platesNote: "halaman lepas, tetap disimpan",
     labels: {
@@ -50,7 +50,7 @@ export const id: Dict = {
   },
 
   dashboard: {
-    eyebrow: "KONEKSI TERHUBUNG",
+    eyebrow: "Koneksi terhubung",
     jp: "おかえりなさい",
     greeting: {
       morning: (name: string) => `Selamat pagi, ${name}.`,
@@ -61,7 +61,7 @@ export const id: Dict = {
     intro:
       "Semua yang ada di sini tinggal — surat, foto, lagu. Tidak ada yang terburu-buru.",
     daily: {
-      label: "PESAN HARIAN",
+      label: "Pesan harian",
       signature: "Kata-kata hari ini",
       messages: [
         "Kamu tidak perlu menjadi apa pun selain dirimu sendiri.",
@@ -71,17 +71,17 @@ export const id: Dict = {
       ],
     },
     together: {
-      label: "WAKTU BERSAMA",
+      label: "Waktu bersama",
       days: "hari",
       hours: "jam",
       minutes: "menit",
       since: (date: string) => `Sejak ${date}`,
     },
     anniversary: {
-      label: "PERINGATAN BERIKUTNYA",
+      label: "Peringatan berikutnya",
       daysLeft: (n: number) => `${n} hari lagi`,
       today: "Hari ini",
-      dayLabel: "HARI PERINGATAN",
+      dayLabel: "Hari peringatan",
       milestone: (n: number) => `${n} hari bersama`,
       years: (n: number) => (n === 1 ? "Satu tahun, hari ini." : `${n} tahun, hari ini.`),
       openNote: "Buka catatan hari ini",
@@ -90,12 +90,12 @@ export const id: Dict = {
       notStarted: (n: number) => `Cerita ini dimulai dalam ${n} hari`,
     },
     sealed: {
-      label: "SURAT TERSEGEL",
+      label: "Surat tersegel",
       opensOn: (date: string) => `Terbuka ${date}`,
       more: (n: number) => `dan ${n} lainnya menunggu`,
     },
     throwback: {
-      label: "DI HARI INI",
+      label: "Di hari ini",
       jp: "あの日",
       yearsAgo: (n: number) => `${n} tahun yang lalu di hari ini`,
       monthsAgo: (n: number) => `${n} bulan yang lalu di hari ini`,
@@ -103,7 +103,7 @@ export const id: Dict = {
       viewNotes: "Lihat di Catatan",
     },
     quick: {
-      label: "AKSES CEPAT",
+      label: "Akses cepat",
       subtitle: "Mau ke mana?",
       letters: "Surat untukmu",
       lettersDesc: "Kata-kata yang kusimpan untuk saat kau membutuhkannya.",
@@ -115,21 +115,21 @@ export const id: Dict = {
       settingsDesc: "Bahasa, suara, dan detail-detail kecil.",
     },
     system: {
-      label: "SISTEM",
-      statusLabel: "STATUS",
-      statusValue: "SEMUA TENANG",
-      signalLabel: "SINYAL",
-      signalValue: "STABIL",
-      archiveLabel: "ARSIP",
-      archiveValue: "TERSEGEL",
-      locationLabel: "LOKASI",
-      locationValue: "DI LUAR WAKTU",
+      label: "Sistem",
+      statusLabel: "Status",
+      statusValue: "Semua tenang",
+      signalLabel: "Sinyal",
+      signalValue: "Stabil",
+      archiveLabel: "Arsip",
+      archiveValue: "Tersegel",
+      locationLabel: "Lokasi",
+      locationValue: "Di luar waktu",
     },
-    nowLabel: "SAAT INI",
+    nowLabel: "Saat ini",
   },
 
   letters: {
-    eyebrow: "ARSIP SURAT",
+    eyebrow: "Arsip surat",
     title: "Surat untukmu",
     description:
       "Kata-kata yang tak sempat kuucapkan, kusimpan di sini untuk kapan pun kau membutuhkannya.",
@@ -230,7 +230,7 @@ export const id: Dict = {
   },
 
   memories: {
-    eyebrow: "ARSIP KENANGAN",
+    eyebrow: "Arsip kenangan",
     title: "Kenangan kita",
     description: "Momen-momen kecil yang menolak untuk dilupakan.",
     badge: "Kenangan",
@@ -292,12 +292,12 @@ export const id: Dict = {
   },
 
   playlist: {
-    eyebrow: "SALURAN AUDIO",
+    eyebrow: "Saluran audio",
     title: "Daftar lagu kita",
     description:
       "Lagu yang terasa seperti hari-hari tertentu. Pilih satu, dan tinggallah sebentar.",
-    nowPlaying: "SEDANG DIPUTAR",
-    playlistLabel: "DAFTAR LAGU",
+    nowPlaying: "Sedang diputar",
+    playlistLabel: "Daftar lagu",
     tracksLabel: "lagu",
     empty: "Belum ada lagu.",
     emptyHint:
@@ -340,7 +340,7 @@ export const id: Dict = {
   },
 
   notes: {
-    eyebrow: "CATATAN BERSAMA",
+    eyebrow: "Catatan bersama",
     title: "Yang kita tinggalkan satu sama lain",
     description:
       "Catatan harian, pikiran yang tiba-tiba, atau sesuatu yang lebih lembut. Kalian berdua bisa menulis di sini.",
@@ -354,7 +354,7 @@ export const id: Dict = {
     remaining: (n: number) => `Sisa ${n} karakter`,
     dailyExpiry: "Catatan harian hilang saat hari berganti",
     count: (n: number) => `${n} catatan`,
-    latest: "CATATAN TERBARU",
+    latest: "Catatan terbaru",
     viewAll: "Semua catatan",
     empty: "Belum ada yang ditulis.",
     emptyHint: "Catatan pertama bisa milikmu.",
@@ -384,14 +384,14 @@ export const id: Dict = {
   },
 
   notFound: {
-    eyebrow: "KESALAHAN NAVIGASI / 404",
+    eyebrow: "Kesalahan navigasi / 404",
     title: "Koordinat Tak Terjangkau",
     subtitle: "Jalur yang diminta tidak ditemukan di dalam suaka.",
     returnDashboard: "Kembali ke Beranda",
   },
 
   auth: {
-    eyebrow: "AKSES PRIBADI",
+    eyebrow: "Akses pribadi",
     title: "Tempat ini dijaga untuk berdua.",
     subtitle:
       "Masuk dengan email yang sudah didaftarkan untukmu, beserta kata sandinya.",
@@ -447,7 +447,7 @@ export const id: Dict = {
   },
 
   settings: {
-    eyebrow: "TRANSMISI PRIBADI",
+    eyebrow: "Transmisi pribadi",
     title: "Pengaturan",
     description: "Penyesuaian kecil untuk membuat ruang ini milikmu.",
     languageTitle: "Bahasa",

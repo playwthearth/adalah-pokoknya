@@ -213,11 +213,11 @@ export function LetterReader({
                   <span aria-hidden="true" className="id-dot h-1 w-1 rounded-full" />
                   {t.letters.categories[letter.category]}
                 </span>
-                <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.16em] text-muted-strong">
+                <p className="mt-2 font-mono text-[10px] tracking-[0.16em] text-muted-strong">
                   {formatDate(letter.date, locale)}
                 </p>
                 {writtenIn && letter.language && (
-                  <p className="mt-1.5 font-mono text-[9px] uppercase tracking-[0.16em] text-plum/80">
+                  <p className="mt-1.5 font-mono text-[9px] tracking-[0.16em] text-plum/80">
                     {t.letters.writtenIn(dictionaries[letter.language].languageName)}
                   </p>
                 )}
@@ -247,13 +247,13 @@ export function LetterReader({
                 >
                   {t.letters.sealedReaderTitle}
                 </h2>
-                <p className="mt-3 font-mono text-[10px] uppercase tracking-[0.18em] text-muted-strong">
+                <p className="mt-3 font-mono text-[10px] tracking-[0.18em] text-muted-strong">
                   {t.letters.sealCountdown(sealDays)}
                 </p>
                 <p className="mt-4 max-w-[32ch] text-[13px] leading-relaxed text-navy/70">
                   {t.letters.sealedHint}
                 </p>
-                <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.14em] text-plum/80">
+                <p className="mt-6 font-mono text-[10px] tracking-[0.14em] text-plum/80">
                   {t.letters.sealedUntil(formatShortDate(letter.sealedUntil ?? "", locale))}
                 </p>
               </div>
@@ -324,7 +324,7 @@ export function LetterReader({
                   <button
                     type="button"
                     onClick={onEdit}
-                    className="btn-quiet inline-flex min-h-11 items-center gap-2 px-3 text-[9px] uppercase tracking-[0.14em]"
+                    className="btn-quiet inline-flex min-h-11 items-center gap-2 px-3 text-[9px] tracking-[0.14em]"
                   >
                     <Pencil size={11} strokeWidth={1.5} aria-hidden="true" />
                     {t.letters.edit}
@@ -334,7 +334,7 @@ export function LetterReader({
                   type="button"
                   onClick={() => void remove()}
                   disabled={deleting}
-                  className={`btn-quiet inline-flex min-h-11 items-center gap-2 px-3 text-[9px] uppercase tracking-[0.14em] disabled:opacity-60 ${
+                  className={`btn-quiet inline-flex min-h-11 items-center gap-2 px-3 text-[9px] tracking-[0.14em] disabled:opacity-60 ${
                     confirmDelete ? "text-ember" : ""
                   }`}
                 >
@@ -358,7 +358,7 @@ export function LetterReader({
             onClick={onPrevious}
             disabled={!onPrevious}
             aria-label={t.letters.previousLetter}
-            className="inline-flex min-h-11 items-center gap-1.5 px-2 font-mono text-[9px] uppercase tracking-[0.14em] text-navy/70 transition-colors hover:text-ink disabled:opacity-30 sm:px-3"
+            className="inline-flex min-h-11 items-center gap-1.5 px-2 font-mono text-[9px] tracking-[0.14em] text-navy/70 transition-colors hover:text-ink disabled:opacity-30 sm:px-3"
           >
             <ChevronLeft size={14} strokeWidth={1.5} aria-hidden="true" />
             <span className="hidden sm:inline">{t.common.previous}</span>
@@ -369,7 +369,7 @@ export function LetterReader({
             onClick={onToggleFavorite}
             aria-pressed={isFavorite}
             aria-label={isFavorite ? t.letters.unfavorite : t.letters.favorite}
-            className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-3 font-mono text-[9px] uppercase tracking-[0.14em] transition-colors ${
+            className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-3 font-mono text-[9px] tracking-[0.14em] transition-colors ${
               isFavorite
                 ? "id-seal"
                 : "border-line/70 text-navy/60 hover:border-plum/40 hover:text-plum"
@@ -386,7 +386,7 @@ export function LetterReader({
             </span>
           </button>
 
-          <span className="hidden font-mono text-[9px] tabular-nums uppercase tracking-[0.16em] text-muted-strong md:inline">
+          <span className="hidden font-mono text-[9px] tabular-nums tracking-[0.16em] text-muted-strong md:inline">
             {t.letters.position(position.index, position.total)}
           </span>
 
@@ -395,7 +395,7 @@ export function LetterReader({
             onClick={onNext}
             disabled={!onNext}
             aria-label={t.letters.nextLetter}
-            className="inline-flex min-h-11 items-center gap-1.5 px-2 font-mono text-[9px] uppercase tracking-[0.14em] text-navy/70 transition-colors hover:text-ink disabled:opacity-30 sm:px-3"
+            className="inline-flex min-h-11 items-center gap-1.5 px-2 font-mono text-[9px] tracking-[0.14em] text-navy/70 transition-colors hover:text-ink disabled:opacity-30 sm:px-3"
           >
             <span className="hidden sm:inline">{t.common.next}</span>
             <ChevronRight size={14} strokeWidth={1.5} aria-hidden="true" />

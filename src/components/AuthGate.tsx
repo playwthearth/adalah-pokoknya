@@ -8,67 +8,68 @@ import {
   Mail,
 } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
+import { Ambient } from "./Ambient";
 import { art } from "../data/art";
 import { site } from "../data/site";
 import { useAuth } from "../hooks/useAuth";
 import { useLanguage } from "../hooks/useLanguage";
 import { LanguageSelector } from "./LanguageSelector";
-import { Plate } from "./Plate";
 import { ForgotPasswordForm, NewPasswordForm } from "./PasswordRecovery";
-import { BlossomHalo, PetalField, VineLines } from "./Marks";
 
 function AuthShell({ children }: { children: ReactNode }) {
   const { t } = useLanguage();
   const reduceMotion = useReducedMotion();
 
   return (
-    <div className="relative flex min-h-[100svh] flex-col overflow-hidden">
-      <PetalField />
-      <BlossomHalo className="moon pointer-events-none absolute -right-[34vw] -top-[20vw] w-[86vw] max-w-[520px] text-periwinkle/70 sm:-right-[8%] sm:-top-[12%] sm:w-[36vw]" />
-      <VineLines className="pointer-events-none absolute -left-[8%] bottom-[4%] hidden h-[48vh] w-[18vw] text-periwinkle/50 sm:block" />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-3 border border-line/60 sm:inset-5"
-      />
+    <div className="relative flex min-h-[100svh] flex-col">
+      <Ambient />
 
-      <header className="relative z-10 flex items-center justify-between gap-4 px-7 py-6 sm:px-11">
-        <div>
-          <p className="font-display text-[12px] uppercase tracking-[0.24em] text-ink">
-            {site.title}
-          </p>
-          <p className="jp mt-1 text-[9px] tracking-[0.3em] text-muted-strong">
-            {site.jpTitle}
-          </p>
+      <header className="relative z-10 px-6 py-6 sm:px-10">
+        <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4">
+          <div>
+            <p className="font-display text-[19px] leading-none text-ink">{site.title}</p>
+            <p className="jp mt-2 text-[10px] text-muted-strong">{site.jpTitle}</p>
+          </div>
+          <LanguageSelector />
         </div>
-        <LanguageSelector />
       </header>
 
-      {/* A print left at the threshold, waiting for whoever comes in. */}
-      <div className="pointer-events-none absolute bottom-[13%] right-[7%] hidden w-[10.5rem] xl:block">
-        <Plate
-          src={art.shore}
-          caption="the sea between us."
-          tilt="3deg"
-          tape
-          className="identity id-shared"
-        />
-      </div>
+      <main className="relative z-10 flex flex-1 items-center px-6 py-10 sm:px-10">
+        <div className="mx-auto grid w-full max-w-5xl gap-14 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] lg:items-center">
+          <div className="hidden lg:block">
+            <p className="label">{t.landing.labels.space}</p>
+            <p className="mt-4 max-w-[16ch] font-display text-[clamp(2.4rem,3.6vw,3.4rem)] leading-[0.98] tracking-[-0.02em] text-ink">
+              {t.landing.subtitle}
+            </p>
+            <div className="photo mt-8 w-full max-w-[280px]">
+              <img
+                src={art.shore}
+                alt=""
+                width={560}
+                height={740}
+                loading="lazy"
+                decoding="async"
+                className="aspect-[3/4] object-cover"
+              />
+            </div>
+            <p className="caption mt-3 text-[14px]">the sea between us.</p>
+          </div>
 
-      <main className="relative z-10 flex flex-1 items-center justify-center px-6 py-10">
-        <motion.div
-          initial={{ opacity: 0, y: reduceMotion ? 0 : 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          className="w-full max-w-md"
-        >
-          {children}
-        </motion.div>
+          <motion.div
+            initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            className="w-full max-w-md"
+          >
+            {children}
+          </motion.div>
+        </div>
       </main>
 
-      <footer className="relative z-10 border-t border-line/60 px-7 py-4 sm:px-11">
-        <p className="caption flex items-center gap-2 text-[15px] text-muted-strong">
+      <footer className="relative z-10 border-t border-line px-6 py-4 sm:px-10">
+        <p className="mx-auto flex w-full max-w-5xl items-center gap-2 text-[12px] text-muted-strong">
           <span aria-hidden="true" className="signal-dot h-1.5 w-1.5 rounded-full bg-ember" />
-          {t.landing.eyebrow}
+          {t.landing.hint}
         </p>
       </footer>
     </div>
@@ -185,7 +186,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={() => void retry()}
-            className="inline-flex items-center gap-2 border border-navy/70 px-5 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-navy transition-colors hover:bg-navy hover:text-mist"
+            className="btn-line"
           >
             {t.auth.retry}
           </button>
@@ -202,7 +203,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     return (
       <AuthShell>
         <Lock size={22} strokeWidth={1.4} className="text-ember" aria-hidden="true" />
-        <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.2em] text-muted-strong">
+        <p className="mt-6 font-mono text-[10px] tracking-[0.2em] text-muted-strong">
           {t.auth.signedInAs} {email}
         </p>
         <h1 className="mt-4 font-display text-3xl font-extralight leading-tight text-ink">
@@ -215,7 +216,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
           <button
             type="button"
             onClick={() => void retry()}
-            className="inline-flex items-center gap-2 border border-navy/70 px-5 py-3 font-mono text-[10px] uppercase tracking-[0.2em] text-navy transition-colors hover:bg-navy hover:text-mist"
+            className="btn-line"
           >
             {t.auth.checkAgain}
           </button>
@@ -264,7 +265,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
             placeholder={t.auth.emailPlaceholder}
             onChange={(event) => setAddress(event.target.value)}
             aria-describedby={message ? "auth-message" : undefined}
-            className="mt-2 w-full border-0 border-b border-line bg-transparent py-3 text-base text-ink outline-none transition-colors placeholder:text-muted-strong/60 focus:border-navy"
+            className="field mt-2"
           />
 
           <label htmlFor="auth-password" className="label mt-7 block">
@@ -279,7 +280,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
             placeholder={t.auth.passwordPlaceholder}
             onChange={(event) => setPassword(event.target.value)}
             aria-describedby={message ? "auth-message" : undefined}
-            className="mt-2 w-full border-0 border-b border-line bg-transparent py-3 text-base text-ink outline-none transition-colors placeholder:text-muted-strong/60 focus:border-navy"
+            className="field mt-2"
           />
 
           {message && (
@@ -291,7 +292,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
           <button
             type="submit"
             disabled={sending || !address.trim() || !password}
-            className="mt-8 inline-flex w-full items-center justify-center gap-3 border border-navy/70 px-6 py-3.5 font-mono text-[10px] uppercase tracking-[0.28em] text-navy transition-colors hover:bg-navy hover:text-mist disabled:cursor-not-allowed disabled:opacity-50"
+            className="btn-solid mt-8 w-full"
           >
             {sending ? t.auth.signingIn : t.auth.signIn}
             <ArrowRight size={14} strokeWidth={1.5} aria-hidden="true" />
@@ -301,7 +302,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
         <button
           type="button"
           onClick={() => setView("forgot")}
-          className="mt-7 block w-full text-center font-mono text-[10px] uppercase tracking-[0.2em] text-muted-strong underline-offset-4 transition-colors hover:text-navy hover:underline"
+          className="mt-6 block w-full text-center text-[13px] text-muted-strong underline underline-offset-4 transition-colors hover:text-ink"
         >
           {t.auth.forgotPassword}
         </button>

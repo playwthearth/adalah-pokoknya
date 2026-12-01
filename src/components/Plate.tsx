@@ -1,9 +1,9 @@
 interface PlateProps {
   src: string;
   caption?: string;
-  /** Tilt in degrees, so prints never sit perfectly square. */
+  /** Kept for callers from the old scrapbook; a mounted print stays square. */
   tilt?: string;
-  /** A strip of washi tape along the top edge. */
+  /** Kept for callers from the old scrapbook; the tape is gone. */
   tape?: boolean;
   className?: string;
   /** Marginalia: read by the eye, skipped by a screen reader. */
@@ -11,40 +11,20 @@ interface PlateProps {
 }
 
 /**
- * A developed print taped to a page.
- *
- * One component for every plate outside the cover, so the archive keeps the
- * same paper margin, shadow and handwriting wherever it turns up.
+ * A photograph mounted on the page: a thin paper margin, a hairline edge and
+ * an italic caption. One component for every plate outside the archive.
  */
 export function Plate({
   src,
   caption,
-  tilt = "0deg",
-  tape = false,
   className = "",
   decorative = true,
 }: PlateProps) {
   return (
-    <figure
-      aria-hidden={decorative ? "true" : undefined}
-      className={`polaroid relative ${className}`}
-      style={{ transform: `rotate(${tilt})` }}
-    >
-      {tape && (
-        <span
-          aria-hidden="true"
-          className="tape -top-3 left-1/2 -translate-x-1/2 -rotate-[3deg]"
-        />
-      )}
-      <img
-        src={src}
-        alt=""
-        loading="lazy"
-        decoding="async"
-        className="h-auto w-full"
-      />
+    <figure aria-hidden={decorative ? "true" : undefined} className={`photo ${className}`}>
+      <img src={src} alt="" loading="lazy" decoding="async" />
       {caption && (
-        <figcaption className="caption absolute inset-x-0 bottom-1 px-2 text-center text-[13px] leading-tight sm:text-[15px]">
+        <figcaption className="caption px-1 pb-1 pt-2.5 text-center text-[14px] leading-snug">
           {caption}
         </figcaption>
       )}

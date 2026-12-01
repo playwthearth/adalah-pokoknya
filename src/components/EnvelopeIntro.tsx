@@ -89,7 +89,7 @@ export function EnvelopeIntro({ onDone }: { onDone: () => void }) {
         <button
           type="button"
           onClick={onDone}
-          className="inline-flex min-h-11 items-center border border-line/80 bg-mist/80 px-5 font-mono text-[10px] uppercase tracking-[0.18em] text-navy transition-colors hover:border-navy/40 hover:text-ink"
+          className="inline-flex min-h-11 items-center border border-line/80 bg-mist/80 px-5 font-mono text-[10px] tracking-[0.18em] text-navy transition-colors hover:border-navy/40 hover:text-ink"
         >
           {t.letters.envelopeSkip}
         </button>

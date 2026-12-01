@@ -1,13 +1,10 @@
-import { motion } from "framer-motion";
 import { Plus, Search } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { EmptyState } from "../components/EmptyState";
 import { Lightbox } from "../components/Lightbox";
 import { MemoryCard } from "../components/MemoryCard";
 import { MemoryEditor } from "../components/MemoryEditor";
-import { Plate } from "../components/Plate";
 import { SectionHeader } from "../components/SectionHeader";
-import { art } from "../data/art";
 import { getHashParam, useHashParam } from "../hooks/useHashRoute";
 import { useLanguage } from "../hooks/useLanguage";
 import { useMemories } from "../hooks/useMemories";
@@ -89,7 +86,7 @@ export function Memories() {
     <button
       type="button"
       onClick={() => setCreating(true)}
-      className="press inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border border-rose/60 px-5 font-mono text-[10px] uppercase tracking-[0.18em] text-navy transition-colors hover:border-rose-deep hover:bg-navy hover:text-mist sm:w-auto"
+      className="btn-solid w-full sm:w-auto"
     >
       <Plus size={12} strokeWidth={1.5} aria-hidden="true" />
       {t.memories.add}
@@ -112,15 +109,7 @@ export function Memories() {
         }
       />
 
-      <div className="mt-6 flex flex-wrap items-center justify-end gap-5">
-        <Plate
-          src={art.desks}
-          caption="an afternoon apart."
-          tilt="-1.4deg"
-          className="identity id-shared hidden w-28 sm:block sm:w-32"
-        />
-        {addButton}
-      </div>
+      <div className="mt-6 flex flex-wrap items-center justify-end gap-5">{addButton}</div>
 
       {memories.length > 0 && (
         <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -165,7 +154,7 @@ export function Memories() {
               value={query}
               placeholder={t.memories.searchPlaceholder}
               onChange={(event) => setQuery(event.target.value)}
-              className="w-full border border-line/80 bg-surface/50 py-2.5 pl-8 pr-3 text-sm text-ink outline-none transition-colors placeholder:text-muted-strong focus:border-navy"
+              className="field py-2.5 pl-9 pr-3 text-sm"
             />
           </div>
         </div>
@@ -203,35 +192,18 @@ export function Memories() {
           />
         </div>
       ) : (
-        <div className="relative mt-12 md:mt-16">
-          {/* The spine of the scrapbook: a two-pixel pen stroke, not a hairline. */}
-          <span
-            aria-hidden="true"
-            className="absolute bottom-2 left-[9px] top-2 w-[2px] -translate-x-1/2 rounded-full bg-gradient-to-b from-rose/25 via-periwinkle to-sky/30 md:left-1/2"
-          />
-          <ol className="space-y-14 md:space-y-24">
-            {visible.map((memory, index) => (
-              <motion.li
-                key={memory.id}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{
-                  duration: 0.7,
-                  delay: Math.min(index, 4) * 0.06,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
-              >
-                <MemoryCard
-                  memory={memory}
-                  index={index}
-                  onOpen={() => setActive(index)}
-                  onEdit={() => setEditing(memory)}
-                />
-              </motion.li>
-            ))}
-          </ol>
-        </div>
+        <ol className="mt-10 border-t border-line">
+          {visible.map((memory, index) => (
+            <li key={memory.id} className="border-b border-line">
+              <MemoryCard
+                memory={memory}
+                index={index}
+                onOpen={() => setActive(index)}
+                onEdit={() => setEditing(memory)}
+              />
+            </li>
+          ))}
+        </ol>
       )}
 
       <Lightbox

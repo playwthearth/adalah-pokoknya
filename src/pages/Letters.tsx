@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import { Bookmark, Loader2, Plus, Search, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { EmptyState } from "../components/EmptyState";
@@ -112,13 +111,6 @@ export function Letters() {
     [sorted, filter, favoritesOnly, favorites.ids, needle, t.letters.categories, today],
   );
 
-  /** One running number per letter, across the year headings. */
-  const numbers = useMemo(() => {
-    const map = new Map<string, number>();
-    visible.forEach((letter, index) => map.set(letter.id, index + 1));
-    return map;
-  }, [visible]);
-
   const groups = useMemo(() => {
     const byYear = new Map<string, Letter[]>();
     for (const letter of visible) {
@@ -230,7 +222,7 @@ export function Letters() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t.letters.searchPlaceholder}
-            className="w-full rounded-full border border-line/80 bg-surface/70 py-2.5 pl-9 pr-11 text-base text-ink outline-none transition-colors placeholder:text-muted-strong/70 focus:border-plum/60 sm:text-sm"
+            className="field py-2.5 pl-9 pr-11 text-base sm:text-sm"
           />
           {query.length > 0 && (
             <button
@@ -266,7 +258,7 @@ export function Letters() {
           <button
             type="button"
             onClick={() => setWriting(true)}
-            className="press inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-rose/60 px-5 font-mono text-[10px] uppercase tracking-[0.18em] text-navy transition-colors hover:border-rose-deep hover:bg-navy hover:text-mist"
+            className="btn-solid"
           >
             <Plus size={12} strokeWidth={1.5} aria-hidden="true" />
             {t.letters.add}
@@ -307,7 +299,7 @@ export function Letters() {
           <button
             type="button"
             onClick={resetAll}
-            className="font-mono text-[9px] uppercase tracking-[0.16em] text-navy/60 underline decoration-line underline-offset-4 transition-colors hover:text-ink"
+            className="text-[12px] text-muted-strong underline decoration-line underline-offset-4 transition-colors hover:text-ink"
           >
             {t.letters.searchClear}
           </button>
@@ -323,7 +315,7 @@ export function Letters() {
           <button
             type="button"
             onClick={() => void refresh()}
-            className="inline-flex min-h-9 items-center gap-2 font-mono text-[9px] uppercase tracking-[0.16em] text-navy underline decoration-line underline-offset-4 hover:text-ink"
+            className="inline-flex min-h-9 items-center gap-2 text-[12px] text-navy underline decoration-line underline-offset-4 hover:text-ink"
           >
             <Loader2 size={11} strokeWidth={1.5} aria-hidden="true" />
             {t.letters.retry}
@@ -360,7 +352,7 @@ export function Letters() {
                 <button
                   type="button"
                   onClick={resetAll}
-                  className="press inline-flex min-h-11 items-center rounded-full border border-line/80 px-6 font-mono text-[10px] uppercase tracking-[0.18em] text-navy transition-colors hover:border-plum/50 hover:bg-lavender/40"
+                  className="btn-line"
                 >
                   {t.letters.searchClear}
                 </button>
@@ -373,12 +365,7 @@ export function Letters() {
           )}
         </div>
       ) : (
-        <motion.div
-          key={`${filter}-${favoritesOnly}`}
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        >
+        <div key={`${filter}-${favoritesOnly}`}>
           {groups.map(([year, items]) => (
             <section key={year} className="mt-8" aria-label={year}>
               <div className="flex items-baseline gap-4">
@@ -392,7 +379,6 @@ export function Letters() {
                   <li key={letter.id}>
                     <LetterCard
                       letter={letter}
-                      number={numbers.get(letter.id) ?? 1}
                       onOpen={() => openLetter(letter.id)}
                       isFavorite={favorites.isFavorite(letter.id)}
                       onToggleFavorite={() => void favorites.toggle(letter.id)}
@@ -403,7 +389,7 @@ export function Letters() {
               </ol>
             </section>
           ))}
-        </motion.div>
+        </div>
       )}
 
       {active && (

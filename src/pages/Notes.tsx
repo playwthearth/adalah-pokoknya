@@ -1,4 +1,3 @@
-import { motion } from "framer-motion";
 import {
   ArrowUpRight,
   Heart,
@@ -13,9 +12,7 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { EmptyState } from "../components/EmptyState";
 import { Modal } from "../components/Modal";
-import { Plate } from "../components/Plate";
 import { SectionHeader } from "../components/SectionHeader";
-import { art } from "../data/art";
 import { useAuth } from "../hooks/useAuth";
 import { getHashParam, useHashParam } from "../hooks/useHashRoute";
 import { useLanguage } from "../hooks/useLanguage";
@@ -227,7 +224,7 @@ export function Notes() {
         aside={<span className="label">{t.notes.count(notes.length)}</span>}
       />
 
-      <div className="mt-8 grid gap-5 lg:grid-cols-[minmax(0,1fr)_10.5rem] lg:items-start">
+      <div className="mt-8">
         <section
           className={`identity ${noteIdentity(kind)} id-sheet scroll-mt-24 p-6 sm:p-8`}
           id="note-composer"
@@ -244,7 +241,7 @@ export function Notes() {
                   <button
                     type="button"
                     onClick={cancelEdit}
-                    className="btn-quiet inline-flex min-h-9 items-center gap-1.5 px-2 text-[9px] uppercase tracking-[0.14em]"
+                    className="btn-quiet min-h-9 px-2"
                   >
                     <X size={11} strokeWidth={1.5} aria-hidden="true" />
                     {t.notes.cancelEdit}
@@ -302,7 +299,7 @@ export function Notes() {
                   <button
                     type="button"
                     onClick={cancelEdit}
-                    className="btn-quiet inline-flex min-h-11 items-center gap-1.5 px-4 text-[10px] uppercase tracking-[0.16em]"
+                    className="btn-quiet min-h-11"
                   >
                     {t.notes.cancelEdit}
                   </button>
@@ -310,7 +307,7 @@ export function Notes() {
                 <button
                   type="submit"
                   disabled={posting || !body.trim()}
-                  className="press inline-flex min-h-11 items-center gap-2 rounded-full border border-navy bg-navy px-5 py-2.5 font-mono text-[10px] uppercase tracking-[0.18em] text-mist transition-colors hover:bg-ink disabled:cursor-not-allowed disabled:opacity-50"
+                  className="btn-solid"
                 >
                   {posting ? t.notes.posting : editingId ? t.notes.saveChanges : t.notes.post}
                   {posting ? (
@@ -339,14 +336,6 @@ export function Notes() {
             )}
           </form>
         </section>
-
-        <Plate
-          src={art.dream}
-          caption="the same dream."
-          tilt="1.8deg"
-          tape
-          className="hidden w-full lg:block"
-        />
       </div>
 
       <section className="mt-12" aria-label={t.notes.latest}>
@@ -404,7 +393,7 @@ export function Notes() {
                 setQuery(event.target.value);
               }}
               placeholder={t.notes.searchPlaceholder}
-              className="w-full rounded-full border border-line/80 bg-surface/70 py-2 pl-9 pr-4 text-base text-ink outline-none transition-colors placeholder:text-muted-strong/70 focus:border-plum/60 sm:text-sm"
+              className="field py-2 pl-9 pr-4 text-base sm:text-sm"
             />
           </div>
         </div>
@@ -437,17 +426,9 @@ export function Notes() {
           </div>
         ) : (
           <ol className="mt-4 space-y-3">
-            {visible.map((note, index) => (
-              <motion.li
+            {visible.map((note) => (
+              <li
                 key={note.id}
-                initial={{ opacity: 0, y: 10 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.4 }}
-                transition={{
-                  duration: 0.5,
-                  delay: Math.min(index, 6) * 0.045,
-                  ease: [0.22, 1, 0.36, 1],
-                }}
                 className={`note-card identity ${noteIdentity(
                   note.kind,
                 )} id-sheet rail group grid gap-3 border border-l-2 px-4 py-5 transition-colors duration-500 sm:grid-cols-[170px_minmax(0,1fr)] sm:gap-8 sm:px-6 sm:py-6`}
@@ -534,7 +515,7 @@ export function Notes() {
                     </button>
                   </div>
                 </div>
-              </motion.li>
+              </li>
             ))}
           </ol>
         )}
@@ -545,7 +526,7 @@ export function Notes() {
               type="button"
               onClick={() => void loadMore()}
               disabled={loadingMore}
-              className="press inline-flex min-h-11 items-center gap-2 rounded-full border border-line/80 px-6 py-2.5 font-mono text-[10px] uppercase tracking-[0.18em] text-navy hover:border-plum/50 hover:bg-lavender/40 disabled:cursor-not-allowed disabled:opacity-50"
+              className="btn-line"
             >
               {loadingMore && <Loader2 size={12} strokeWidth={1.5} className="animate-spin" aria-hidden="true" />}
               {loadingMore ? t.notes.loadingEarlier : t.notes.loadEarlier}
@@ -583,7 +564,7 @@ export function Notes() {
                 {open.kind === "love" ? t.notes.kindLove : t.notes.kindDaily}
               </span>
               <span aria-hidden="true" className="h-px w-5 bg-line" />
-              <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-muted-strong">
+              <span className="font-mono text-[10px] tracking-[0.16em] text-muted-strong">
                 {formatDate(zonedDateKey(new Date(open.created_at), settings.timezone), locale)}
                 {" · "}
                 {formatClockInZone(new Date(open.created_at), locale, settings.timezone)}

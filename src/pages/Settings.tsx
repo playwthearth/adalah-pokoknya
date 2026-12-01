@@ -48,8 +48,7 @@ function zoneOptions(current: string): string[] {
   return [...base, ...all.filter((zone) => !base.includes(zone))];
 }
 
-const fieldClass =
-  "w-full border-0 border-b border-line bg-transparent py-2 text-sm text-ink outline-none transition-colors placeholder:text-muted-strong focus:border-navy";
+const fieldClass = "field";
 
 function Panel({
   title,
@@ -61,11 +60,7 @@ function Panel({
   children: ReactNode;
 }) {
   return (
-    <section className="group relative grid gap-6 border-t border-line/70 py-9 sm:grid-cols-[minmax(0,220px)_minmax(0,1fr)] sm:gap-10">
-      <span
-        aria-hidden="true"
-        className="absolute left-0 top-0 h-px w-0 bg-ember/80 transition-all duration-700 ease-out group-hover:w-24"
-      />
+    <section className="grid gap-6 border-t border-line py-9 sm:grid-cols-[minmax(0,220px)_minmax(0,1fr)] sm:gap-10">
       <div>
         <h2 className="font-display text-xl font-light text-ink">{title}</h2>
         {description && (
@@ -169,7 +164,7 @@ export function Settings() {
         <Panel title={t.settings.accountTitle} description={t.settings.accountDesc}>
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div className="min-w-0">
-              <p className="truncate font-mono text-[12px] tracking-[0.04em] text-navy">
+              <p className="truncate text-[13px] text-navy">
                 {email}
               </p>
               <p className="label mt-1.5">
@@ -179,7 +174,7 @@ export function Settings() {
             <button
               type="button"
               onClick={() => void signOut()}
-              className="inline-flex min-h-11 items-center gap-2 border border-line px-4 text-[10px] uppercase tracking-[0.18em] text-navy/70 transition-colors hover:border-navy/40 hover:text-ink"
+              className="btn-line"
             >
               <LogOut size={12} strokeWidth={1.5} aria-hidden="true" />
               {t.settings.signOut}
@@ -206,7 +201,7 @@ export function Settings() {
                       <span className="block truncate font-mono text-[12px] text-navy">
                         {member.email}
                         {member.email === email && (
-                          <span className="ml-2 font-sans text-[9px] uppercase tracking-[0.16em] text-muted-strong">
+                          <span className="ml-2 text-[11px] text-muted-strong">
                             ({t.settings.you})
                           </span>
                         )}
@@ -249,7 +244,7 @@ export function Settings() {
                 <button
                   type="submit"
                   disabled={memberBusy || !memberEmail.trim()}
-                  className="inline-flex min-h-11 items-center gap-2 border border-navy/70 px-4 text-[10px] uppercase tracking-[0.18em] text-navy transition-colors hover:bg-navy hover:text-mist disabled:cursor-not-allowed disabled:opacity-50"
+                  className="btn-line"
                 >
                   <Plus size={12} strokeWidth={1.5} aria-hidden="true" />
                   {memberBusy ? t.settings.peopleAdding : t.settings.peopleAdd}
@@ -316,7 +311,7 @@ export function Settings() {
               onChange={(event) => update({ volume: Number(event.target.value) })}
               style={{ "--fill": `${settings.volume * 100}%` } as CSSProperties}
             />
-            <span className="w-9 shrink-0 text-right font-mono text-[11px] tabular-nums text-muted-strong">
+            <span className="w-9 shrink-0 text-right text-[12px] tabular-nums text-muted-strong">
               {Math.round(settings.volume * 100)}
             </span>
           </div>
@@ -341,7 +336,7 @@ export function Settings() {
                 ))}
               </select>
             </div>
-            <p className="pb-2 font-mono text-[11px] tabular-nums tracking-[0.12em] text-muted-strong">
+            <p className="pb-2 text-[12px] tabular-nums text-muted-strong">
               {t.settings.zoneNow(formatClockInZone(now, locale, settings.timezone))}
             </p>
           </div>
@@ -357,11 +352,7 @@ export function Settings() {
             <button
               type="button"
               onClick={handleReset}
-              className={`inline-flex min-h-11 items-center gap-2 border px-4 text-[10px] uppercase tracking-[0.18em] transition-colors ${
-                confirming
-                  ? "border-ember bg-ember text-mist hover:bg-ember/90"
-                  : "border-line text-navy/70 hover:border-navy/40 hover:text-ink"
-              }`}
+              className={`btn-line ${confirming ? "border-ember text-ember hover:border-ember" : ""}`}
             >
               <RotateCcw size={12} strokeWidth={1.5} aria-hidden="true" />
               {confirming ? t.settings.resetConfirm : t.settings.reset}

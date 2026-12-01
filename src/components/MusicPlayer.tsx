@@ -75,7 +75,7 @@ export function MusicPlayer() {
         <h2 className="mt-5 truncate font-display text-3xl text-ink sm:text-4xl">
           {current?.title ?? t.playlist.empty}
         </h2>
-        <p className="mt-2 text-xs uppercase tracking-[0.2em] text-muted-strong">
+        <p className="mt-2 text-xs tracking-[0.2em] text-muted-strong">
           {current?.artist ?? "—"}
         </p>
 

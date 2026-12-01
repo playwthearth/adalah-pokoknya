@@ -1,54 +1,55 @@
 @import "tailwindcss";
 
 @theme {
-  /* Palette — Saku × Subaru: white paper, pale lavender, soft periwinkle,
-     muted blue and one dusty-rose signal. The semantic names are kept from the
+  /* ═══ Meridian — an almanac for two places ═══════════════════════════════
+     The world: printed timekeeping. Cool lichen paper, green-black ink, one
+     oxide signal for the present moment. The photographs carry the warmth;
+     the interface stays quiet and precise. Semantic names are kept from the
      previous identity so every `bg-mist` / `text-navy` utility keeps working;
      only the values moved. */
-  --color-mist: #fbf7f3; /* page ground — warm ivory */
-  --color-pale: #f6f0ea; /* secondary surface — cream */
-  --color-cyan: #ded7e6; /* the shared lilac tint */
-  --color-hair: #ece3ee; /* pale lavender hairline */
-  --color-surface: #fffdfa; /* raised page — cream white */
-  --color-scrim: #2f2a31; /* behind a dialog, in both themes */
-  --color-glow-warm: #f8eae6;
-  --color-glow-pale: #efeaf4;
-  --color-glow-cold: #eceff9;
-  --color-line: #eadfdb; /* hairlines */
-  --color-muted: #8d8792;
-  --color-muted-strong: #6b6473; /* WCAG AA on ivory and cream */
-  --color-navy: #4c4854; /* primary type — soft charcoal */
-  --color-ink: #38343d; /* headings */
-  --color-ember: #a1607a; /* dusty rose — the warm signal */
-  --color-lcl: #a9825a;
+  --color-mist: #edefe9; /* page ground — pale lichen */
+  --color-pale: #e5e9df; /* secondary ground */
+  --color-cyan: #d8ded2; /* the shared sage tint */
+  --color-hair: #dfe4d8; /* pale hairline */
+  --color-surface: #f8f9f4; /* raised sheet — chalk */
+  --color-scrim: #1b2620; /* behind a dialog */
+  --color-glow-warm: #f2e5d9;
+  --color-glow-pale: #e4e9de;
+  --color-glow-cold: #dde4dc;
+  --color-line: #d2d8cc; /* hairlines */
+  --color-muted: #78847b;
+  --color-muted-strong: #5c6a61; /* WCAG AA on lichen and chalk */
+  --color-navy: #3e4d44; /* primary type */
+  --color-ink: #1b2620; /* headings — green-black */
+  --color-ember: #a4472f; /* oxide — the one signal */
+  --color-lcl: #97763c; /* brass, for time marks */
 
-  /* The palette by its own names, for decoration. */
-  --color-lavender: #ebe6f1;
-  --color-periwinkle: #c7cae2;
-  --color-powder: #a8b5d7;
-  --color-plum: #6b7099;
-  --color-blush: #f8ecef;
+  /* The palette by its own names. */
+  --color-lavender: #e0e5da;
+  --color-periwinkle: #b8c3b5;
+  --color-powder: #93a392;
+  --color-plum: #4d6153;
+  --color-blush: #f1e6df;
 
-  /* The two voices. Subaru: dusty rose, cherry blossom, ivory. Saku: gentle
-     blue, lavender, clean white. `shared` is the lilac both of them make. */
-  --color-rose: #b8758c;
-  --color-rose-deep: #8f5468;
-  --color-rose-wash: #fbf0f2;
-  --color-sakura: #f2dae1;
-  --color-sky: #8c9dc7;
-  --color-sky-deep: #5d6a92;
-  --color-cool-wash: #f2f1f9;
+  /* The two voices. Subaru: oxide. Saku: pine. Shared: the ink both make. */
+  --color-rose: #a4472f;
+  --color-rose-deep: #843826;
+  --color-rose-wash: #f3e9e3;
+  --color-sakura: #e7cfc4;
+  --color-sky: #4f6e5e;
+  --color-sky-deep: #34503f;
+  --color-cool-wash: #e8ede4;
 
-  /* Type */
-  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: "Playfair Display", "Cormorant Garamond", ui-serif, Georgia, serif;
-  --font-serif: "Cormorant Garamond", "Playfair Display", ui-serif, Georgia, serif;
-  --font-hand: "Caveat", "Segoe Script", "Bradley Hand", cursive;
-  --font-jp: "Noto Sans JP", "Inter", sans-serif;
-  --font-mono: "Space Mono", ui-monospace, "SFMono-Regular", monospace;
+  /* Type — a text serif for the voice, a grotesk for the instrument. */
+  --font-sans: "Archivo", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Newsreader", ui-serif, Georgia, serif;
+  --font-serif: "Newsreader", ui-serif, Georgia, serif;
+  --font-hand: "Newsreader", ui-serif, Georgia, serif;
+  --font-jp: "Noto Sans JP", "Archivo", sans-serif;
+  --font-mono: "Archivo", ui-sans-serif, system-ui, sans-serif;
 
-  /* Radii — paper corners, barely rounded */
-  --radius-panel: 6px;
+  /* Printed corners: square, with only the smallest easing. */
+  --radius-panel: 2px;
 }
 
 @layer base {
@@ -60,30 +61,30 @@
   body {
     margin: 0;
     background-color: var(--color-mist);
-    /* Daylight in an empty room: a cool wash high on the right, the faintest
-       blush rising from the lower left. */
+    /* Two washes, one cold and one warm: morning on one side of the page,
+       evening on the other. Barely there — the type does the work. */
     background-image:
-      radial-gradient(62% 46% at 92% -8%, rgba(140, 157, 199, 0.19), transparent 70%),
-      radial-gradient(56% 44% at 0% 104%, rgba(216, 168, 183, 0.22), transparent 74%);
+      radial-gradient(70% 50% at 88% -6%, rgba(79, 110, 94, 0.1), transparent 70%),
+      radial-gradient(62% 46% at 0% 104%, rgba(164, 71, 47, 0.07), transparent 72%);
     background-attachment: fixed;
     color: var(--color-navy);
     font-family: var(--font-sans);
-    font-weight: 300;
-    line-height: 1.75;
+    font-weight: 400;
+    font-size: 0.9375rem;
+    line-height: 1.65;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
   }
 
-  /* Paper grain over the whole page. It is texture, not a pattern: keep it
-     barely perceptible so the ground still reads as clean white. */
+  /* Paper grain, almost imperceptible: texture, not a pattern. */
   body::before {
     content: "";
     position: fixed;
     inset: 0;
     z-index: 0;
     pointer-events: none;
-    opacity: 0.028;
+    opacity: 0.016;
     mix-blend-mode: multiply;
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
   }
@@ -94,9 +95,16 @@
   h4 {
     font-family: var(--font-display);
     font-weight: 400;
-    letter-spacing: -0.005em;
-    line-height: 1.12;
+    letter-spacing: -0.01em;
+    line-height: 1.08;
     text-wrap: balance;
+  }
+
+  /* Sticky chrome should not cover an anchor when it is jumped to. */
+  h1,
+  h2,
+  h3 {
+    scroll-margin-top: 6rem;
   }
 
   p {
@@ -109,14 +117,13 @@
   }
 
   ::selection {
-    background-color: var(--color-lavender);
+    background-color: var(--color-sakura);
     color: var(--color-ink);
   }
 
   :focus-visible {
     outline: 2px solid var(--color-ember);
     outline-offset: 3px;
-    border-radius: 2px;
   }
 
   img {
@@ -131,7 +138,7 @@
     background: var(--color-mist);
   }
   ::-webkit-scrollbar-thumb {
-    background: var(--color-cyan);
+    background: var(--color-periwinkle);
     border: 3px solid var(--color-mist);
     border-radius: 99px;
   }
@@ -159,11 +166,16 @@
     width: 100%;
     max-width: 72rem;
     margin-inline: auto;
-    padding: 2.5rem 1.25rem 3.5rem;
+    padding: 2.25rem 1.25rem 4rem;
   }
   @media (min-width: 640px) {
     .page {
-      padding: 3.5rem 2rem 4.5rem;
+      padding: 3.25rem 2rem 5rem;
+    }
+  }
+  @media (min-width: 1024px) {
+    .page {
+      padding-inline: 2.5rem;
     }
   }
 
@@ -173,176 +185,177 @@
   }
   @media (min-width: 640px) {
     .page-section {
-      margin-top: 4rem;
+      margin-top: 4.25rem;
     }
   }
 
+  /* A running head: one line of real information above the content. */
+  .dateline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+    border-bottom: 1px solid var(--color-line);
+    padding-bottom: 0.75rem;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--color-muted-strong);
+  }
+
   .label {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-size: 0.6875rem;
-    line-height: 1.1;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: 0.035em;
     color: var(--color-muted-strong);
   }
 
-  /* Serial numbering — 01, 02, 03 … the way an editorial page numbers plates. */
   .serial {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
     font-variant-numeric: tabular-nums;
-    font-size: 0.625rem;
-    line-height: 1;
-    letter-spacing: 0.22em;
-    text-transform: uppercase;
+    font-size: 0.6875rem;
+    line-height: 1.2;
+    letter-spacing: 0.02em;
     color: var(--color-muted-strong);
   }
 
-  /* One filter control everywhere: a quiet pill that fills when chosen. */
+  /* One filter control everywhere: a quiet ruled toggle, not a pill. */
   .chip {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    min-height: 2.25rem;
-    padding: 0.4rem 0.875rem;
-    border: 1px solid color-mix(in srgb, var(--color-periwinkle) 62%, transparent);
-    border-radius: 999px;
+    gap: 0.45rem;
+    min-height: 2.5rem;
+    padding: 0.35rem 0.7rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-panel);
     background-color: transparent;
-    font-family: var(--font-mono);
-    font-size: 0.625rem;
-    line-height: 1;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-family: var(--font-sans);
+    font-size: 0.78125rem;
+    font-weight: 500;
+    line-height: 1.2;
     color: var(--color-navy);
     transition:
-      color 240ms ease,
-      background-color 240ms ease,
-      border-color 240ms ease;
+      color 200ms ease,
+      background-color 200ms ease,
+      border-color 200ms ease;
   }
   .chip:hover {
-    border-color: color-mix(in srgb, var(--color-plum) 55%, transparent);
-    background-color: color-mix(in srgb, var(--color-lavender) 32%, transparent);
+    border-color: var(--color-plum);
+    background-color: var(--color-surface);
     color: var(--color-ink);
   }
   .chip[aria-pressed="true"],
   .chip[data-active="true"] {
-    border-color: var(--color-navy);
-    background-color: var(--color-navy);
+    border-color: var(--color-ink);
+    background-color: var(--color-ink);
     color: var(--color-mist);
   }
   .chip .chip-count {
-    font-size: 0.5625rem;
-    letter-spacing: 0.08em;
-    opacity: 0.65;
+    font-size: 0.6875rem;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.7;
   }
 
-  /* A sheet of white paper laid on the page. No gloss, no glass — a hairline
-     edge and a shadow that only says the sheet is a little above the ground. */
+  /* A sheet laid on the page: a hairline edge, almost no shadow. */
   .surface {
     position: relative;
     background-color: var(--color-surface);
-    background-image: linear-gradient(180deg, #fffefa 0%, #fdf9f4 100%);
-    border: 1px solid color-mix(in srgb, var(--color-cyan) 46%, transparent);
+    border: 1px solid var(--color-line);
     border-radius: var(--radius-panel);
-    box-shadow:
-      0 1px 2px rgba(52, 52, 64, 0.035),
-      0 18px 40px -34px rgba(119, 125, 170, 0.55);
+    box-shadow: 0 18px 40px -42px rgba(27, 38, 32, 0.55);
     transition:
-      box-shadow 520ms var(--ease-out-expo),
-      border-color 320ms ease,
-      background-color 320ms ease,
-      transform 520ms var(--ease-out-expo);
+      border-color 240ms ease,
+      background-color 240ms ease,
+      transform 320ms var(--ease-out-expo);
   }
 
-  /* A sheet that leans toward the light — used for the main cards. */
   .paper {
     position: relative;
     background-color: var(--color-surface);
-    border: 1px solid color-mix(in srgb, var(--color-cyan) 42%, transparent);
+    border: 1px solid var(--color-line);
     border-radius: var(--radius-panel);
-    box-shadow:
-      0 1px 1px rgba(52, 52, 64, 0.03),
-      0 22px 46px -38px rgba(119, 125, 170, 0.6);
   }
 
-  /* The pale lavender sheet, for secondary cards and quiet blocks. */
   .paper-tint {
-    background-color: color-mix(in srgb, var(--color-lavender) 36%, #fffdf8);
-    border: 1px solid color-mix(in srgb, var(--color-periwinkle) 60%, transparent);
+    background-color: var(--color-cool-wash);
+    border: 1px solid var(--color-line);
     border-radius: var(--radius-panel);
   }
 
-  /* A strip of washi tape holding a photograph down. */
+  /* The archive's photographs are mounted, not taped. */
+  .photo {
+    display: block;
+    background-color: var(--color-surface);
+    border: 1px solid var(--color-line);
+    padding: 0.4rem;
+  }
+  .photo img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* The old tape is gone from the world; the class stays neutral so no
+     component is left with an orphaned strip. */
   .tape {
-    position: absolute;
-    height: 1.25rem;
-    width: 4.5rem;
-    background-color: color-mix(in srgb, var(--color-periwinkle) 34%, #fffdf8);
-    opacity: 0.75;
-    box-shadow: 0 1px 2px rgba(52, 52, 64, 0.07);
-    backdrop-filter: blur(1px);
-    clip-path: polygon(2% 0, 98% 3%, 100% 96%, 1% 100%);
-    pointer-events: none;
+    display: none;
+  }
+  .tape-short {
+    display: none;
   }
 
-  /* A developed print: white margin, a heavier base, a soft cast shadow. */
   .polaroid {
-    background-color: #ffffff;
-    padding: 0.5rem 0.5rem 2.25rem;
-    border: 1px solid color-mix(in srgb, var(--color-periwinkle) 70%, transparent);
-    box-shadow:
-      0 1px 2px rgba(52, 52, 64, 0.06),
-      0 12px 28px -18px rgba(52, 52, 64, 0.22),
-      0 30px 60px -40px rgba(119, 125, 170, 0.8);
+    background-color: var(--color-surface);
+    padding: 0.4rem;
+    border: 1px solid var(--color-line);
+    box-shadow: none;
   }
 
-  /* Handwritten margin note. */
+  /* A caption is now an editorial italic, not a handwriting font. */
   .caption {
-    font-family: var(--font-hand);
-    font-size: 1.125rem;
-    line-height: 1.3;
+    font-family: var(--font-serif);
+    font-style: italic;
+    font-size: 1.0625rem;
+    line-height: 1.45;
     color: var(--color-plum);
-    letter-spacing: 0.005em;
+    letter-spacing: 0;
   }
 
-  /* Long-form letter type: the only place Cormorant leads. */
+  /* Long-form letter type: the reading voice of the whole site. */
   .letter-body {
     font-family: var(--font-serif);
     font-size: 1.0625rem;
-    line-height: 1.95;
+    line-height: 1.85;
     color: var(--color-navy);
   }
 
-  /* Manga plates are squared-off and hard; this feathers their edges into the
-     paper the way the reference collage does. */
-  .soft-mask {
-    mask-image: radial-gradient(ellipse 82% 80% at 50% 46%, #000 52%, transparent 100%);
-    -webkit-mask-image: radial-gradient(ellipse 82% 80% at 50% 46%, #000 52%, transparent 100%);
-  }
-
+  .soft-mask,
   .soft-mask-b {
-    mask-image: linear-gradient(180deg, #000 62%, transparent 100%);
-    -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 100%);
+    mask-image: none;
+    -webkit-mask-image: none;
   }
 
-  /* Faint editorial grid, like the endpapers in the reference. */
+  /* A faint printed grid, for passages that need a work surface. */
   .grid-paper,
   .hud-grid {
     background-image:
       linear-gradient(
         to right,
-        color-mix(in srgb, var(--color-powder) 16%, transparent) 1px,
+        color-mix(in srgb, var(--color-plum) 9%, transparent) 1px,
         transparent 1px
       ),
       linear-gradient(
         to bottom,
-        color-mix(in srgb, var(--color-powder) 16%, transparent) 1px,
+        color-mix(in srgb, var(--color-plum) 9%, transparent) 1px,
         transparent 1px
       );
-    background-size: 34px 34px;
+    background-size: 32px 32px;
     background-position: -1px -1px;
   }
 
-  /* A plum hairline that fades out, like the stroke of a pen lifting. */
+  /* A hairline that fades out, like a rule running off the page. */
   .hair-rule {
     height: 1px;
     background-image: linear-gradient(
@@ -355,7 +368,8 @@
 
   .jp {
     font-family: var(--font-jp);
-    letter-spacing: 0.14em;
+    letter-spacing: 0.1em;
+    font-weight: 300;
   }
 
   .vertical-jp {
@@ -368,19 +382,110 @@
   .btn-quiet {
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
-    font-family: var(--font-mono);
-    font-size: 0.625rem;
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: var(--color-muted-strong);
+    gap: 0.45rem;
+    font-family: var(--font-sans);
+    font-size: 0.78125rem;
+    font-weight: 500;
+    line-height: 1.2;
+    color: var(--color-navy);
     transition:
-      color 240ms ease,
-      border-color 240ms ease,
-      background-color 240ms ease;
+      color 200ms ease,
+      border-color 200ms ease,
+      background-color 200ms ease;
   }
   .btn-quiet:hover {
-    color: var(--color-plum);
+    color: var(--color-ember);
+  }
+
+  /* The two button weights the interface actually needs. */
+  .btn-solid {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 2.75rem;
+    padding: 0.6rem 1.15rem;
+    border: 1px solid var(--color-ink);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-ink);
+    color: var(--color-mist);
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.2;
+    transition:
+      background-color 220ms ease,
+      border-color 220ms ease,
+      color 220ms ease,
+      transform 160ms var(--ease-soft);
+  }
+  .btn-solid:hover {
+    background-color: var(--color-ember);
+    border-color: var(--color-ember);
+    color: #fbf7f2;
+  }
+  .btn-solid:active {
+    transform: translateY(1px);
+  }
+  .btn-solid:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  .btn-line {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 2.75rem;
+    padding: 0.55rem 1rem;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-panel);
+    background-color: transparent;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.2;
+    transition:
+      background-color 200ms ease,
+      border-color 200ms ease,
+      color 200ms ease;
+  }
+  .btn-line:hover {
+    border-color: var(--color-ink);
+    background-color: var(--color-surface);
+  }
+  .btn-line:disabled {
+    cursor: not-allowed;
+    opacity: 0.45;
+  }
+
+  /* A field: one ruled line of paper, labelled above it. */
+  .field {
+    width: 100%;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-panel);
+    background-color: var(--color-surface);
+    padding: 0.6rem 0.75rem;
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+    color: var(--color-ink);
+    transition:
+      border-color 200ms ease,
+      background-color 200ms ease;
+  }
+  .field::placeholder {
+    color: color-mix(in srgb, var(--color-muted-strong) 72%, transparent);
+  }
+  .field:focus {
+    border-color: var(--color-ink);
+    outline: none;
+  }
+  .field:focus-visible {
+    outline: 2px solid var(--color-ember);
+    outline-offset: 2px;
   }
 
   .link-underline {
@@ -396,8 +501,8 @@
     background-color: currentColor;
     transform: scaleX(0);
     transform-origin: left;
-    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
-    opacity: 0.6;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity: 0.7;
   }
   .link-underline:hover::after,
   .link-underline[data-active="true"]::after {
@@ -442,23 +547,23 @@ input[type="range"].range::-moz-range-progress {
 input[type="range"].range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 9px;
-  height: 9px;
-  margin-top: -3.5px;
+  width: 10px;
+  height: 10px;
+  margin-top: -4px;
   border-radius: 50%;
   background: var(--color-ember);
   border: none;
   transition: transform 160ms ease;
 }
 input[type="range"].range::-moz-range-thumb {
-  width: 9px;
-  height: 9px;
+  width: 10px;
+  height: 10px;
   border: none;
   border-radius: 50%;
   background: var(--color-ember);
 }
 input[type="range"].range:hover::-webkit-slider-thumb {
-  transform: scale(1.35);
+  transform: scale(1.3);
 }
 input[type="range"].range:disabled {
   opacity: 0.4;
@@ -493,16 +598,14 @@ input[type="range"].range:disabled {
 @keyframes signal {
   0%,
   100% {
-    opacity: 0.35;
-    transform: scale(0.85);
+    opacity: 0.4;
   }
   50% {
     opacity: 1;
-    transform: scale(1);
   }
 }
 .signal-dot {
-  animation: signal 3.4s ease-in-out infinite;
+  animation: signal 3.6s ease-in-out infinite;
 }
 
 @keyframes equalizer {
@@ -555,7 +658,6 @@ input[type="range"].range:disabled {
   }
 }
 
-/* A single pass of light down the page, like sun moving across a room. */
 @keyframes sweep {
   0% {
     transform: translateY(-30vh);
@@ -617,24 +719,21 @@ input[type="range"].range:disabled {
   }
 }
 
-/* A record: dark vinyl, fine grooves, a pale label at its heart. */
+/* A record: deep pine vinyl, fine grooves, a chalk label at its heart. */
 .vinyl-disc {
   position: relative;
-  background-color: #2c2c38;
+  background-color: #28332c;
   background-image:
     radial-gradient(circle at 50% 50%, transparent 0 33%, rgba(255, 255, 255, 0.05) 33.5%, transparent 34%),
     repeating-radial-gradient(
       circle at 50% 50%,
-      rgba(255, 255, 255, 0.055) 0 1px,
-      rgba(0, 0, 0, 0.16) 1px 3px
+      rgba(255, 255, 255, 0.05) 0 1px,
+      rgba(0, 0, 0, 0.18) 1px 3px
     ),
-    radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.16), transparent 46%);
-  box-shadow:
-    0 1px 1px rgba(52, 52, 64, 0.18),
-    0 22px 44px -30px rgba(42, 42, 54, 0.85);
+    radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.14), transparent 46%);
+  box-shadow: 0 20px 42px -32px rgba(27, 38, 32, 0.8);
 }
 
-/* The record turns only while the music does. */
 @keyframes vinyl-spin {
   from {
     transform: rotate(0deg);
@@ -677,44 +776,24 @@ input[type="range"].range:disabled {
 
 @utility hover-lift {
   transition:
-    transform 520ms cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 520ms cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 320ms ease,
-    background-color 320ms ease;
+    transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 240ms ease,
+    background-color 240ms ease;
 }
 .hover-lift:hover {
-  transform: translateY(-4px);
-  box-shadow:
-    0 2px 3px rgba(52, 52, 64, 0.04),
-    0 30px 56px -36px rgba(119, 125, 170, 0.62);
+  transform: translateY(-2px);
+  border-color: var(--color-periwinkle);
 }
 .hover-lift:active {
-  transform: translateY(-1px);
+  transform: translateY(0);
 }
 
+/* The gloss is gone from this world; the class remains inert. */
 @utility sheen {
   position: relative;
-  overflow: hidden;
-  isolation: isolate;
 }
 .sheen::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background: linear-gradient(
-    100deg,
-    transparent 34%,
-    rgba(255, 255, 255, 0.55) 48%,
-    rgba(233, 231, 245, 0.3) 56%,
-    transparent 68%
-  );
-  transform: translateX(-130%) skewX(-16deg);
-  transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
-  pointer-events: none;
-}
-.sheen:hover::after {
-  transform: translateX(130%) skewX(-16deg);
+  display: none;
 }
 
 @utility marquee {
@@ -727,7 +806,7 @@ input[type="range"].range:disabled {
 }
 
 @utility ember-pulse {
-  box-shadow: 0 0 0 3px rgba(157, 96, 118, 0.08);
+  box-shadow: 0 0 0 3px rgba(164, 71, 47, 0.1);
   animation: ember-breathe 3.6s ease-in-out infinite;
 }
 
@@ -741,16 +820,12 @@ input[type="range"].range:disabled {
   --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-@keyframes halo-breathe {
-  0%,
-  100% {
-    opacity: 0.4;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.62;
-    transform: scale(1.06);
-  }
+/* The halo is retired: the paper itself carries the light. */
+@utility hero-halo {
+  position: relative;
+}
+.hero-halo::before {
+  display: none;
 }
 
 @keyframes orbit {
@@ -762,30 +837,7 @@ input[type="range"].range:disabled {
   }
 }
 
-@utility hero-halo {
-  position: relative;
-  isolation: isolate;
-}
-.hero-halo::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  left: -14%;
-  top: -48%;
-  height: 196%;
-  width: 82%;
-  pointer-events: none;
-  background: radial-gradient(
-    50% 50% at 50% 50%,
-    rgba(201, 204, 235, 0.55),
-    rgba(245, 234, 238, 0.26) 55%,
-    transparent 74%
-  );
-  filter: blur(28px);
-  animation: halo-breathe 18s ease-in-out infinite;
-}
-
-/* A pen stroke that draws itself down the edge of a row. */
+/* A rule that draws itself down the edge of a row. */
 @utility rail {
   position: relative;
 }
@@ -795,11 +847,11 @@ input[type="range"].range:disabled {
   left: 0;
   top: 0;
   bottom: 0;
-  width: 1px;
+  width: 2px;
   transform: scaleY(0);
   transform-origin: top;
-  background: linear-gradient(to bottom, var(--color-plum) 0%, transparent 92%);
-  transition: transform 620ms var(--ease-out-expo);
+  background: var(--color-ember);
+  transition: transform 420ms var(--ease-out-expo);
   pointer-events: none;
 }
 .rail:hover::before,
@@ -816,49 +868,35 @@ input[type="range"].range:disabled {
     color 240ms ease;
 }
 .press:active {
-  transform: translateY(1px) scale(0.995);
+  transform: translateY(1px);
 }
 
 /* Ambient chrome used by the fixed decoration layer. */
 .vignette {
-  background:
-    radial-gradient(120% 92% at 50% 0%, transparent 46%, rgba(119, 125, 170, 0.07) 100%),
-    radial-gradient(92% 72% at 50% 110%, transparent 48%, rgba(245, 234, 238, 0.4) 100%);
+  background: none;
 }
 
 .grain {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: 0.045;
+  opacity: 0.02;
   mix-blend-mode: multiply;
 }
 
-/* A horizon of light, low in the frame. */
 .horizon {
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(201, 204, 235, 0.6) 22%,
-    rgba(233, 231, 245, 0.9) 50%,
-    rgba(201, 204, 235, 0.6) 78%,
-    transparent
-  );
-  filter: blur(12px);
+  background: none;
 }
 
-/* Type that catches the light at its top edge. */
 .lit-text {
-  background-image: linear-gradient(178deg, #343440 0%, #4b4c64 52%, #5c5d78 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: inherit;
+  background-image: none;
 }
 
-/* Rules used by letter separators: a line with a small lozenge at its heart. */
+/* Rules used by letter separators. */
 @utility rule-flower {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  color: color-mix(in srgb, var(--color-periwinkle) 90%, transparent);
+  color: var(--color-line);
 }
 .rule-flower::before,
 .rule-flower::after {
@@ -868,123 +906,89 @@ input[type="range"].range:disabled {
   background-image: linear-gradient(
     90deg,
     transparent,
-    color-mix(in srgb, var(--color-periwinkle) 90%, transparent)
+    var(--color-line)
   );
 }
 .rule-flower::after {
   background-image: linear-gradient(
     90deg,
-    color-mix(in srgb, var(--color-periwinkle) 90%, transparent),
+    var(--color-line),
     transparent
   );
 }
 
 /* ═══ Mobile budget ══════════════════════════════════════════
-   A phone GPU pays for every blurred layer, every fixed background and every
-   blended full-screen surface, on every frame. Below 640px these effects cost
-   the most and show the least, so they are switched off here. The palette, the
-   paper and the layout are untouched — only the paint work goes away. */
+   A phone GPU pays for every blurred layer and fixed background on every
+   frame. Below 640px the heaviest paint work is switched off; the palette and
+   the layout are untouched. */
 @media (max-width: 639px) {
-  /* A fixed gradient makes the compositor repaint the viewport while scrolling. */
   body {
     background-attachment: scroll;
   }
 
-  /* Two full-screen multiply layers at 3–5% opacity: invisible on a phone,
-     and not free. The washes above say the same thing without them. */
   body::before,
   .ambient .grain,
   .ambient .ambient-sweep {
     display: none;
   }
 
-  /* The washes of light stay where they are. No drifting on a phone, and no
-     permanently promoted layers held in GPU memory. */
   .ambient > * {
     animation: none !important;
   }
   .ambient .will-change-transform {
     will-change: auto;
   }
-
-  /* One pixel of backdrop blur behind washi tape: no visible effect, real cost. */
-  .tape {
-    backdrop-filter: none;
-  }
-
-  /* A 28px-blurred halo that breathes behind two headings. */
-  .hero-halo::before {
-    animation: none;
-  }
 }
 
 /* ═══ Two voices — Subaru × Saku ══════════════════════════════════════════
-   One identity system in two families. `.identity` carries the tokens, the
-   two character classes swap them, and the `id-*` helpers spend them, so no
-   component has to know a hex value. Subaru: dusty rose on ivory. Saku:
-   gentle blue on lavender. Shared: the lilac the two of them make. */
+   One identity system in two inks: oxide and pine. `.identity` carries the
+   tokens, the two character classes swap them, and the `id-*` helpers spend
+   them, so no component has to know a hex value. */
 
 .identity {
   --id-accent: var(--color-plum);
-  --id-deep: #5f648c;
-  --id-wash: #f3f1f8;
-  --id-line: color-mix(in srgb, var(--color-periwinkle) 62%, transparent);
-  --id-tape: color-mix(in srgb, var(--color-periwinkle) 34%, #fffdf8);
+  --id-deep: #3e5247;
+  --id-wash: #e9eee4;
+  --id-line: var(--color-line);
+  --id-tape: transparent;
 }
 
 .identity.id-subaru {
-  --id-accent: var(--color-rose);
+  --id-accent: var(--color-ember);
   --id-deep: var(--color-rose-deep);
   --id-wash: var(--color-rose-wash);
-  --id-line: color-mix(in srgb, var(--color-rose) 46%, transparent);
-  --id-tape: color-mix(in srgb, var(--color-rose) 30%, #fffdf8);
+  --id-line: #d8d2c8;
 }
 
 .identity.id-saku {
   --id-accent: var(--color-sky);
   --id-deep: var(--color-sky-deep);
   --id-wash: var(--color-cool-wash);
-  --id-line: color-mix(in srgb, var(--color-sky) 48%, transparent);
-  --id-tape: color-mix(in srgb, var(--color-sky) 30%, #fffdf8);
+  --id-line: #ccd5c8;
 }
 
 .identity.id-shared {
-  --id-accent: var(--color-rose);
-  --id-deep: #6d6484;
-  --id-wash: #f8f1f3;
-  --id-line: color-mix(in srgb, #b98da0 32%, transparent);
-  --id-tape: color-mix(in srgb, #c9a5b3 28%, #fffdf8);
+  --id-accent: var(--color-plum);
+  --id-deep: #3e5247;
+  --id-wash: #e9eee4;
+  --id-line: var(--color-line);
 }
 
-/* A sheet of paper with one of the tones rising through it. */
+/* A sheet with one of the inks rising faintly through it. */
 .id-sheet {
   background-color: var(--color-surface);
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--id-wash) 88%, #fffdfa) 0%,
-    #fffdfa 58%
-  );
   border: 1px solid var(--id-line);
 }
 
-/* The margin rail: a pen stroke in the content's own voice. */
+/* The margin rail: a rule in the content's own ink. */
 .id-rail {
-  background-image: linear-gradient(
-    180deg,
-    var(--id-accent),
-    color-mix(in srgb, var(--id-accent) 30%, transparent) 70%,
-    transparent
-  );
+  background-image: none;
+  background-color: var(--id-accent);
 }
 
-/* Shared content carries both voices down the same rail. */
 .id-shared .id-rail {
-  background-image: linear-gradient(
-    180deg,
-    var(--color-rose) 0%,
-    var(--color-periwinkle) 62%,
-    transparent 100%
-  );
+  background-image: none;
+  background-color: var(--id-accent);
 }
 
 .id-wash {
@@ -1000,10 +1004,9 @@ input[type="range"].range:disabled {
   border-color: var(--id-line);
 }
 
-/* A heading and its "read" line take the content's colour on hover. */
 .id-sheet .id-deep-hover,
 .id-wash .id-deep-hover {
-  transition: color 320ms ease;
+  transition: color 240ms ease;
 }
 .id-sheet:hover .id-deep-hover,
 .id-sheet:focus-within .id-deep-hover,
@@ -1011,97 +1014,56 @@ input[type="range"].range:disabled {
   color: var(--id-deep);
 }
 
-/* Photographs and handwriting inside a toned sheet follow the sheet. */
 .id-sheet .caption {
   color: var(--id-deep);
-}
-.id-sheet .tape {
-  background-color: var(--id-tape);
 }
 .id-sheet .polaroid {
   border-color: var(--id-line);
 }
 .id-sheet.rail::before {
-  background-image: linear-gradient(to bottom, var(--id-accent) 0%, transparent 92%);
+  background-color: var(--id-accent);
 }
 
 /* A seal that takes its tone from the surrounding identity. */
 .id-seal {
   border-color: var(--id-line);
-  background-color: color-mix(in srgb, var(--id-wash) 80%, #fffdfa);
+  background-color: var(--color-surface);
   color: var(--id-deep);
 }
 
-/* A print is mounted, not merely taped: four hairline corner marks sit just
-   inside the paper's edge. Eight gradients on one pseudo-element draw the four
-   Ls, so nothing has to be added to the markup or measured against the photo. */
+/* A print is mounted: the corner marks are retired. */
 .frame-mark::before {
-  content: "";
-  position: absolute;
-  inset: 0.22rem;
-  pointer-events: none;
-  --corner-ink: color-mix(in srgb, var(--id-deep) 42%, transparent);
-  background-image: linear-gradient(var(--corner-ink), var(--corner-ink)),
-    linear-gradient(var(--corner-ink), var(--corner-ink)),
-    linear-gradient(var(--corner-ink), var(--corner-ink)),
-    linear-gradient(var(--corner-ink), var(--corner-ink)),
-    linear-gradient(var(--corner-ink), var(--corner-ink)),
-    linear-gradient(var(--corner-ink), var(--corner-ink)),
-    linear-gradient(var(--corner-ink), var(--corner-ink)),
-    linear-gradient(var(--corner-ink), var(--corner-ink));
-  background-repeat: no-repeat;
-  background-size: 0.85rem 1px, 1px 0.85rem, 0.85rem 1px, 1px 0.85rem,
-    0.85rem 1px, 1px 0.85rem, 0.85rem 1px, 1px 0.85rem;
-  background-position: left top, left top, right top, right top, left bottom,
-    left bottom, right bottom, right bottom;
+  display: none;
 }
 
-/* The plate number, ringed like a lab mark on the print's margin. */
 .plate-no {
-  border: 1px solid color-mix(in srgb, var(--id-deep) 32%, transparent);
-  border-radius: 999px;
-  padding: 0.1rem 0.34rem;
-  color: var(--id-deep);
+  border: 1px solid var(--color-line);
+  border-radius: 2px;
+  padding: 0.05rem 0.3rem;
+  color: var(--color-muted-strong);
 }
 
-/* A shorter second strip, so the corner reads as taped by hand. */
-.tape-short {
-  width: 2.5rem;
-  height: 0.9rem;
-}
-
-/* The drop cap of a letter, in the letter's own voice. */
+/* The drop cap of a letter, in the letter's own ink. */
 .id-dropcap::first-letter {
   color: var(--id-deep);
 }
 
-/* A warm wash behind the hero: rose at the left shoulder, blue at the right. */
+/* The hero ground is the paper now. */
 .duet-ground {
-  background-image:
-    radial-gradient(44% 54% at 0% 32%, rgba(184, 117, 140, 0.085), transparent 72%),
-    radial-gradient(52% 58% at 100% 6%, rgba(140, 157, 199, 0.13), transparent 74%);
+  background-image: none;
 }
 
 /* A hairline where the two voices meet. */
 .duet-rule {
   height: 1px;
-  background-image: linear-gradient(
-    90deg,
-    color-mix(in srgb, var(--color-rose) 62%, transparent),
-    color-mix(in srgb, var(--color-periwinkle) 80%, transparent) 52%,
-    color-mix(in srgb, var(--color-sky) 55%, transparent)
-  );
+  background-image: none;
+  background-color: var(--color-line);
 }
 
 .duet-rule-v {
   width: 1px;
-  background-image: linear-gradient(
-    180deg,
-    transparent,
-    color-mix(in srgb, var(--color-rose) 55%, transparent) 26%,
-    color-mix(in srgb, var(--color-sky) 55%, transparent) 74%,
-    transparent
-  );
+  background-image: none;
+  background-color: var(--color-line);
 }
 
 /* Ruled stationery for the notes room. The 2.05rem pitch matches the writing
@@ -1111,8 +1073,8 @@ input[type="range"].range:disabled {
     180deg,
     transparent 0,
     transparent calc(2.05rem - 1px),
-    color-mix(in srgb, var(--color-line) 55%, transparent) calc(2.05rem - 1px),
-    color-mix(in srgb, var(--color-line) 55%, transparent) 2.05rem
+    color-mix(in srgb, var(--color-line) 70%, transparent) calc(2.05rem - 1px),
+    color-mix(in srgb, var(--color-line) 70%, transparent) 2.05rem
   );
 }
 
@@ -1133,10 +1095,11 @@ input[type="range"].range:disabled {
   width: 1.5rem;
   flex-shrink: 0;
   border: 1px solid var(--id-line);
-  background-color: color-mix(in srgb, var(--id-wash) 70%, #fffdfa);
+  background-color: var(--color-surface);
   color: var(--id-deep);
-  font-family: var(--font-mono);
-  font-size: 9px;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 600;
   line-height: 1;
 }
 .note-seal--circle {
@@ -1146,8 +1109,7 @@ input[type="range"].range:disabled {
   border-radius: 2px;
 }
 
-/* The knot a sealed letter is tied with: two squares turned on their corner,
-   so the tie reads as string rather than as an icon. */
+/* The knot a sealed letter is tied with. */
 .knot {
   position: relative;
   display: inline-block;
@@ -1179,7 +1141,7 @@ input[type="range"].range:disabled {
 @keyframes settle-in {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(8px);
   }
   to {
     opacity: 1;
@@ -1187,10 +1149,10 @@ input[type="range"].range:disabled {
   }
 }
 .settle {
-  animation: settle-in 900ms var(--ease-soft) backwards;
+  animation: settle-in 620ms var(--ease-soft) backwards;
 }
 
-/* The rule between the two voices draws itself across the column. */
+/* The rule between two passages draws itself across the column. */
 @keyframes rule-draw {
   from {
     transform: scaleX(0);
@@ -1201,17 +1163,16 @@ input[type="range"].range:disabled {
 }
 .rule-draw {
   transform-origin: left center;
-  animation: rule-draw 1300ms var(--ease-soft) 420ms backwards;
+  animation: rule-draw 900ms var(--ease-soft) 200ms backwards;
 }
 
-/* A print picked up and set back down — only where there is a cursor, so a
-   touch device never pays for a state it cannot reach. */
+/* A print picked up and set back down — only where there is a cursor. */
 @media (hover: hover) and (pointer: fine) {
   .print-lift {
-    transition: transform 520ms var(--ease-soft);
+    transition: transform 420ms var(--ease-soft);
   }
   .print-lift:hover {
-    transform: translateY(-5px) scale(1.012);
+    transform: translateY(-3px);
   }
 }
 

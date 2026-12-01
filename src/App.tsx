@@ -1,11 +1,9 @@
 import { MotionConfig, motion } from "framer-motion";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Ambient } from "./components/Ambient";
-import { VineLines } from "./components/Marks";
 import { AuthGate } from "./components/AuthGate";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { ScrollProgress } from "./components/ScrollProgress";
-import { Ticker } from "./components/Ticker";
 import { Footer } from "./components/Footer";
 import { MiniPlayer } from "./components/MiniPlayer";
 import { NotificationToasts } from "./components/NotificationToasts";
@@ -36,12 +34,6 @@ const Settings = lazy(() => import("./pages/Settings").then((m) => ({ default: m
 /** The threshold is shown once per tab, not once per reload. */
 const ENTERED_KEY = "abt.entered";
 
-/**
- * A blur over the whole page is a luxury on a phone GPU: the route change
- * still fades and lifts, it just stops paying for a viewport-sized filter.
- */
-const canAnimatePageBlur =
-  typeof window !== "undefined" && window.matchMedia("(min-width: 640px)").matches;
 
 /** A password link opens onto the form itself, not the threshold page. */
 const arrivedFromLink = recoveryLink.kind !== "none";
@@ -117,13 +109,12 @@ function Experience() {
           main?.focus();
           main?.scrollIntoView({ block: "start" });
         }}
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:border focus:border-navy focus:bg-mist focus:px-4 focus:py-2.5 focus:font-mono focus:text-[10px] focus:uppercase focus:tracking-[0.2em] focus:text-ink"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:border focus:border-ink focus:bg-surface focus:px-4 focus:py-2.5 focus:text-[13px] focus:font-medium focus:text-ink"
       >
         {t.common.skipToContent}
       </a>
 
       <Ambient />
-      <VineLines className="pointer-events-none fixed -right-10 bottom-16 z-0 hidden h-[58vh] w-[16vw] text-periwinkle/40 lg:block" />
       <ScrollProgress />
       <div className="relative z-10 flex flex-1 flex-col">
         <AuthGate>
@@ -136,17 +127,9 @@ function Experience() {
                 <main id="main" tabIndex={-1} className="flex-1 pt-16 outline-none">
                   <motion.div
                     key={route}
-                    initial={
-                      canAnimatePageBlur
-                        ? { opacity: 0, y: 14, filter: "blur(6px)" }
-                        : { opacity: 0, y: 14 }
-                    }
-                    animate={
-                      canAnimatePageBlur
-                        ? { opacity: 1, y: 0, filter: "blur(0px)" }
-                        : { opacity: 1, y: 0 }
-                    }
-                    transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    transition={{ duration: 0.25, ease: "easeOut" }}
                   >
                     <ErrorBoundary>
                       <Suspense fallback={<PageFallback />}>
@@ -162,7 +145,6 @@ function Experience() {
                   </motion.div>
                 </main>
 
-                <Ticker />
                 <Footer />
                 <div
                   aria-hidden="true"

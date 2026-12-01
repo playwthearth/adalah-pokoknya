@@ -32,7 +32,7 @@ export const en = {
   },
 
   landing: {
-    eyebrow: "PRIVATE TRANSMISSION · 001",
+    eyebrow: "A place kept for two",
     title: "A Place Beyond Time",
     subtitle: "A quiet little universe, made just for you.",
     greeting:
@@ -40,7 +40,7 @@ export const en = {
     enter: "Enter",
     hint: "Nothing here is in a hurry. Take your time.",
     jp: "時を越えた場所",
-    clockLabel: "LOCAL TIME",
+    clockLabel: "Local time",
     plates: "Plates from the archive",
     platesNote: "loose leaves, kept anyway",
     labels: {
@@ -52,7 +52,7 @@ export const en = {
   },
 
   dashboard: {
-    eyebrow: "CONNECTION ESTABLISHED",
+    eyebrow: "Connection established",
     jp: "おかえりなさい",
     greeting: {
       morning: (name: string) => `Good morning, ${name}.`,
@@ -63,7 +63,7 @@ export const en = {
     intro:
       "Everything here stays — the letters, the photographs, the songs. None of it is in a hurry.",
     daily: {
-      label: "DAILY TRANSMISSION",
+      label: "Daily transmission",
       signature: "Words for today",
       messages: [
         "You do not have to be anything other than what you are.",
@@ -73,17 +73,17 @@ export const en = {
       ],
     },
     together: {
-      label: "TIME TOGETHER",
+      label: "Time together",
       days: "days",
       hours: "hours",
       minutes: "minutes",
       since: (date: string) => `Since ${date}`,
     },
     anniversary: {
-      label: "NEXT ANNIVERSARY",
+      label: "Next anniversary",
       daysLeft: (n: number) => `${n} days away`,
       today: "Today",
-      dayLabel: "ANNIVERSARY DAY",
+      dayLabel: "Anniversary day",
       milestone: (n: number) => `${n} days together`,
       years: (n: number) => (n === 1 ? "One year, today." : `${n} years, today.`),
       openNote: "Open today's note",
@@ -92,12 +92,12 @@ export const en = {
       notStarted: (n: number) => `The story begins in ${n} days`,
     },
     sealed: {
-      label: "SEALED LETTER",
+      label: "Sealed letter",
       opensOn: (date: string) => `Opens ${date}`,
       more: (n: number) => `and ${n} more waiting`,
     },
     throwback: {
-      label: "ON THIS DAY",
+      label: "On this day",
       jp: "あの日",
       yearsAgo: (n: number) => (n === 1 ? "1 year ago today" : `${n} years ago today`),
       monthsAgo: (n: number) => (n === 1 ? "1 month ago today" : `${n} months ago today`),
@@ -105,7 +105,7 @@ export const en = {
       viewNotes: "View in Notes",
     },
     quick: {
-      label: "QUICK ACCESS",
+      label: "Quick access",
       subtitle: "Where would you like to go?",
       letters: "Letters for You",
       lettersDesc: "Words kept for the moments you need them.",
@@ -117,25 +117,25 @@ export const en = {
       settingsDesc: "Language, sound, and the little details.",
     },
     system: {
-      label: "SYSTEM",
-      statusLabel: "STATUS",
-      statusValue: "ALL QUIET",
-      signalLabel: "SIGNAL",
-      signalValue: "STABLE",
-      archiveLabel: "ARCHIVE",
-      archiveValue: "SEALED",
-      locationLabel: "LOCATION",
-      locationValue: "BEYOND TIME",
+      label: "System",
+      statusLabel: "Status",
+      statusValue: "All quiet",
+      signalLabel: "Signal",
+      signalValue: "Stable",
+      archiveLabel: "Archive",
+      archiveValue: "Sealed",
+      locationLabel: "Location",
+      locationValue: "Beyond time",
     },
-    nowLabel: "RIGHT NOW",
+    nowLabel: "Right now",
   },
 
   letters: {
-    eyebrow: "LETTER ARCHIVE",
+    eyebrow: "Letter archive",
     title: "Letters for You",
     description:
       "Words I could not say out loud, kept here for whenever you need them.",
-    count: (n: number) => `${n} letters`,
+    count: (n: number) => `${n} ${n === 1 ? "letter" : "letters"}`,
     all: "All letters",
     categories: {
       love: "Love Letters",
@@ -232,7 +232,7 @@ export const en = {
   },
 
   memories: {
-    eyebrow: "MEMORY ARCHIVE",
+    eyebrow: "Memory archive",
     title: "Our Memories",
     description: "Small moments that refused to be forgotten.",
     badge: "Memory",
@@ -294,12 +294,12 @@ export const en = {
   },
 
   playlist: {
-    eyebrow: "AUDIO CHANNEL",
+    eyebrow: "Audio channel",
     title: "Our Little Playlist",
     description:
       "Songs that feel like certain days. Choose one, and stay a while.",
-    nowPlaying: "NOW PLAYING",
-    playlistLabel: "PLAYLIST",
+    nowPlaying: "Now playing",
+    playlistLabel: "Playlist",
     tracksLabel: "tracks",
     empty: "No songs yet.",
     emptyHint:
@@ -342,7 +342,7 @@ export const en = {
   },
 
   notes: {
-    eyebrow: "SHARED NOTES",
+    eyebrow: "Shared notes",
     title: "What we leave each other",
     description:
       "A daily note, a sudden thought, or something softer. Both of you can write here.",
@@ -355,8 +355,8 @@ export const en = {
     posted: "Left here for you.",
     remaining: (n: number) => `${n} characters left`,
     dailyExpiry: "Daily notes fade when the day ends",
-    count: (n: number) => `${n} notes`,
-    latest: "LATEST NOTES",
+    count: (n: number) => `${n} ${n === 1 ? "note" : "notes"}`,
+    latest: "Latest notes",
     viewAll: "All notes",
     empty: "Nothing written yet.",
     emptyHint: "The first note can be yours.",
@@ -386,14 +386,14 @@ export const en = {
   },
 
   notFound: {
-    eyebrow: "NAVIGATION FAULT / 404",
+    eyebrow: "Navigation fault / 404",
     title: "Coordinates Beyond Reach",
     subtitle: "The requested path does not exist in the sanctuary.",
     returnDashboard: "Return to Dashboard",
   },
 
   auth: {
-    eyebrow: "PRIVATE ACCESS",
+    eyebrow: "Private access",
     title: "This place is kept for two.",
     subtitle:
       "Sign in with the email that was added for you, and the password set for it.",
@@ -449,7 +449,7 @@ export const en = {
   },
 
   settings: {
-    eyebrow: "PRIVATE TRANSMISSION",
+    eyebrow: "Private transmission",
     title: "Settings",
     description: "Small adjustments to make this space yours.",
     languageTitle: "Language",

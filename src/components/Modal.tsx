@@ -65,7 +65,7 @@ export function Modal({
             tabIndex={-1}
             className={`relative my-auto w-full ${
               wide ? "max-w-4xl" : "max-w-2xl"
-            } border border-line bg-mist shadow-[0_40px_120px_-50px_rgba(8,16,24,0.6)] outline-none`}
+            } border border-line bg-surface shadow-[0_40px_120px_-60px_rgba(27,38,32,0.55)] outline-none`}
             initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 22, scale: 0.99 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.995 }}
@@ -75,7 +75,7 @@ export function Modal({
               type="button"
               onClick={onClose}
               aria-label={closeLabel ?? t.common.close}
-              className="absolute right-4 top-4 z-10 inline-flex h-11 w-11 items-center justify-center border border-line/80 bg-mist/90 text-muted-strong transition-colors hover:border-navy/30 hover:text-ink"
+              className="absolute right-4 top-4 z-10 inline-flex h-11 w-11 items-center justify-center border border-line bg-surface text-muted-strong transition-colors hover:border-plum hover:text-ink"
             >
               <X size={15} strokeWidth={1.5} />
             </button>

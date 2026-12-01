@@ -20,14 +20,14 @@ export function Clock({ className, size = "sm", label, showDate = false }: Clock
         dateTime={now.toISOString()}
         className={
           size === "lg"
-            ? "block font-mono text-4xl font-normal tabular-nums tracking-[0.12em] text-ink sm:text-5xl"
-            : "block font-mono text-xs tabular-nums tracking-[0.2em] text-navy/80"
+            ? "block font-sans text-[3.25rem] font-normal leading-none tabular-nums tracking-[-0.02em] text-ink sm:text-[3.75rem]"
+            : "block font-sans text-[12px] font-medium tabular-nums tracking-[0.04em] text-navy/85"
         }
       >
         {formatClock(now, locale)}
       </time>
       {showDate && (
-        <p className="label mt-3 tracking-[0.16em]">{formatLongDate(now, locale)}</p>
+        <p className="mt-3 text-[13px] text-muted-strong">{formatLongDate(now, locale)}</p>
       )}
     </div>
   );

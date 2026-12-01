@@ -72,7 +72,7 @@ const HANDLES: { id: ResizeHandle; spot: string; cursor: string; bar: string }[]
 ];
 
 const actionClass =
-  "inline-flex min-h-11 items-center justify-center gap-2 border px-4 text-[10px] uppercase tracking-[0.18em] transition-colors";
+  "inline-flex min-h-11 items-center justify-center gap-2 border px-4 text-[10px] tracking-[0.18em] transition-colors";
 
 function presetRatio(id: PresetId): number | null {
   return PRESETS.find((item) => item.id === id)?.ratio ?? null;
@@ -602,7 +602,7 @@ export function PhotoCropper({ source, onCancel, onConfirm }: PhotoCropperProps)
               setRotation(0);
               setBox(null);
             }}
-            className="inline-flex min-h-9 items-center border border-line px-2 font-mono text-[9px] uppercase tracking-[0.14em] text-navy/70 transition-colors hover:border-navy/40 hover:text-ink"
+            className="inline-flex min-h-9 items-center border border-line px-2 font-mono text-[9px] tracking-[0.14em] text-navy/70 transition-colors hover:border-navy/40 hover:text-ink"
           >
             {t.memories.resetCrop}
           </button>

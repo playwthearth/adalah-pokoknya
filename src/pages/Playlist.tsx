@@ -66,7 +66,7 @@ export function Playlist() {
               <button
                 type="button"
                 onClick={() => setAdding(true)}
-                className="press inline-flex min-h-11 items-center gap-2 rounded-full border border-rose/60 px-5 font-mono text-[10px] uppercase tracking-[0.18em] text-navy transition-colors hover:border-rose-deep hover:bg-navy hover:text-mist"
+                className="btn-solid"
               >
                 <Plus size={12} strokeWidth={1.5} aria-hidden="true" />
                 {t.playlist.add}
@@ -82,13 +82,13 @@ export function Playlist() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="label">{t.playlist.playlistLabel}</p>
           <div className="flex items-center gap-3">
-            <span className="font-mono text-[10px] tabular-nums tracking-[0.16em] text-muted-strong">
+            <span className="text-[12px] tabular-nums text-muted-strong">
               {String(tracks.length).padStart(2, "0")} {t.playlist.tracksLabel}
             </span>
             <button
               type="button"
               onClick={() => setAdding(true)}
-              className="inline-flex min-h-11 items-center gap-2 border border-navy/50 px-3.5 text-[10px] uppercase tracking-[0.18em] text-navy transition-colors hover:bg-navy hover:text-mist"
+              className="btn-line"
             >
               <Plus size={13} strokeWidth={1.5} aria-hidden="true" />
               {t.playlist.add}
@@ -150,14 +150,10 @@ export function Playlist() {
                     >
                       {track.title}
                     </span>
-                    <span className="label mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 truncate text-[9px]">
+                    <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 truncate text-[12px] text-muted-strong">
                       <span className="truncate">{track.artist || "—"}</span>
-                      {track.uploaded && (
-                        <span className="shrink-0 text-plum">· {t.playlist.uploaded}</span>
-                      )}
-                      {active && (
-                        <span className="id-deep shrink-0">· {t.playlist.nowPlaying}</span>
-                      )}
+                      {track.uploaded && <span className="shrink-0 text-plum">{t.playlist.uploaded}</span>}
+                      {active && <span className="id-deep shrink-0">{t.playlist.nowPlaying}</span>}
                     </span>
                   </span>
 

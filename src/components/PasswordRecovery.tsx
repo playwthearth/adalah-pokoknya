@@ -13,7 +13,7 @@ const bodyClass = "mt-4 text-[13px] leading-relaxed text-muted-strong";
 const fieldClass =
   "mt-2 w-full border-0 border-b border-line bg-transparent py-3 text-base text-ink outline-none transition-colors placeholder:text-muted-strong/60 focus:border-navy";
 const submitClass =
-  "mt-8 inline-flex w-full items-center justify-center gap-3 border border-navy/70 px-6 py-3.5 font-mono text-[10px] uppercase tracking-[0.28em] text-navy transition-colors hover:bg-navy hover:text-mist disabled:cursor-not-allowed disabled:opacity-50";
+  "mt-8 inline-flex w-full items-center justify-center gap-3 border border-navy/70 px-6 py-3.5 font-mono text-[10px] tracking-[0.28em] text-navy transition-colors hover:bg-navy hover:text-mist disabled:cursor-not-allowed disabled:opacity-50";
 const messageClass = "mt-3 text-[11px] text-ember";
 
 interface ForgotProps {

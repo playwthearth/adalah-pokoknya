@@ -78,7 +78,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             <button
               type="button"
               onClick={this.handleReset}
-              className="btn-quiet inline-flex min-h-11 items-center gap-2 border border-line px-5 py-2 text-[10px] uppercase tracking-[0.18em]"
+              className="btn-quiet inline-flex min-h-11 items-center gap-2 border border-line px-5 py-2 text-[10px] tracking-[0.18em]"
             >
               <RotateCcw size={12} strokeWidth={1.5} aria-hidden="true" />
               Attempt Recovery
@@ -87,7 +87,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
             <button
               type="button"
               onClick={this.handleReload}
-              className="press inline-flex min-h-11 items-center gap-2 border border-navy/70 bg-navy px-5 py-2 font-mono text-[10px] uppercase tracking-[0.18em] text-mist hover:border-navy hover:bg-navy/90"
+              className="press inline-flex min-h-11 items-center gap-2 border border-navy/70 bg-navy px-5 py-2 font-mono text-[10px] tracking-[0.18em] text-mist hover:border-navy hover:bg-navy/90"
             >
               Reload Interface
             </button>

@@ -28,7 +28,7 @@ export function StampMark({
       } ${compact ? "px-2 py-1" : "px-3.5 py-2.5"} ${className}`}
     >
       <span
-        className={`font-mono uppercase tracking-[0.26em] ${
+        className={`font-mono tracking-[0.26em] ${
           compact ? "text-[6px]" : "text-[7px]"
         }`}
       >

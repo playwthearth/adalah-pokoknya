@@ -35,7 +35,7 @@ const fieldClass =
   "w-full border-0 border-b border-line bg-transparent py-2.5 text-base text-ink outline-none transition-colors placeholder:text-muted-strong focus:border-navy sm:text-sm";
 
 const actionClass =
-  "inline-flex min-h-11 items-center justify-center gap-2 border px-4 text-[10px] uppercase tracking-[0.18em] transition-colors";
+  "inline-flex min-h-11 items-center justify-center gap-2 border px-4 text-[10px] tracking-[0.18em] transition-colors";
 
 const photoActionClass = `${actionClass} w-full border-line text-navy/75 hover:border-navy/40 hover:text-ink disabled:opacity-60 sm:w-auto`;
 /** What is kept on this device between visits, before the letter is saved. */
@@ -302,7 +302,7 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
         <span aria-hidden="true" className="id-dot h-1 w-1 rounded-full" />
         {t.letters.categories[category]}
       </p>
-      <p className="mt-2 font-mono text-[9px] uppercase tracking-[0.16em] text-muted-strong">
+      <p className="mt-2 font-mono text-[9px] tracking-[0.16em] text-muted-strong">
         {date ? formatDate(date, locale) : t.letters.dateLabel}
       </p>
       <h3 className="mt-3 font-display text-xl leading-tight text-ink">
@@ -380,7 +380,7 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
               <button
                 type="button"
                 onClick={startOver}
-                className="inline-flex min-h-9 items-center px-2 font-mono text-[9px] uppercase tracking-[0.14em] text-plum underline decoration-line underline-offset-4 transition-colors hover:text-ink"
+                className="inline-flex min-h-9 items-center px-2 font-mono text-[9px] tracking-[0.14em] text-plum underline decoration-line underline-offset-4 transition-colors hover:text-ink"
               >
                 {t.letters.discardDraft}
               </button>
@@ -472,7 +472,7 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
                       <button
                         type="button"
                         onClick={() => setSealedUntil("")}
-                        className="font-mono text-[9px] uppercase tracking-[0.14em] text-plum underline decoration-line underline-offset-4 transition-colors hover:text-ink"
+                        className="font-mono text-[9px] tracking-[0.14em] text-plum underline decoration-line underline-offset-4 transition-colors hover:text-ink"
                       >
                         {t.letters.sealRemove}
                       </button>
@@ -624,7 +624,7 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
                               setDecor((current) => current.filter((_, i) => i !== index))
                             }
                             aria-label={`${t.letters.removeDecor}: ${decorName(item)}`}
-                            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line/80 px-2.5 text-[9px] uppercase tracking-[0.12em] text-navy/70 transition-colors hover:border-ember/50 hover:text-ember"
+                            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line/80 px-2.5 text-[9px] tracking-[0.12em] text-navy/70 transition-colors hover:border-ember/50 hover:text-ember"
                           >
                             <span aria-hidden="true">{decorGlyph(item)}</span>
                             <span className="max-w-[110px] truncate normal-case tracking-[0.04em]">
