@@ -27,7 +27,7 @@ interface MusicPlayerContextValue {
   muted: boolean;
   hasError: boolean;
   shuffle: boolean;
-  playTrack: (id: string) => void;
+  playTrack: (track: string | Track) => void;
   toggle: () => void;
   next: () => void;
   previous: () => void;
@@ -82,8 +82,14 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   // Read once, at mount: the saved track and the second it stopped on.
   const [boot] = useState(readStoredPosition);
   const pendingRestore = useRef(boot.time);
+  // A just-uploaded track is not in `uploaded` until the provider re-renders.
+  const [pendingTrack, setPendingTrack] = useState<Track | null>(null);
 
-  const tracks = useMemo<Track[]>(() => [...playlist, ...uploaded], [uploaded]);
+  const tracks = useMemo<Track[]>(() => {
+    const base = [...playlist, ...uploaded];
+    if (!pendingTrack || base.some((track) => track.id === pendingTrack.id)) return base;
+    return [...base, pendingTrack];
+  }, [uploaded, pendingTrack]);
 
   const [currentId, setCurrentId] = useState<string | null>(boot.id);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -92,6 +98,13 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const [muted, setMuted] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [duration, setDuration] = useState(0);
+
+  // Once the track list carries it, the temporary copy is no longer needed.
+  useEffect(() => {
+    if (pendingTrack && uploaded.some((track) => track.id === pendingTrack.id)) {
+      setPendingTrack(null);
+    }
+  }, [uploaded, pendingTrack]);
 
   // Any track that no longer exists — or that has not loaded yet — falls back
   // to the first one, so the player is never pointed at nothing.
@@ -229,16 +242,22 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   }, [current?.id, current?.duration]);
 
   const playTrack = useCallback(
-    (id: string) => {
-      const index = tracks.findIndex((track) => track.id === id);
-      if (index === -1) return;
+    (trackOrId: string | Track) => {
+      const track =
+        typeof trackOrId === "string"
+          ? tracks.find((item) => item.id === trackOrId)
+          : trackOrId;
+      if (!track) return;
       const audio = audioRef.current;
       wantsPlayRef.current = true;
-      if (id === current?.id) {
+      if (track.id === current?.id) {
         void audio?.play().catch(() => setHasError(true));
         return;
       }
-      setCurrentId(id);
+      // The newly uploaded track may not be in `uploaded` yet; keep a copy
+      // until the provider has added it.
+      if (!tracks.some((item) => item.id === track.id)) setPendingTrack(track);
+      setCurrentId(track.id);
     },
     [tracks, current?.id],
   );

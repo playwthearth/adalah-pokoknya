@@ -13,7 +13,7 @@ interface SongUploadProps {
 }
 
 const fieldClass =
-  "w-full border-0 border-b border-line bg-transparent py-2.5 text-base text-ink outline-none transition-colors placeholder:text-muted-strong focus:border-navy sm:text-sm";
+  "w-full border-0 border-b border-line bg-transparent py-2.5 text-base text-ink transition-colors placeholder:text-muted-strong focus:border-navy sm:text-sm";
 
 const actionClass =
   "inline-flex min-h-11 items-center justify-center gap-2 border px-4 text-[10px] tracking-[0.18em] transition-colors";
@@ -109,7 +109,7 @@ export function SongUpload({ open, onClose }: SongUploadProps) {
     setError(null);
     try {
       const track = await addTrack({ title, artist, file, duration: length });
-      if (track.src) playTrack(track.id);
+      if (track.src) playTrack(track);
       reset();
       onClose();
     } catch (failure) {
@@ -146,6 +146,7 @@ export function SongUpload({ open, onClose }: SongUploadProps) {
             ref={fileInput}
             type="file"
             accept="audio/*,.mp3,.m4a,.mp4,.aac,.flac,.wav,.ogg,.oga,.opus,.webm"
+            tabIndex={-1}
             className="sr-only"
             onChange={(event) => {
               choose(event.target.files?.[0] ?? null);
@@ -237,7 +238,7 @@ export function SongUpload({ open, onClose }: SongUploadProps) {
           <button
             type="button"
             onClick={close}
-            className={`${actionClass} border-line text-navy/70 hover:border-navy/40 hover:text-ink`}
+            className={`${actionClass} border-line text-navy/85 hover:border-navy/40 hover:text-ink`}
           >
             {t.common.cancel}
           </button>
