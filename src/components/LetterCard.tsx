@@ -120,7 +120,7 @@ export function LetterCard({
                   size={12}
                   strokeWidth={1.5}
                   aria-hidden="true"
-                  className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  className="t-move group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                 />
               </span>
             )}

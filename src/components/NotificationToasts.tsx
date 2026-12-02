@@ -1,9 +1,10 @@
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { Image as ImageIcon, PenLine, X } from "lucide-react";
 import type { Route } from "../hooks/useHashRoute";
 import { useLanguage } from "../hooks/useLanguage";
 import type { NotificationKind } from "../hooks/useNotifications";
 import { useNotifications } from "../hooks/useNotifications";
+import { DUR, EASE_SOFT } from "../lib/motion";
 import { relativeTime } from "../utils/format";
 
 interface NotificationToastsProps {
@@ -18,6 +19,7 @@ interface NotificationToastsProps {
 export function NotificationToasts({ onNavigate }: NotificationToastsProps) {
   const { t, locale } = useLanguage();
   const { toasts, dismissToast, markSeen } = useNotifications();
+  const reduceMotion = useReducedMotion();
 
   const open = (id: string, kind: NotificationKind) => {
     markSeen(kind);
@@ -39,7 +41,7 @@ export function NotificationToasts({ onNavigate }: NotificationToastsProps) {
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: reduceMotion ? 0 : DUR.base, ease: EASE_SOFT }}
             className="pointer-events-auto flex items-start gap-3 border border-l-2 border-line/80 border-l-plum/70 bg-mist px-3.5 py-3 shadow-[0_18px_38px_-26px_rgba(52,52,64,0.55)]"
           >
             <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center border border-line/70 bg-lavender/30 text-navy">

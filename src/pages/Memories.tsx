@@ -4,11 +4,13 @@ import { EmptyState } from "../components/EmptyState";
 import { Lightbox } from "../components/Lightbox";
 import { MemoryCard } from "../components/MemoryCard";
 import { MemoryEditor } from "../components/MemoryEditor";
+import { Reveal } from "../components/Reveal";
 import { SectionHeader } from "../components/SectionHeader";
 import { getHashParam, useHashParam } from "../hooks/useHashRoute";
 import { useLanguage } from "../hooks/useLanguage";
 import { useMemories } from "../hooks/useMemories";
 import { useNotifications } from "../hooks/useNotifications";
+import { stagger } from "../lib/motion";
 import type { Memory, MemoryTag } from "../types";
 
 type MemoryFilter = "all" | MemoryTag;
@@ -164,8 +166,8 @@ export function Memories() {
         <div className="mt-10 space-y-10" aria-hidden="true">
           {[0, 1].map((row) => (
             <div key={row} className="grid gap-6 md:grid-cols-2">
-              <div className="aspect-[4/3] animate-pulse border border-line/60 bg-surface/30" />
-              <div className="h-32 animate-pulse border border-line/60 bg-surface/30" />
+              <div className="pending aspect-[4/3]" />
+              <div className="pending h-32" />
             </div>
           ))}
         </div>
@@ -195,12 +197,15 @@ export function Memories() {
         <ol className="mt-10 border-t border-line">
           {visible.map((memory, index) => (
             <li key={memory.id} className="border-b border-line">
-              <MemoryCard
-                memory={memory}
-                index={index}
-                onOpen={() => setActive(index)}
-                onEdit={() => setEditing(memory)}
-              />
+              {/* Prints arrive in order, a beat apart, never all at once. */}
+              <Reveal delay={stagger(index)} distance={14}>
+                <MemoryCard
+                  memory={memory}
+                  index={index}
+                  onOpen={() => setActive(index)}
+                  onEdit={() => setEditing(memory)}
+                />
+              </Reveal>
             </li>
           ))}
         </ol>

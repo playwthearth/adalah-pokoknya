@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from "framer-motion";
 import type { ReactNode } from "react";
+import { DUR, EASE_OUT } from "../lib/motion";
 
 /**
  * A viewport-sized blur is the one thing a phone GPU resents on every scroll, so
@@ -27,7 +28,16 @@ export function Reveal({
   immediate = false,
 }: RevealProps) {
   const reduceMotion = useReducedMotion();
-  const plain = reduceMotion || !canBlurReveal;
+
+  // With reduced motion the entrance is not merely shortened — it does not
+  // exist. Rendering a plain div is the only way to be certain the content is
+  // present: a shortened framer animation can still be interrupted, and a
+  // `whileInView` that never runs would leave the passage at opacity 0.
+  if (reduceMotion) {
+    return <div className={className}>{children}</div>;
+  }
+
+  const plain = !canBlurReveal;
   const hidden = {
     opacity: 0,
     y: plain ? 0 : distance,
@@ -42,7 +52,7 @@ export function Reveal({
       animate={immediate ? visible : undefined}
       whileInView={immediate ? undefined : visible}
       viewport={immediate ? undefined : { once: true, amount: 0.15 }}
-      transition={{ duration: 0.9, delay, ease: [0.16, 1, 0.3, 1] }}
+      transition={{ duration: DUR.reveal, delay, ease: EASE_OUT }}
     >
       {children}
     </motion.div>

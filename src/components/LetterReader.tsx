@@ -5,6 +5,7 @@ import { createPortal } from "react-dom";
 import { dictionaries } from "../i18n";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import { useLanguage } from "../hooks/useLanguage";
+import { DUR, panelRise } from "../lib/motion";
 import type { Letter } from "../types";
 import { formatDate, formatShortDate } from "../utils/format";
 import { letterIdentity } from "../utils/identity";
@@ -157,7 +158,7 @@ export function LetterReader({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.25 }}
+      transition={{ duration: reduceMotion ? 0 : DUR.quick }}
     >
       <div className="absolute inset-0 bg-scrim/55 backdrop-blur-[3px]" onClick={onClose} aria-hidden="true" />
 
@@ -170,7 +171,7 @@ export function LetterReader({
         initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
-        transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+        transition={reduceMotion ? { duration: 0 } : panelRise}
         className={`identity ${tone} id-sheet relative flex h-[100dvh] w-full flex-col outline-none sm:h-auto sm:max-h-[92dvh] sm:max-w-3xl sm:border sm:shadow-[0_40px_120px_-50px_rgba(58,44,52,0.45)]`}
       >
         <div
@@ -182,7 +183,7 @@ export function LetterReader({
           className="relative h-[3px] w-full shrink-0 bg-line/40"
         >
           <span
-            className="id-dot block h-full origin-left transition-transform duration-150 ease-out"
+            className="id-dot t-step block h-full origin-left"
             style={{ transform: `scaleX(${progress})` }}
           />
         </div>

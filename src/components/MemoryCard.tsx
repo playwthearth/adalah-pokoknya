@@ -25,7 +25,7 @@ export function MemoryCard({ memory, index, onOpen, onEdit }: MemoryCardProps) {
         type="button"
         onClick={onOpen}
         aria-label={`${t.memories.view}: ${memory.title}`}
-        className="photo block w-full self-start text-left"
+        className="photo print-lift block w-full self-start text-left"
       >
         {memory.image ? (
           /* The print keeps the photograph's own shape: a landscape photo is
@@ -73,7 +73,7 @@ export function MemoryCard({ memory, index, onOpen, onEdit }: MemoryCardProps) {
               size={12}
               strokeWidth={1.5}
               aria-hidden="true"
-              className="transition-transform duration-300 group-hover/card:-translate-y-0.5 group-hover/card:translate-x-0.5"
+              className="t-move group-hover/card:-translate-y-0.5 group-hover/card:translate-x-0.5"
             />
           </button>
           <button type="button" onClick={onEdit} className="btn-quiet min-h-11">

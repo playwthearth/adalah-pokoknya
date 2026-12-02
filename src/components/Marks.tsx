@@ -4,6 +4,8 @@
  * currentColor so a single text-* class tints them.
  */
 
+import { LOOPS, phase, stagger } from "../lib/motion";
+
 interface MarkProps {
   className?: string;
 }
@@ -94,11 +96,11 @@ export function VineLines({ className = "" }: MarkProps) {
 }
 
 const PETALS = [
-  { left: "8%", size: 9, delay: "0s", duration: "30s", rotate: "12deg", warm: true },
-  { left: "26%", size: 6, delay: "7s", duration: "36s", rotate: "-24deg", warm: false },
-  { left: "48%", size: 8, delay: "3s", duration: "33s", rotate: "40deg", warm: true },
-  { left: "67%", size: 5, delay: "12s", duration: "38s", rotate: "-8deg", warm: false },
-  { left: "86%", size: 7, delay: "18s", duration: "34s", rotate: "26deg", warm: true },
+  { left: "8%", size: 9, rotate: "12deg", warm: true },
+  { left: "26%", size: 6, rotate: "-24deg", warm: false },
+  { left: "48%", size: 8, rotate: "40deg", warm: true },
+  { left: "67%", size: 5, rotate: "-8deg", warm: false },
+  { left: "86%", size: 7, rotate: "26deg", warm: true },
 ];
 
 /** A handful of petals drifting down the page, never fast enough to notice. */
@@ -108,14 +110,14 @@ export function PetalField() {
       aria-hidden="true"
       className="pointer-events-none fixed inset-0 z-0 hidden overflow-hidden sm:block"
     >
-      {PETALS.map((petal) => (
+      {PETALS.map((petal, index) => (
         <span
           key={petal.left}
           className={`petal absolute top-0 ${petal.warm ? "text-rose/45" : "text-periwinkle/70"}`}
           style={{
             left: petal.left,
-            animationDelay: petal.delay,
-            animationDuration: petal.duration,
+            animationDelay: `${phase(index, PETALS.length)}s`,
+            animationDuration: `${LOOPS.petal}s`,
           }}
         >
           <svg
@@ -134,18 +136,18 @@ export function PetalField() {
 }
 
 const SPARKS = [
-  { left: "12%", top: "22%", size: 10, delay: "0s" },
-  { left: "78%", top: "12%", size: 7, delay: "1.8s" },
-  { left: "86%", top: "62%", size: 12, delay: "3.4s" },
-  { left: "22%", top: "74%", size: 8, delay: "2.6s" },
-  { left: "54%", top: "46%", size: 6, delay: "4.2s" },
+  { left: "12%", top: "22%", size: 10 },
+  { left: "78%", top: "12%", size: 7 },
+  { left: "86%", top: "62%", size: 12 },
+  { left: "22%", top: "74%", size: 8 },
+  { left: "54%", top: "46%", size: 6 },
 ];
 
 /** Four-point sparkles, drifting almost imperceptibly. */
 export function Sparkles({ className = "" }: MarkProps) {
   return (
     <div aria-hidden="true" className={`pointer-events-none absolute ${className}`}>
-      {SPARKS.map((spark) => (
+      {SPARKS.map((spark, index) => (
         <svg
           key={`${spark.left}-${spark.top}`}
           viewBox="0 0 24 24"
@@ -156,8 +158,8 @@ export function Sparkles({ className = "" }: MarkProps) {
           style={{
             left: spark.left,
             top: spark.top,
-            animationDelay: spark.delay,
-            animationDuration: "14s",
+            animationDelay: `${stagger(index, LOOPS.spark / SPARKS.length, LOOPS.spark * 0.35)}s`,
+            animationDuration: `${LOOPS.spark}s`,
           }}
         >
           <path d="M12 0c.7 6.2 5.1 10.6 12 12-6.9 1.4-11.3 5.8-12 12-.7-6.2-5.1-10.6-12-12C6.9 10.6 11.3 6.2 12 0Z" />

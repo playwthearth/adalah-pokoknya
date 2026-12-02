@@ -205,7 +205,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
                 size={14}
                 strokeWidth={1.6}
                 aria-hidden="true"
-                className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                className="t-move group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
               />
             </button>
             <button type="button" onClick={() => onNavigate("notes")} className="btn-line">
@@ -386,7 +386,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
         {notesLoading ? (
           <div className="mt-4 space-y-3" aria-hidden="true">
             {[0, 1, 2].map((row) => (
-              <div key={row} className="h-16 animate-pulse border-b border-line bg-surface/40" />
+              <div key={row} className="pending h-16" />
             ))}
           </div>
         ) : notesError ? (

@@ -1,4 +1,3 @@
-import type { CSSProperties } from "react";
 import { ArrowRight } from "lucide-react";
 import { Ambient } from "../components/Ambient";
 import { Clock } from "../components/Clock";
@@ -75,7 +74,7 @@ export function Landing({ onEnter }: LandingProps) {
                 size={15}
                 strokeWidth={1.6}
                 aria-hidden="true"
-                className="transition-transform duration-300 group-hover:translate-x-1"
+                className="t-move group-hover:translate-x-1"
               />
             </button>
             <p className="text-[13px] text-muted-strong">{t.landing.hint}</p>
@@ -83,10 +82,9 @@ export function Landing({ onEnter }: LandingProps) {
         </div>
 
         <div
-          className="settle relative order-2 mx-auto mb-16 w-full max-w-[480px] lg:mx-0 lg:max-w-none lg:border-l lg:border-line lg:pl-12 xl:pl-16"
-          style={{ animationDelay: "90ms" } as CSSProperties}
+          className="settle settle--late relative order-2 mx-auto mb-16 w-full max-w-[480px] lg:mx-0 lg:max-w-none lg:border-l lg:border-line lg:pl-12 xl:pl-16"
         >
-          <figure className="photo ml-auto w-[80%]">
+          <figure className="photo print-lift ml-auto w-[80%]">
             <img
               src={art.beach}
               alt=""
@@ -99,7 +97,7 @@ export function Landing({ onEnter }: LandingProps) {
             />
           </figure>
 
-          <figure className="photo absolute bottom-0 left-0 w-[46%]">
+          <figure className="photo print-lift absolute bottom-0 left-0 w-[46%]">
             <img
               src={art.closeup}
               alt=""

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useReducedMotion } from "framer-motion";
+import { TYPE_MS } from "../lib/motion";
 
 interface TypingTextProps {
   text: string;
@@ -14,7 +15,7 @@ interface TypingTextProps {
 export function TypingText({
   text,
   className,
-  speed = 32,
+  speed = TYPE_MS.step,
   delay = 0,
   showCaret = true,
 }: TypingTextProps) {

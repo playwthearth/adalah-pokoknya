@@ -5,6 +5,7 @@ import { EnvelopeIntro } from "../components/EnvelopeIntro";
 import { LetterCard } from "../components/LetterCard";
 import { LetterEditor } from "../components/LetterEditor";
 import { LetterReader } from "../components/LetterReader";
+import { Reveal } from "../components/Reveal";
 import { SectionHeader } from "../components/SectionHeader";
 import { letters as keptLetters } from "../data/letters";
 import { storageKeys } from "../data/site";
@@ -16,6 +17,7 @@ import { useLetters } from "../hooks/useLetters";
 import { useNotifications } from "../hooks/useNotifications";
 import { useNow } from "../hooks/useNow";
 import { useSettings } from "../hooks/useSettings";
+import { stagger } from "../lib/motion";
 import type { Letter, LetterCategory } from "../types";
 import { zonedDateKey } from "../utils/format";
 import { isSealed } from "../utils/seal";
@@ -332,14 +334,14 @@ export function Letters() {
       {loading ? (
         <div className="mt-8 space-y-3" aria-hidden="true">
           {[0, 1, 2].map((row) => (
-            <div key={row} className="h-32 animate-pulse border border-line/60 bg-surface/30" />
+            <div key={row} className="pending h-32" />
           ))}
         </div>
       ) : favorites.loading && favoritesOnly ? (
         // The bookmarks are still being read: an empty shelf here would be a lie.
         <div className="mt-8 space-y-3" aria-busy="true" aria-live="polite">
           {[0, 1].map((row) => (
-            <div key={row} className="h-32 animate-pulse border border-line/60 bg-surface/30" />
+            <div key={row} className="pending h-32" />
           ))}
         </div>
       ) : visible.length === 0 ? (
@@ -375,15 +377,19 @@ export function Letters() {
               </div>
 
               <ol className="mt-5 space-y-4">
-                {items.map((letter) => (
+                {items.map((letter, index) => (
                   <li key={letter.id}>
-                    <LetterCard
-                      letter={letter}
-                      onOpen={() => openLetter(letter.id)}
-                      isFavorite={favorites.isFavorite(letter.id)}
-                      onToggleFavorite={() => void favorites.toggle(letter.id)}
-                      today={today}
-                    />
+                    {/* The shelf fills in sequence, like cards laid down one
+                        after another, then stops waiting. */}
+                    <Reveal delay={stagger(index)}>
+                      <LetterCard
+                        letter={letter}
+                        onOpen={() => openLetter(letter.id)}
+                        isFavorite={favorites.isFavorite(letter.id)}
+                        onToggleFavorite={() => void favorites.toggle(letter.id)}
+                        today={today}
+                      />
+                    </Reveal>
                   </li>
                 ))}
               </ol>

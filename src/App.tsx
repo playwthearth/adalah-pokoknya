@@ -1,4 +1,4 @@
-import { MotionConfig, motion } from "framer-motion";
+import { MotionConfig, motion, useReducedMotion } from "framer-motion";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Ambient } from "./components/Ambient";
 import { AuthGate } from "./components/AuthGate";
@@ -18,6 +18,7 @@ import { TracksProvider } from "./hooks/useTracks";
 import { NotesProvider } from "./hooks/useNotes";
 import { NotificationsProvider } from "./hooks/useNotifications";
 import { SettingsProvider } from "./hooks/useSettings";
+import { DUR, EASE_OUT, roomChange } from "./lib/motion";
 import { recoveryLink } from "./lib/supabase";
 import { Dashboard } from "./pages/Dashboard";
 import { Landing } from "./pages/Landing";
@@ -49,9 +50,9 @@ function readEntered(): boolean {
 function PageFallback() {
   return (
     <div className="page" aria-busy="true">
-      <div className="h-3 w-24 animate-pulse bg-line/50" />
-      <div className="mt-6 h-10 w-2/3 max-w-md animate-pulse bg-line/40" />
-      <div className="mt-10 h-40 animate-pulse border border-line/60 bg-surface/30" />
+      <div className="h-3 w-24 bg-line/50" />
+      <div className="mt-6 h-10 w-2/3 max-w-md bg-line/40" />
+      <div className="pending mt-10 h-40" />
     </div>
   );
 }
@@ -60,6 +61,7 @@ function Experience() {
   const [entered, setEntered] = useState(() => readEntered() || arrivedFromLink);
   const [route, navigate] = useHashRoute();
   const { t } = useLanguage();
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
     if (!entered) return;
@@ -96,9 +98,9 @@ function Experience() {
 
   return (
     <motion.div
-      initial={{ opacity: 0 }}
+      initial={reduceMotion ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.6, ease: "easeOut" }}
+      transition={{ duration: reduceMotion ? 0 : DUR.page, ease: EASE_OUT }}
       className="relative flex min-h-[100svh] flex-col"
     >
       <a
@@ -127,9 +129,9 @@ function Experience() {
                 <main id="main" tabIndex={-1} className="flex-1 pt-16 outline-none">
                   <motion.div
                     key={route}
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    transition={{ duration: 0.25, ease: "easeOut" }}
+                    initial={reduceMotion ? false : roomChange.initial}
+                    animate={roomChange.animate}
+                    transition={reduceMotion ? { duration: 0 } : roomChange.transition}
                   >
                     <ErrorBoundary>
                       <Suspense fallback={<PageFallback />}>

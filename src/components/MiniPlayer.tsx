@@ -19,7 +19,7 @@ export function MiniPlayer({ onOpenPlaylist }: MiniPlayerProps) {
     >
       <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-line/70">
         <div
-          className="h-px bg-gradient-to-r from-rose/80 to-sky/80 transition-[width] duration-300"
+          className="t-width h-px bg-gradient-to-r from-rose/80 to-sky/80"
           style={{ width: `${percent}%` }}
         />
       </div>

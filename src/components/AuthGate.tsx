@@ -11,6 +11,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Ambient } from "./Ambient";
 import { art } from "../data/art";
 import { site } from "../data/site";
+import { DUR, EASE_SOFT } from "../lib/motion";
 import { useAuth } from "../hooks/useAuth";
 import { useLanguage } from "../hooks/useLanguage";
 import { LanguageSelector } from "./LanguageSelector";
@@ -58,7 +59,7 @@ function AuthShell({ children }: { children: ReactNode }) {
           <motion.div
             initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+            transition={{ duration: DUR.page, ease: EASE_SOFT }}
             className="w-full max-w-md"
           >
             {children}

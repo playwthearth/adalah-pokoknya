@@ -1,5 +1,6 @@
 import { useReducedMotion } from "framer-motion";
 import { art } from "../data/art";
+import { phase } from "../lib/motion";
 
 interface PlayerArtworkProps {
   index: number;
@@ -61,7 +62,7 @@ export function PlayerArtwork({ index, active, title, cover, className }: Player
                 <span
                   key={bar}
                   className="eq-bar h-full w-[2px] bg-plum/80"
-                  style={{ animationDelay: `${bar * 0.16}s` }}
+                  style={{ animationDelay: `${phase(bar, 4)}s` }}
                 />
               ))}
             </span>

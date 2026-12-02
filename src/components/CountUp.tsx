@@ -1,5 +1,6 @@
 import { useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { DUR } from "../lib/motion";
 
 interface CountUpProps {
   value: number;
@@ -8,7 +9,7 @@ interface CountUpProps {
 }
 
 /** Eases a number from zero to its value once per change. */
-export function CountUp({ value, duration = 1100, className }: CountUpProps) {
+export function CountUp({ value, duration = DUR.counter * 1000, className }: CountUpProps) {
   const reduceMotion = useReducedMotion();
   const [shown, setShown] = useState(reduceMotion ? value : 0);
 

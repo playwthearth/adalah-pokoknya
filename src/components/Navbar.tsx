@@ -5,6 +5,7 @@ import { site } from "../data/site";
 import type { Route } from "../hooks/useHashRoute";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import { useLanguage } from "../hooks/useLanguage";
+import { DUR, EASE_OUT, EASE_SOFT, stagger } from "../lib/motion";
 import { LanguageSelector } from "./LanguageSelector";
 import { NotificationBell } from "./NotificationBell";
 
@@ -77,11 +78,8 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
                   href={`#/${item.route}`}
                   onClick={() => onNavigate(item.route)}
                   aria-current={active ? "page" : undefined}
-                  className={`border-b-2 pb-0.5 text-[13px] font-medium transition-colors ${
-                    active
-                      ? "border-ember text-ink"
-                      : "border-transparent text-navy hover:border-periwinkle hover:text-ink"
-                  }`}
+                  data-active={active}
+                  className="nav-link text-[13px] font-medium"
                 >
                   {t.nav[item.key]}
                 </a>
@@ -132,7 +130,7 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: reduceMotion ? 0 : DUR.base, ease: EASE_SOFT }}
           >
             <div className="flex h-16 items-center justify-between border-b border-line px-5">
               <span className="font-display text-[17px] text-ink">{site.title}</span>
@@ -157,7 +155,11 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
                   onClick={() => onNavigate(item.route)}
                   initial={reduceMotion ? false : { opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.04 + index * 0.04, duration: 0.3 }}
+                  transition={{
+                    delay: reduceMotion ? 0 : stagger(index, 0.05),
+                    duration: reduceMotion ? 0 : DUR.base,
+                    ease: EASE_OUT,
+                  }}
                   aria-current={route === item.route ? "page" : undefined}
                   className="group flex items-center justify-between border-b border-line py-5 text-left first:border-t"
                 >

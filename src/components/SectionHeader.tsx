@@ -20,7 +20,13 @@ export function SectionHeader({ eyebrow, title, jp, description, aside }: Sectio
   const showJp = Boolean(jp) && language !== "ja";
 
   return (
-    <header className="border-t border-line pt-6 sm:pt-8">
+    <header className="relative pt-6 sm:pt-8">
+      {/* The rule is drawn, not ruled: it arrives like a pencil line across the
+          spread instead of appearing already printed. */}
+      <span
+        aria-hidden="true"
+        className="rule-draw absolute inset-x-0 top-0 block h-px bg-line"
+      />
       <div className="grid gap-7 md:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)] md:gap-12 lg:gap-20">
         <div>
           <p className="label flex flex-wrap items-baseline gap-x-3 gap-y-1">

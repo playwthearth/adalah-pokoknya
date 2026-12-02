@@ -1,5 +1,6 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { useEffect, useState } from "react";
+import { DUR, EASE_SOFT, INTRO_MS } from "../lib/motion";
 import { useLanguage } from "../hooks/useLanguage";
 import { Blossom } from "./Marks";
 
@@ -20,9 +21,9 @@ export function EnvelopeIntro({ onDone }: { onDone: () => void }) {
       return;
     }
 
-    const flap = window.setTimeout(() => setFlapOpen(true), 160);
-    const rise = window.setTimeout(() => setRising(true), 640);
-    const done = window.setTimeout(onDone, 1500);
+    const flap = window.setTimeout(() => setFlapOpen(true), INTRO_MS.flap);
+    const rise = window.setTimeout(() => setRising(true), INTRO_MS.rise);
+    const done = window.setTimeout(onDone, INTRO_MS.done);
     return () => {
       window.clearTimeout(flap);
       window.clearTimeout(rise);
@@ -42,7 +43,7 @@ export function EnvelopeIntro({ onDone }: { onDone: () => void }) {
           className="absolute inset-x-6 bottom-6 h-32 border border-line bg-mist shadow-[0_18px_38px_-28px_rgba(34,58,79,0.6)]"
           initial={{ y: 12, opacity: 0 }}
           animate={rising ? { y: -34, opacity: 1 } : { y: 12, opacity: 0 }}
-          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: DUR.page, ease: EASE_SOFT }}
         >
           <span className="absolute inset-x-6 top-7 h-px bg-line/80" />
           <span className="absolute inset-x-6 top-11 h-px bg-line/60" />
@@ -71,14 +72,14 @@ export function EnvelopeIntro({ onDone }: { onDone: () => void }) {
             transformStyle: "preserve-3d",
           }}
           animate={flapOpen ? { rotateX: 168, opacity: 0.75 } : { rotateX: 0, opacity: 1 }}
-          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: DUR.page, ease: EASE_SOFT }}
         />
 
         <motion.span
           aria-hidden="true"
           className="absolute bottom-[3.9rem] left-1/2 flex h-11 w-11 -translate-x-1/2 items-center justify-center rounded-full border border-plum/40 bg-plum/10"
           animate={{ opacity: rising ? 0 : 1 }}
-          transition={{ duration: 0.3 }}
+          transition={{ duration: DUR.base, ease: EASE_SOFT }}
         >
           <Blossom className="h-4 w-4 text-plum" />
         </motion.span>

@@ -9,6 +9,7 @@ import { SongUpload } from "../components/SongUpload";
 import { useLanguage } from "../hooks/useLanguage";
 import { useMusicPlayer } from "../hooks/useMusicPlayer";
 import { useTracks } from "../hooks/useTracks";
+import { DUR, EASE_OUT, phase } from "../lib/motion";
 import type { Track } from "../types";
 import { formatDuration } from "../utils/format";
 import { alternateIdentity } from "../utils/identity";
@@ -116,7 +117,7 @@ export function Playlist() {
                 >
                   <span
                     aria-hidden="true"
-                    className={`id-rail absolute inset-y-0 left-0 w-[2px] transition-transform duration-500 ${
+                    className={`id-rail absolute inset-y-0 left-0 w-[2px] t-draw ${
                       active ? "scale-y-100" : "scale-y-0"
                     }`}
                   />
@@ -127,7 +128,7 @@ export function Playlist() {
                           <span
                             key={bar}
                             className="eq-bar id-dot h-full w-[2px] opacity-80"
-                            style={{ animationDelay: `${bar * 0.18}s` }}
+                            style={{ animationDelay: `${phase(bar, 3)}s` }}
                           />
                         ))}
                       </span>
@@ -211,7 +212,7 @@ export function Playlist() {
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 0.3, duration: 0.6 }}
+          transition={{ delay: DUR.base, duration: DUR.page, ease: EASE_OUT }}
           className="mt-6 max-w-xl text-[11.5px] leading-relaxed text-muted-strong"
         >
           {t.playlist.placeholderNote}

@@ -750,7 +750,7 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
                     size={11}
                     strokeWidth={1.5}
                     aria-hidden="true"
-                    className="transition-transform duration-300 group-open:rotate-180"
+                    className="t-move group-open:rotate-180"
                   />
                   {t.letters.previewLabel}
                 </summary>

@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import { useLanguage } from "../hooks/useLanguage";
+import { DUR, EASE_SOFT } from "../lib/motion";
 import type { Memory } from "../types";
 import { formatDate } from "../utils/format";
 
@@ -56,7 +57,7 @@ export function Lightbox({ memories, index, onClose, onChange }: LightboxProps) 
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.3 }}
+          transition={{ duration: reduceMotion ? 0 : DUR.base }}
         >
           <div className="flex items-center justify-between border-b border-line/70 px-5 py-3 sm:px-8 sm:py-4">
             <p className="label">
@@ -78,7 +79,7 @@ export function Lightbox({ memories, index, onClose, onChange }: LightboxProps) 
               key={memory.id}
               initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.985 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: reduceMotion ? 0 : DUR.room, ease: EASE_SOFT }}
               className="m-0 w-full max-w-3xl shrink"
             >
               {memory.image && (

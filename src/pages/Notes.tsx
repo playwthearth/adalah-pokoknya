@@ -405,7 +405,7 @@ export function Notes() {
         {loading ? (
           <div className="mt-4 space-y-3" aria-hidden="true">
             {[0, 1, 2].map((row) => (
-              <div key={row} className="h-24 animate-pulse border border-line/60 bg-surface/30" />
+              <div key={row} className="pending h-24" />
             ))}
           </div>
         ) : error ? (
@@ -431,7 +431,7 @@ export function Notes() {
                 key={note.id}
                 className={`note-card identity ${noteIdentity(
                   note.kind,
-                )} id-sheet rail group grid gap-3 border border-l-2 px-4 py-5 transition-colors duration-500 sm:grid-cols-[170px_minmax(0,1fr)] sm:gap-8 sm:px-6 sm:py-6`}
+                )} id-sheet rail group grid gap-3 border border-l-2 px-4 py-5 t-colour sm:grid-cols-[170px_minmax(0,1fr)] sm:gap-8 sm:px-6 sm:py-6`}
                 data-mine={isMine(note)}
               >
                 <div className="flex items-start justify-between gap-3 sm:block">
