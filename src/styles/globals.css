@@ -639,20 +639,6 @@ input[type="range"].range:disabled {
   animation: equalizer var(--dur-equalizer) ease-in-out infinite;
 }
 
-/* A slow drift, used by the petals and the light. */
-@keyframes drift {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0);
-  }
-  50% {
-    transform: translate3d(0, -12px, 0);
-  }
-}
-.hair-drift {
-  animation: drift var(--dur-ambient) ease-in-out infinite;
-}
-
 /* ---- Motion layer ------------------------------------------------------ */
 
 @keyframes drift-a {
@@ -761,23 +747,6 @@ input[type="range"].range:disabled {
 }
 .vinyl-spin {
   animation: vinyl-spin var(--dur-ambient) linear infinite;
-}
-
-@keyframes petal-fall {
-  0% {
-    transform: translate3d(0, -12vh, 0) rotate(0deg);
-    opacity: 0;
-  }
-  12% {
-    opacity: 0.75;
-  }
-  100% {
-    transform: translate3d(4vw, 108vh, 0) rotate(220deg);
-    opacity: 0;
-  }
-}
-.petal {
-  animation: petal-fall var(--dur-petal) linear infinite;
 }
 
 @keyframes bloom-in {
@@ -1265,23 +1234,6 @@ input[type="range"].range:disabled {
   }
 }
 
-/* One blossom on the anniversary card, drifting as slowly as a held breath. */
-@keyframes blossom-drift {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(-4deg);
-    opacity: 0.55;
-  }
-  50% {
-    transform: translate3d(-5px, 7px, 0) rotate(5deg);
-    opacity: 0.9;
-  }
-}
-
-.blossom-drift {
-  animation: blossom-drift var(--dur-bloom) ease-in-out infinite;
-}
-
 /* ═══ Motion utilities ═══════════════════════════════════════════════════
    The handful of places that used to carry a Tailwind `duration-*` now name a
    shared beat instead. Three answers, no fourth: a step, a move, a draw. */
@@ -1348,21 +1300,16 @@ input[type="range"].range:disabled {
     filter: none !important;
   }
 
-  /* Looping decoration stops; petals are not left stuck at the top edge. */
+  /* Looping decoration stops. */
   .caret,
   .signal-dot,
   .eq-bar,
-  .hair-drift,
   .vinyl-spin,
-  .blossom-drift,
   .marquee,
   .ember-pulse,
   .pulse-ring,
   .pending::after {
     animation: none !important;
-  }
-  .petal {
-    display: none !important;
   }
 
   /* A lift is only worth having if it moves. */

@@ -53,8 +53,6 @@ export const LOOPS = {
   equalizer: 1.1,
   ambient: 18,
   bloom: 16,
-  petal: 26,
-  spark: 14,
   marquee: 46,
 } as const;
 
@@ -115,8 +113,6 @@ export const MOTION_CSS_VARS: Record<string, string> = {
   "--dur-equalizer": cssSeconds(LOOPS.equalizer),
   "--dur-ambient": cssSeconds(LOOPS.ambient),
   "--dur-bloom": cssSeconds(LOOPS.bloom),
-  "--dur-petal": cssSeconds(LOOPS.petal),
-  "--dur-spark": cssSeconds(LOOPS.spark),
   "--dur-marquee": cssSeconds(LOOPS.marquee),
   "--ease-out-expo": cssCurve(EASE_OUT),
   "--ease-soft": cssCurve(EASE_SOFT),
