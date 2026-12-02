@@ -191,7 +191,11 @@ export function AuthGate({ children }: { children: ReactNode }) {
           >
             {t.auth.retry}
           </button>
-          <button type="button" onClick={() => void signOut()} className="btn-quiet">
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            className="btn-quiet min-h-11"
+          >
             <LogOut size={13} strokeWidth={1.5} />
             {t.auth.signOut}
           </button>
@@ -221,7 +225,11 @@ export function AuthGate({ children }: { children: ReactNode }) {
           >
             {t.auth.checkAgain}
           </button>
-          <button type="button" onClick={() => void signOut()} className="btn-quiet">
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            className="btn-quiet min-h-11"
+          >
             <LogOut size={13} strokeWidth={1.5} />
             {t.auth.signOut}
           </button>
@@ -303,7 +311,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
         <button
           type="button"
           onClick={() => setView("forgot")}
-          className="mt-6 block w-full text-center text-[13px] text-muted-strong underline underline-offset-4 transition-colors hover:text-ink"
+          className="mt-6 inline-flex min-h-11 w-full items-center justify-center text-[13px] text-muted-strong underline underline-offset-4 transition-colors hover:text-ink"
         >
           {t.auth.forgotPassword}
         </button>

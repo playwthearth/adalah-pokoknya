@@ -10,10 +10,8 @@ import { useLanguage } from "../hooks/useLanguage";
 const headingClass =
   "mt-5 font-display text-3xl font-extralight leading-tight text-ink sm:text-4xl";
 const bodyClass = "mt-4 text-[13px] leading-relaxed text-muted-strong";
-const fieldClass =
-  "mt-2 w-full border-0 border-b border-line bg-transparent py-3 text-base text-ink transition-colors placeholder:text-muted-strong focus:border-navy";
-const submitClass =
-  "mt-8 inline-flex w-full items-center justify-center gap-3 border border-navy/70 px-6 py-3.5 font-mono text-[10px] tracking-[0.28em] text-navy transition-colors hover:bg-navy hover:text-mist disabled:cursor-not-allowed disabled:opacity-50";
+const fieldClass = "field mt-2";
+const submitClass = "btn-solid mt-8 w-full";
 const messageClass = "mt-3 text-[11px] text-ember";
 
 interface ForgotProps {
@@ -59,7 +57,7 @@ export function ForgotPasswordForm({ expiredLink, onSubmit, onBack }: ForgotProp
         <p role="status" className={bodyClass}>
           {t.auth.resetSent}
         </p>
-        <button type="button" onClick={onBack} className="btn-quiet mt-8">
+        <button type="button" onClick={onBack} className="btn-quiet mt-8 min-h-11">
           <ArrowLeft size={13} strokeWidth={1.5} aria-hidden="true" />
           {t.auth.resetBack}
         </button>
@@ -114,7 +112,7 @@ export function ForgotPasswordForm({ expiredLink, onSubmit, onBack }: ForgotProp
         </button>
       </form>
 
-      <button type="button" onClick={onBack} className="btn-quiet mt-6">
+      <button type="button" onClick={onBack} className="btn-quiet mt-6 min-h-11">
         <ArrowLeft size={13} strokeWidth={1.5} aria-hidden="true" />
         {t.auth.resetBack}
       </button>
@@ -192,7 +190,7 @@ export function NewPasswordForm({
           {t.auth.requestNewLink}
           <ArrowRight size={14} strokeWidth={1.5} aria-hidden="true" />
         </button>
-        <button type="button" onClick={onCancel} className="btn-quiet mt-6">
+        <button type="button" onClick={onCancel} className="btn-quiet mt-6 min-h-11">
           <ArrowLeft size={13} strokeWidth={1.5} aria-hidden="true" />
           {t.auth.resetBack}
         </button>

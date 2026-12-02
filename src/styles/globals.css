@@ -571,9 +571,11 @@
     transform: translateY(1px);
   }
 
-  /* A field: one ruled line of paper, labelled above it. */
+  /* A field: a sheet ruled on all four sides, its label set above it. A
+     min height keeps the box at 44px of touch even when the type is small. */
   .field {
     width: 100%;
+    min-height: 2.75rem;
     border: 1px solid var(--color-line);
     border-radius: var(--radius-panel);
     background-color: var(--color-surface);
