@@ -1,6 +1,7 @@
 import { ArrowUpRight, Images, Mail, Music2, SlidersHorizontal } from "lucide-react";
 import { useMemo, type ComponentType } from "react";
 import { Clock } from "../components/Clock";
+import { EmptyState } from "../components/EmptyState";
 import { site } from "../data/site";
 import { useAuth } from "../hooks/useAuth";
 import type { Route } from "../hooks/useHashRoute";
@@ -392,13 +393,17 @@ export function Dashboard({ onNavigate }: DashboardProps) {
         ) : notesError ? (
           <p className="mt-4 text-[13px] text-muted-strong">{t.notes.loadError}</p>
         ) : notes.length === 0 ? (
-          <div className="mt-4 border border-line bg-surface p-6">
-            <p className="font-display text-[1.25rem] text-ink">{t.notes.empty}</p>
-            <p className="mt-1 text-[13px] text-muted-strong">{t.notes.emptyHint}</p>
-            <button type="button" onClick={() => onNavigate("notes")} className="btn-line mt-4">
-              {t.notes.composerTitle}
-              <ArrowUpRight size={12} strokeWidth={1.5} aria-hidden="true" />
-            </button>
+          <div className="mt-4">
+            <EmptyState
+              title={t.notes.empty}
+              hint={t.notes.emptyHint}
+              action={
+                <button type="button" onClick={() => onNavigate("notes")} className="btn-line">
+                  {t.notes.composerTitle}
+                  <ArrowUpRight size={12} strokeWidth={1.5} aria-hidden="true" />
+                </button>
+              }
+            />
           </div>
         ) : (
           <ul>
@@ -407,7 +412,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
                 <button
                   type="button"
                   onClick={() => onNavigate("notes")}
-                  className="group grid w-full gap-x-6 gap-y-1.5 py-4 text-left sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:items-baseline"
+                  className="rail group grid w-full gap-x-6 gap-y-1.5 py-4 pl-4 text-left sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:items-baseline"
                 >
                   <span className="label">
                     {note.kind === "love" ? t.notes.kindLove : t.notes.kindDaily}
@@ -448,7 +453,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
                 key={link.route}
                 type="button"
                 onClick={() => onNavigate(link.route)}
-                className="group flex items-start gap-4 border-b border-line py-5 text-left"
+                className="rail group flex items-start gap-4 border-b border-line py-5 pl-4 text-left"
               >
                 <Icon
                   size={17}

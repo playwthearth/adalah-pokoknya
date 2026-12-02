@@ -626,7 +626,7 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
                               setDecor((current) => current.filter((_, i) => i !== index))
                             }
                             aria-label={`${t.letters.removeDecor}: ${decorName(item)}`}
-                            className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line/80 px-2.5 text-[9px] tracking-[0.12em] text-navy/85 transition-colors hover:border-ember/50 hover:text-ember"
+                            className="inline-flex min-h-10 items-center gap-1.5 border border-line/80 px-2.5 text-[10px] tracking-[0.12em] text-navy/85 transition-colors hover:border-navy/50 hover:text-ink"
                           >
                             <span aria-hidden="true">{decorGlyph(item)}</span>
                             <span className="max-w-[110px] truncate normal-case tracking-[0.04em]">
@@ -685,7 +685,7 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
                         onClick={() => toggleDecor({ kind: "sticker", value: sticker.id })}
                         aria-pressed={active}
                         aria-label={sticker.name}
-                        className={`inline-flex h-11 w-11 items-center justify-center rounded-full border text-xl transition-colors ${
+                        className={`inline-flex h-11 w-11 items-center justify-center border text-xl transition-colors ${
                           active
                             ? "border-navy/60 bg-lavender/50"
                             : "border-line/80 hover:border-plum/40"

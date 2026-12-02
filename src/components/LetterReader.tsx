@@ -370,7 +370,7 @@ export function LetterReader({
             onClick={onToggleFavorite}
             aria-pressed={isFavorite}
             aria-label={isFavorite ? t.letters.unfavorite : t.letters.favorite}
-            className={`inline-flex min-h-11 items-center gap-2 rounded-full border px-3 font-mono text-[9px] tracking-[0.14em] transition-colors ${
+            className={`inline-flex min-h-11 items-center gap-2 border px-3 font-mono text-[10px] tracking-[0.14em] transition-colors ${
               isFavorite
                 ? "id-seal"
                 : "border-line/70 text-navy/85 hover:border-plum/40 hover:text-plum"

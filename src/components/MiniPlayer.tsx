@@ -15,7 +15,7 @@ export function MiniPlayer({ onOpenPlaylist }: MiniPlayerProps) {
   return (
     <div
       data-player=""
-      className="fixed inset-x-0 bottom-0 z-40 rounded-t-[10px] border border-b-0 border-line/80 bg-mist/92 pb-[env(safe-area-inset-bottom)] shadow-[0_-18px_40px_-36px_rgba(119,125,170,0.9)] backdrop-blur-md"
+      className="fixed inset-x-0 bottom-0 z-40 border border-b-0 border-line/80 bg-mist/92 pb-[env(safe-area-inset-bottom)] shadow-[0_-18px_40px_-36px_rgba(27,38,32,0.7)] backdrop-blur-md"
     >
       <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-line/70">
         <div
@@ -39,7 +39,7 @@ export function MiniPlayer({ onOpenPlaylist }: MiniPlayerProps) {
           type="button"
           onClick={toggle}
           aria-label={isPlaying ? t.playlist.pause : t.playlist.play}
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-plum/40 text-navy transition-colors hover:border-plum hover:bg-navy hover:text-mist"
+          className="control"
         >
           {isPlaying ? (
             <Pause size={13} strokeWidth={1.5} fill="currentColor" />

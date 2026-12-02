@@ -114,7 +114,7 @@ export function MusicPlayer() {
               type="button"
               onClick={previous}
               aria-label={t.playlist.previous}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line text-navy transition-colors hover:border-plum/50 hover:bg-lavender/40"
+              className="control"
             >
               <SkipBack size={15} strokeWidth={1.5} />
             </button>
@@ -122,7 +122,7 @@ export function MusicPlayer() {
               type="button"
               onClick={toggle}
               aria-label={isPlaying ? t.playlist.pause : t.playlist.play}
-              className="inline-flex h-14 w-14 items-center justify-center rounded-full border border-navy bg-navy text-mist shadow-[0_14px_26px_-18px_rgba(119,125,170,1)] transition-colors hover:bg-ink active:scale-[0.98]"
+              className="control control--lg"
             >
               {isPlaying ? (
                 <Pause size={19} strokeWidth={1.5} fill="currentColor" />
@@ -134,7 +134,7 @@ export function MusicPlayer() {
               type="button"
               onClick={next}
               aria-label={t.playlist.next}
-              className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-line text-navy transition-colors hover:border-plum/50 hover:bg-lavender/40"
+              className="control"
             >
               <SkipForward size={15} strokeWidth={1.5} />
             </button>
@@ -144,11 +144,7 @@ export function MusicPlayer() {
               aria-label={t.playlist.shuffle}
               aria-pressed={shuffle}
               title={shuffle ? t.playlist.shuffleOn : t.playlist.shuffleOff}
-              className={`inline-flex h-11 w-11 items-center justify-center rounded-full border transition-colors ${
-                shuffle
-                  ? "border-plum bg-lavender/60 text-ink"
-                  : "border-line text-navy hover:border-plum/50 hover:bg-lavender/40"
-              }`}
+              className="control"
             >
               <Shuffle size={15} strokeWidth={1.5} />
             </button>
@@ -160,7 +156,7 @@ export function MusicPlayer() {
               onClick={toggleMute}
               aria-label={muted ? t.playlist.unmute : t.playlist.mute}
               aria-pressed={muted}
-              className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line/80 text-navy/75 transition-colors hover:border-plum/50 hover:text-ink"
+              className="control border-line/80"
             >
               {muted ? (
                 <VolumeX size={15} strokeWidth={1.5} aria-hidden="true" />

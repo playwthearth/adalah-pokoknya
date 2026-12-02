@@ -112,7 +112,7 @@ export function Playlist() {
                   aria-label={`${t.playlist.select}: ${track.title}`}
                   aria-current={active ? "true" : undefined}
                   className={`group relative flex min-w-0 flex-1 items-center gap-3.5 overflow-hidden px-2 py-3.5 text-left transition-colors sm:gap-5 sm:px-3 ${
-                    active ? "id-wash" : "hover:bg-lavender/25"
+                    active ? "id-wash" : "hover:bg-surface"
                   }`}
                 >
                   <span
@@ -163,10 +163,10 @@ export function Playlist() {
                   </span>
 
                   <span
-                    className={`inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition-colors ${
+                    className={`inline-flex h-11 w-11 shrink-0 items-center justify-center border transition-colors ${
                       active
                         ? "border-navy bg-navy text-mist"
-                        : "border-line text-muted-strong group-hover:border-navy/40 group-hover:text-navy"
+                        : "border-line text-muted-strong group-hover:border-navy group-hover:bg-surface group-hover:text-ink"
                     }`}
                   >
                     {playing ? (

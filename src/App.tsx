@@ -50,9 +50,15 @@ function readEntered(): boolean {
 function PageFallback() {
   return (
     <div className="page" aria-busy="true">
-      <div className="h-3 w-24 bg-line/50" />
-      <div className="mt-6 h-10 w-2/3 max-w-md bg-line/40" />
-      <div className="pending mt-10 h-40" />
+      {/* A room being set in type: the running head first, then the sheets. */}
+      <div className="flex items-center justify-between gap-4 border-b border-line pb-3">
+        <span className="h-2.5 w-28 bg-line/60" />
+        <span className="h-2.5 w-14 bg-line/45" />
+      </div>
+      <div className="mt-9 h-2.5 w-20 bg-line/50" />
+      <div className="mt-4 h-9 w-2/3 max-w-md bg-line/40" />
+      <div className="pending mt-10 h-32" />
+      <div className="pending mt-3 h-32" />
     </div>
   );
 }
