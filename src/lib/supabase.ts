@@ -11,10 +11,8 @@ export type RecoveryLink =
   | { kind: "failed"; detail: string };
 
 /**
- * A recovery email lands with its proof in the URL — in the same fragment the
- * hash router reads. Read it before the client starts, because the client
- * clears the address bar once it has picked the tokens up, and the intent
- * would be lost with them.
+ * Read before the client starts: it clears the address bar once it has the
+ * tokens, and the intent would go with them.
  */
 function readRecoveryLink(): RecoveryLink {
   if (typeof window === "undefined") return { kind: "none" };
@@ -42,10 +40,7 @@ function readRecoveryLink(): RecoveryLink {
 /** What the address bar said on the way in; only set on a recovery landing. */
 export const recoveryLink: RecoveryLink = readRecoveryLink();
 
-/**
- * The anon key is designed to be public: every table is protected by row level
- * security, so the browser can only ever read what the signed-in member may see.
- */
+/** The anon key is public by design; row level security limits what the browser can read. */
 export const supabase: SupabaseClient | null = isSupabaseConfigured
   ? createClient(url!, anonKey!, {
       auth: {

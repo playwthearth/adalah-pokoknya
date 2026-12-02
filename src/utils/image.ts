@@ -5,12 +5,7 @@ const QUALITY = 0.82;
 /** Pale base, so a transparent PNG does not turn black when flattened. */
 const PAPER = "#f2efe6";
 
-/**
- * Downscales a picked photo to a compact JPEG. Camera files are often several
- * thousand pixels wide and many megabytes; a letter only needs a page-sized
- * print. If the browser cannot decode the file, the original is returned and
- * the size check upstream still applies.
- */
+/** Downscales to a page-sized JPEG; an undecodable file is returned unchanged. */
 export async function compressImage(file: File, maxEdge = MAX_IMAGE_EDGE): Promise<File> {
   try {
     const bitmap = await createImageBitmap(file);

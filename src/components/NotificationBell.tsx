@@ -9,11 +9,7 @@ interface NotificationBellProps {
   onNavigate: (route: Route) => void;
 }
 
-/**
- * The bell in the masthead: what the other person has added since this device
- * last opened the room it lives in. Nothing is fetched for a closed panel — the
- * count comes from the notes and memories already on screen.
- */
+/** What the other person added since this device looked; counted from loaded data. */
 export function NotificationBell({ onNavigate }: NotificationBellProps) {
   const { t, locale } = useLanguage();
   const { items, unread, markSeen } = useNotifications();

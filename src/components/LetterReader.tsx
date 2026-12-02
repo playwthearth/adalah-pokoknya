@@ -32,12 +32,8 @@ interface LetterReaderProps {
 }
 
 /**
- * The reading view: a sheet of paper rather than a dialog. The page scrolls
- * inside the sheet, a hairline at the top measures how far in the reader is,
- * and the arrows move through the collection without closing it.
- *
- * The component is keyed by letter id where it is used, so opening another
- * letter starts at the top with a fresh page.
+ * A sheet rather than a dialog: scrolls inside, arrows through the collection. Keyed
+ * by letter id where it is used, so each letter opens at the top.
  */
 export function LetterReader({
   letter,
@@ -98,11 +94,7 @@ export function LetterReader({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [onPrevious, onNext]);
 
-  /**
-   * A letter shorter than the sheet has nothing to scroll, so it is read in
-   * full the moment it opens. Measuring on mount, on resize and whenever the
-   * page grows (an image arriving) keeps the bar honest in every case.
-   */
+  /** A letter shorter than the sheet is read in full; measure on mount, resize and growth. */
   const measure = useCallback(() => {
     const node = scrollRef.current;
     if (!node) return;

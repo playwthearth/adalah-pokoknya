@@ -103,14 +103,8 @@ function dayBefore(iso: string): string {
   return new Date(civilMs({ year, month, day }) - 86_400_000).toISOString().slice(0, 10);
 }
 
-/**
- * What the other person has added since this device last looked.
- *
- * Nothing new is stored: both tables already carry `created_at` and the author,
- * so the unread list is read straight off the archive and the last-seen moment
- * lives in localStorage. A first visit records where "now" is instead of
- * announcing everything that came before it.
- */
+/** Read straight off the archive's own `created_at`; the seen mark lives in localStorage.
+ * A first visit records "now" instead of announcing everything that came before it. */
 export function NotificationsProvider({ children }: { children: ReactNode }) {
   const { userId } = useAuth();
   const { notes } = useNotes();
@@ -224,10 +218,8 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     );
   }, [notes, memories, sealed, seen.notes, seen.memories, seen.letters, today, userId]);
 
-  // A banner for what arrives while the page is open. Each list is seeded on
-  // its first read, so the archive that was already there is not announced;
-  // nothing is recorded while the tab is hidden, so an arrival is held for the
-  // reader's return instead of unfolding at an empty screen.
+  // Each list is seeded on first read, so the existing archive is not announced;
+  // a hidden tab holds arrivals until the reader returns.
   useEffect(() => {
     if (!userId || !visible) return;
 

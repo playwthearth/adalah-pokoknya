@@ -104,11 +104,7 @@ function fitBox(
   };
 }
 
-/**
- * Moves one edge or corner of the box. Widths and heights are fractions of the
- * photo, so `normRatio` (a pixel ratio expressed in those fractions) is what
- * keeps a preset frame honest on a photo that is not square.
- */
+/** Widths are fractions of the photo; `normRatio` keeps a preset honest on a non-square one. */
 function resizeBox(
   box: Crop,
   handle: ResizeHandle,
@@ -249,11 +245,7 @@ async function toWorkingCanvas(source: File | string): Promise<HTMLCanvasElement
   return canvas;
 }
 
-/**
- * A dependency-free crop frame: the photo is fitted to the stage, and a box on
- * top of it can be moved and resized freely (or held to a preset ratio).
- * Drag with a pointer, or use the arrow keys; Shift and an arrow resize.
- */
+/** Pointer or keyboard crop frame, with optional preset ratios. */
 export function PhotoCropper({ source, onCancel, onConfirm }: PhotoCropperProps) {
   const { t } = useLanguage();
   const [bitmap, setBitmap] = useState<HTMLCanvasElement | null>(null);

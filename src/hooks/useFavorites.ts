@@ -2,12 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { supabase } from "../lib/supabase";
 import { useAuth } from "./useAuth";
 
-/**
- * A bookmark, not an edit: the letter itself never changes, and each member
- * keeps their own shelf. The row is `(user_id, letter_id)` in
- * `public.letter_favorites`, and Row Level Security only ever hands back the
- * signed-in member's own rows.
- */
+/** Each member keeps their own bookmark row; RLS returns only their own. */
 const TABLE = "letter_favorites";
 
 export interface FavoritesValue {

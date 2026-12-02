@@ -1,8 +1,4 @@
-/**
- * Audio rules live here rather than beside the tracks hook: a module that
- * exports both a component and plain functions makes Fast Refresh fall back to
- * a full reload.
- */
+/** Kept out of the tracks hook so Fast Refresh does not fall back to a full reload. */
 
 export const MAX_TRACK_BYTES = 40 * 1024 * 1024;
 

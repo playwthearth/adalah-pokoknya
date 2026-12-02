@@ -10,10 +10,7 @@ interface PlateProps {
   decorative?: boolean;
 }
 
-/**
- * A photograph mounted on the page: a thin paper margin, a hairline edge and
- * an italic caption. One component for every plate outside the archive.
- */
+/** A photograph mounted on the page: paper margin, hairline edge, italic caption. */
 export function Plate({
   src,
   caption,

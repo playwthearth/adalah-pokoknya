@@ -11,11 +11,7 @@ interface NotificationToastsProps {
   onNavigate: (route: Route) => void;
 }
 
-/**
- * What arrives while the page is open slides in over the corner the way a
- * laptop or a phone announces it: one card per arrival, a moment on screen,
- * gone unless it is opened. The bell keeps the list for whoever was away.
- */
+/** Live arrivals slide in over the corner and fold away unless opened. */
 export function NotificationToasts({ onNavigate }: NotificationToastsProps) {
   const { t, locale } = useLanguage();
   const { toasts, dismissToast, markSeen } = useNotifications();

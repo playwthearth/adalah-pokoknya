@@ -16,13 +16,8 @@ function focusableWithin(root: HTMLElement): HTMLElement[] {
 }
 
 /**
- * Keeps keyboard focus inside an open dialog: moves it in on open (unless a
- * child already has it), wraps Tab/Shift+Tab at the edges, handles Escape, and
- * returns focus to whatever had it before on close.
- *
- * The effect deliberately depends only on `open`: the close callback is read
- * through a ref, so an inline arrow from the parent cannot re-trap on every
- * render.
+ * Traps Tab, closes on Escape, restores focus on close. `onClose` is read through
+ * a ref so a parent's inline arrow cannot re-trap on every render.
  */
 export function useFocusTrap<T extends HTMLElement>(
   open: boolean,

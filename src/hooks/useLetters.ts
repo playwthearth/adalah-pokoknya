@@ -5,16 +5,9 @@ import type { Language, Letter, LetterCategory, LetterDecor, Localized } from ".
 import { photoExtension } from "../utils/image";
 import { useAuth } from "./useAuth";
 
-/**
- * Letters written in the app, on top of the ones kept in `src/data/letters.ts`.
- * Both members read the same list, so a letter the other person writes appears
- * on its own.
- */
+/** Letters written in the app, on top of `src/data/letters.ts`; shared by both members. */
 const POLL_MS = 60000;
-/**
- * Letter photos use the same private bucket as the archive: members may read
- * every photo, and each upload lands in its writer's own folder.
- */
+/** Same private bucket as the archive; each upload lands in its writer's folder. */
 const BUCKET = "memories";
 const SIGNED_URL_TTL = 60 * 60 * 2;
 /** Re-sign a photo well before its two-hour link lapses. */
@@ -28,10 +21,7 @@ export interface LetterDraft {
   date: string;
   /** ISO date the letter stays tied shut until; "" means it is open. */
   sealedUntil: string;
-  /**
-   * The language it was written in. The words are kept exactly as typed and
-   * stand in for every language, rather than inventing translations.
-   */
+  /** Language it was written in; the words stand in for every language. */
   language: Language;
   /** A photo chosen from the device, a drive or the camera, if any. */
   photo: File | null;

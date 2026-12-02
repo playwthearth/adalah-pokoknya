@@ -1,8 +1,4 @@
-/**
- * The room's light: one cool wash from the upper right, one warm wash from the
- * lower left. No particles, no grid, no sweep — the paper and the photographs
- * carry the atmosphere.
- */
+/** One cool wash upper right, one warm wash lower left; no particles or grid. */
 export function Ambient() {
   return (
     <div

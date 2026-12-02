@@ -9,11 +9,7 @@ interface SectionHeaderProps {
   aside?: ReactNode;
 }
 
-/**
- * A room's opening spread: the name set large, the note beside it, one rule
- * above. The kana watermark and the numbered eyebrow are gone; the Japanese
- * name sits quietly next to the English one instead of decorating the page.
- */
+/** A room's opening spread: name set large, note beside it, one rule above. */
 export function SectionHeader({ eyebrow, title, jp, description, aside }: SectionHeaderProps) {
   const { language } = useLanguage();
   // The Japanese accent word would repeat the title when the site is in Japanese.
@@ -21,8 +17,7 @@ export function SectionHeader({ eyebrow, title, jp, description, aside }: Sectio
 
   return (
     <header className="relative pt-6 sm:pt-8">
-      {/* The rule is drawn, not ruled: it arrives like a pencil line across the
-          spread instead of appearing already printed. */}
+      {/* Drawn across the spread like a pencil line, not printed. */}
       <span
         aria-hidden="true"
         className="rule-draw absolute inset-x-0 top-0 block h-px bg-line"

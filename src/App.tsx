@@ -97,9 +97,8 @@ function Experience() {
     }
   };
 
-  // Swapped directly rather than through AnimatePresence: an exit animation
-  // that never reports completion (reduced-motion devices) would leave the
-  // landing page on screen forever and the app would never mount.
+  // Swapped directly rather than through AnimatePresence: an exit that never
+  // completes under reduced motion would leave the cover up forever.
   if (!entered) return <Landing onEnter={enter} />;
 
   return (

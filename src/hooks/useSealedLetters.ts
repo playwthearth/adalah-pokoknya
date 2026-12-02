@@ -7,11 +7,7 @@ import { useLanguage } from "./useLanguage";
 import { useNow } from "./useNow";
 import { useSettings } from "./useSettings";
 
-/**
- * The seal on a letter, without the letter. Only the title and `sealed_until`
- * are read, so words that are still tied shut never reach the dashboard or
- * the bell.
- */
+/** Only id, title and `sealed_until` are read, so sealed words never reach the bell. */
 const COLUMNS = "id, title, sealed_until";
 /** A new seal is not urgent; the day itself turns over without a request. */
 const POLL_MS = 3 * 60 * 1000;
@@ -37,10 +33,7 @@ export interface SealedLettersValue {
   today: string;
 }
 
-/**
- * Both the bell and the dashboard read this one list, so it is fetched once by
- * the notifications provider rather than once per consumer.
- */
+/** Fetched once by the notifications provider; the bell and dashboard share it. */
 export function useSealedLetters(): SealedLettersValue {
   const { userId } = useAuth();
   const { language } = useLanguage();

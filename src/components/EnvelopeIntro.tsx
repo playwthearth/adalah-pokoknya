@@ -4,11 +4,7 @@ import { DUR, EASE_SOFT, INTRO_MS } from "../lib/motion";
 import { useLanguage } from "../hooks/useLanguage";
 import { Blossom } from "./Marks";
 
-/**
- * A short opening: the envelope's flap lifts, a folded sheet rises out of it,
- * and the letter takes over. It runs once per visit, can be skipped at any
- * moment, and collapses to nothing when the reader prefers reduced motion.
- */
+/** The flap lifts, a sheet rises; once per visit, skippable, gone under reduced motion. */
 export function EnvelopeIntro({ onDone }: { onDone: () => void }) {
   const { t } = useLanguage();
   const reduceMotion = useReducedMotion();

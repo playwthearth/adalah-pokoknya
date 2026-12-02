@@ -191,9 +191,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       });
 
       if (!error) {
-        // Resolve from the session we just got instead of waiting only on the
-        // auth listener: if that event never fires the gate would sit on a
-        // disabled form forever. The listener's later call is a no-op.
+        // Resolve from this session: waiting only on the auth listener could leave
+        // the gate on a disabled form forever. The listener's later call is a no-op.
         await resolve(data.session ?? null);
         return { status: "ok" };
       }
@@ -262,10 +261,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return { status: "error", detail: describeError(error) };
       }
 
-      // Settle this session here instead of waiting on the auth listener. The
-      // listener may have fired for the recovery link before this tab was
-      // listening, and the gate would then drop her on the sign-in screen with
-      // a perfectly good session sitting behind it.
+      // Settle here: the listener may have fired before this tab was listening, which
+      // would drop her on the sign-in screen with a valid session behind it.
       const { data: settled } = await supabase.auth.getSession();
       const session = settled.session ?? data.session;
       if (session) await resolve(session, true);
@@ -278,9 +275,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [resolve],
   );
 
-  // Walking away for half an hour ends the visit, so the gate asks for the
-  // password again. The last activity is kept in storage, because closing the
-  // tab or reloading should not hand out a fresh thirty minutes.
+  // Thirty idle minutes ends the visit; the stamp lives in storage so a reload
+  // does not hand out a fresh thirty.
   const userId = session?.user.id ?? "";
   useEffect(() => {
     if (!supabase) return;

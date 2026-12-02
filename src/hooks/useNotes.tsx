@@ -37,16 +37,9 @@ const NotesContext = createContext<NotesContextValue | null>(null);
 
 const NOTE_COLUMNS = "id, author_id, author_email, author_name, kind, body, created_at";
 const NOTE_LIMIT = 60;
-/**
- * Safety net under realtime: if the notes table is not published for realtime,
- * or the socket drops, a quiet read still brings the other person's note in
- * while the tab is on screen. Never runs in the background.
- */
+/** Safety net under realtime: a quiet read while the tab is visible. */
 const POLL_MS = 30000;
-/**
- * A daily note belongs to the day it was written and goes when that day ends
- * in the shared zone. Love messages are kept for good.
- */
+/** Daily notes end with their day in the shared zone; love notes stay. */
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Two days of slack so any zone's date rollover is covered by the read. */
 const READ_BACK_MS = 2 * DAY_MS;
@@ -81,10 +74,7 @@ export function NotesProvider({ children }: { children: ReactNode }) {
   const [limit, setLimit] = useState(NOTE_LIMIT);
   const [error, setError] = useState(false);
 
-  /**
-   * `silent` reads happen in the background: they must not flash the skeleton
-   * or replace a note that arrived while the request was in flight.
-   */
+  /** Silent reads must not flash the skeleton or replace a note that arrived meanwhile. */
   const load = useCallback(async (silent: boolean, fetchLimit = limit) => {
     const client = supabase;
     if (!client) return;
@@ -246,7 +236,6 @@ export function NotesProvider({ children }: { children: ReactNode }) {
     async (id: string, { kind, body, authorName }: NewNote) => {
       if (!supabase || !userId) throw new Error("not signed in");
 
-      // 1. Attempt in-place update first
       const { data, error: failure } = await supabase
         .from("notes")
         .update({
@@ -267,11 +256,8 @@ export function NotesProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      // 2. In-place update is refused when the table has no UPDATE grant or
-      //    policy yet (see supabase/schema.sql: notes_update). Fall back to a
-      //    replace — but write the new row first and only then remove the old
-      //    one, so a failed request can never leave the note missing. The note
-      //    keeps its text; only its id and created_at are renewed.
+      // No UPDATE grant yet: write the replacement row before removing the old one,
+      // so a failed request cannot leave the note missing.
       const insertRes = await supabase
         .from("notes")
         .insert({

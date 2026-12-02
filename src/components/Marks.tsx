@@ -1,9 +1,4 @@
-/**
- * The marks the interface actually renders. Everything here is purely visual
- * and drawn in currentColor, so a single text-* class tints it. The drifting
- * petals, sparkles, vines and frame ticks were retired with the printed
- * almanac; only the blossom still signs the page.
- */
+/** Drawn in currentColor so a text-* class tints it; only the blossom remains. */
 
 interface MarkProps {
   className?: string;

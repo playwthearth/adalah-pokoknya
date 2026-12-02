@@ -1,16 +1,9 @@
 import type { LetterCategory, NoteKind } from "../types";
 
-/**
- * The two voices the design is built from: Subaru's warmth, Saku's calm, and
- * the shared tone where the two meet. Every content surface picks one of these
- * instead of choosing a colour of its own.
- */
+/** The two voices: Subaru's warmth, Saku's calm, and the shared tone between. */
 export type Identity = "id-subaru" | "id-saku" | "id-shared";
 
-/**
- * Letters take the voice that fits what they are: an anniversary is warm, an
- * encouragement is cool, and a piece about the two of them carries both.
- */
+/** Love and birthday are warm, encouragement and thoughts cool, the rest shared. */
 export function letterIdentity(category: LetterCategory): Identity {
   switch (category) {
     case "love":

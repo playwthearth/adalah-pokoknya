@@ -145,9 +145,7 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  // A stored song that is not in the library yet (or any more) starts at the
-  // first track once the shared library has loaded — not before, or a resumed
-  // upload would be replaced by the first of the bundled songs.
+  // Wait for the library: resuming before it loads would fall back to the first song.
   useEffect(() => {
     if (tracksLoading || tracks.length === 0) return;
     if (currentId && tracks.some((track) => track.id === currentId)) return;

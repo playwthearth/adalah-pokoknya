@@ -118,7 +118,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
   // Look for a throwback note from this exact calendar day in a past year or month
   const throwback = useMemo(() => {
     if (notes.length === 0) return null;
-    // 1. Same month and day in a previous year
+    // Same month and day in a past year, else the same day a month back.
     for (const note of notes) {
       const parts = zonedParts(new Date(note.created_at), zone);
       if (!parts) continue;
@@ -127,7 +127,6 @@ export function Dashboard({ onNavigate }: DashboardProps) {
         return { note, label: t.dashboard.throwback.yearsAgo(yearsAgo) };
       }
     }
-    // 2. Same day of month in a previous month
     for (const note of notes) {
       const parts = zonedParts(new Date(note.created_at), zone);
       if (!parts) continue;

@@ -2,12 +2,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import type { ReactNode } from "react";
 import { DUR, EASE_OUT } from "../lib/motion";
 
-/**
- * A viewport-sized blur is the one thing a phone GPU resents on every scroll, so
- * a narrow screen keeps the fade and the lift and drops the filter. Read once,
- * like the page transition: an entrance does not need to re-decide its shape
- * when a window is dragged about mid-scroll.
- */
+/** Below 640px the blur is dropped: a phone GPU pays for it on every scroll. */
 const canBlurReveal =
   typeof window !== "undefined" && !window.matchMedia("(max-width: 639px)").matches;
 
@@ -29,10 +24,8 @@ export function Reveal({
 }: RevealProps) {
   const reduceMotion = useReducedMotion();
 
-  // With reduced motion the entrance is not merely shortened — it does not
-  // exist. Rendering a plain div is the only way to be certain the content is
-  // present: a shortened framer animation can still be interrupted, and a
-  // `whileInView` that never runs would leave the passage at opacity 0.
+  // With reduced motion render a plain div: a whileInView that never runs would
+  // otherwise leave the passage at opacity 0.
   if (reduceMotion) {
     return <div className={className}>{children}</div>;
   }

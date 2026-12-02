@@ -1,10 +1,6 @@
 import { parseISODate } from "./format";
 
-/**
- * A letter is tied shut while today is still before the day it opens. The
- * comparison uses civil dates ("YYYY-MM-DD"), so the morning it is due it
- * opens on its own without anyone having to change a row.
- */
+/** Civil dates: the morning a letter is due it opens with no row change. */
 export function isSealed(sealedUntil: string | null | undefined, todayISO: string): boolean {
   if (!sealedUntil) return false;
   return sealedUntil > todayISO;

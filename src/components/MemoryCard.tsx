@@ -11,11 +11,7 @@ interface MemoryCardProps {
   onEdit: () => void;
 }
 
-/**
- * One entry in the archive: the photograph on the left, the date and note on
- * the right, separated by a rule. Every entry reads the same way — the date
- * margin is where the eye lands, and the tilt, tape and plate numbers are gone.
- */
+/** One archive entry: photograph left, date and note right. */
 export function MemoryCard({ memory, index, onOpen, onEdit }: MemoryCardProps) {
   const { t, locale } = useLanguage();
 
@@ -28,9 +24,7 @@ export function MemoryCard({ memory, index, onOpen, onEdit }: MemoryCardProps) {
         className="photo print-lift block w-full self-start text-left"
       >
         {memory.image ? (
-          /* The print keeps the photograph's own shape: a landscape photo is
-             mounted landscape, a portrait one portrait. Nothing is cropped
-             away, and a small photograph is never blown up past its own size. */
+          /* The print keeps the photo's own shape: nothing cropped or blown up. */
           <img
             src={memory.image}
             alt={memory.title}

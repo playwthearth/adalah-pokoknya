@@ -137,9 +137,8 @@ export function MemoryEditor({ memory, onClose, onSave, onDelete }: MemoryEditor
     }
   };
 
-  // Portalled to <body>: an ancestor with a CSS filter (the page transition)
-  // becomes the containing block for fixed children, which would pin this
-  // sheet to the top of the document instead of the viewport.
+  // Portalled to <body>: a filtered ancestor would become the containing block
+  // for this fixed sheet and pin it to the document.
   return createPortal(
     <div
       ref={sheetRef}

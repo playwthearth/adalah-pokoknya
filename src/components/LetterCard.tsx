@@ -16,11 +16,7 @@ interface LetterCardProps {
   today: string;
 }
 
-/**
- * A letter in the archive: date and collection in the margin above the title,
- * a short excerpt, and the print it carries on the right. The numbered column
- * and hand-drawn seal are gone; a single bookmark still marks a favourite.
- */
+/** A letter in the archive: date, collection, excerpt, print, and a bookmark. */
 export function LetterCard({
   letter,
   onOpen,
@@ -95,8 +91,7 @@ export function LetterCard({
           </h3>
 
           {sealed ? (
-            /* Not a word of it shows while the sheet is tied: a band of string
-               drawn through the card is all a sealed letter says. */
+            /* A sealed sheet shows a band of string, never its words. */
             <div aria-hidden="true" className="mt-5 flex items-center gap-3">
               <span className="h-px flex-1 bg-line" />
               <span className="knot text-plum/70" />

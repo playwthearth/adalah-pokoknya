@@ -25,11 +25,7 @@ const order: {
   { route: "notes", key: "notes" },
 ];
 
-/**
- * The running head of the almanac: the name at the left, the rooms in the
- * middle, the instruments at the right. No numbering, no all-caps — the active
- * room is marked by a single oxide rule, the way a printed index marks a page.
- */
+/** Name, rooms, instruments; the active room is marked by one oxide rule. */
 export function Navbar({ route, onNavigate }: NavbarProps) {
   const { t } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);

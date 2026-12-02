@@ -12,11 +12,7 @@ interface LandingProps {
   onEnter: () => void;
 }
 
-/**
- * The cover: a dated front page rather than a scrapbook. Type on the left, two
- * photographs mounted on the right, and the clock that belongs to both people.
- * One page-load settle, no per-element cascade.
- */
+/** The cover: dated front page, type left, two mounted photographs right, one settle. */
 export function Landing({ onEnter }: LandingProps) {
   const { t, locale } = useLanguage();
   const { settings } = useSettings();

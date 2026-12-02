@@ -1,21 +1,11 @@
 import type { Track } from "../types";
 
-/**
- * The playlist is intentionally small and replaceable.
- *
- * To add your own music:
- *  1. Drop the audio file into  public/assets/music/
- *  2. Add an entry below with the same path, e.g. song("our-song.mp3")
- *  3. Keep `duration` optional — it is used until the browser reads metadata.
- */
+/** Drop audio into `public/assets/music/` and add an entry; `duration` is optional. */
 
 /** Filenames carry spaces and Japanese characters; the browser needs them escaped. */
 const song = (file: string) => encodeURI(`/assets/music/${file}`);
 
-/**
- * The cover art carried inside each song file, extracted into
- * `public/assets/covers/`. A track without one shows an archive plate instead.
- */
+/** Cover art under `public/assets/covers/`; a track without one shows a plate. */
 const cover = (id: string) => `/assets/covers/${id}.jpg`;
 
 export const playlist: Track[] = [

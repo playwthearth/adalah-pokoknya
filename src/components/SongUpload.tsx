@@ -18,11 +18,7 @@ const fieldClass =
 const actionClass =
   "inline-flex min-h-11 items-center justify-center gap-2 border px-4 text-[10px] tracking-[0.18em] transition-colors";
 
-/**
- * Reads the length before uploading, so the list can show a time straight
- * away. A browser that cannot decode the file (an unusual FLAC, say) simply
- * returns null and the player fills it in later.
- */
+/** Reads the length before upload; null when the browser cannot decode the file. */
 function readDuration(file: File): Promise<number | null> {
   return new Promise((resolve) => {
     const url = URL.createObjectURL(file);

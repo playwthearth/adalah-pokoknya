@@ -11,10 +11,7 @@ const LABELS = [
   "LINK ESTABLISHED",
 ];
 
-/**
- * A slow band of repeated marks between the page and the footer. Decorative
- * only — the words are motifs, not content, so it is hidden from assistive tech.
- */
+/** Decorative words, not content: hidden from assistive tech. */
 export function Ticker() {
   return (
     <div

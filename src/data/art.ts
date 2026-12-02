@@ -1,11 +1,4 @@
-/**
- * The plates used across the site.
- *
- * These are the images provided for this project. To change the scrapbook
- * without touching a component, replace the files under
- * `public/assets/characters/` and keep the names — every plate is referenced
- * from here.
- */
+/** Plates under `public/assets/characters/`: replace the files, keep the names. */
 export const art = {
   /** Saku, three panels. */
   saku: "/assets/characters/saku-page.webp",

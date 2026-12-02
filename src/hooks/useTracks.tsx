@@ -53,11 +53,7 @@ export function TracksProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
-  /**
-   * Signed links are kept for the visit. A re-read must never hand the player
-   * a new link for a song it already holds: the changed `src` would restart
-   * it. Only paths that are new get signed.
-   */
+  /** Link kept for the visit: a new URL would restart a song already playing. */
   const signed = useRef(new Map<string, string>());
   /** One read at a time; a focus during a read is dropped, not queued. */
   const reading = useRef(false);

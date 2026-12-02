@@ -1,12 +1,7 @@
 import type { Note } from "../types";
 
-/**
- * Folds a realtime insert into the list. Kept pure so the rule that loaded
- * history survives an arriving note can be tested without a socket.
- *
- * `limit` is the current page size; history already on screen may exceed it
- * after "load earlier notes", and a single arrival must not cut it back.
- */
+/** Pure so the rule can be tested without a socket. `limit` is the page size;
+ * history already on screen may exceed it and must not be cut back. */
 export function withIncomingNote(current: Note[], incoming: Note, limit: number): Note[] {
   if (current.some((note) => note.id === incoming.id)) return current;
   return [incoming, ...current]
