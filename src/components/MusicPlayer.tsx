@@ -156,7 +156,7 @@ export function MusicPlayer() {
               onClick={toggleMute}
               aria-label={muted ? t.playlist.unmute : t.playlist.mute}
               aria-pressed={muted}
-              className="control border-line/80"
+              className="control"
             >
               {muted ? (
                 <VolumeX size={15} strokeWidth={1.5} aria-hidden="true" />

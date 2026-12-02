@@ -42,7 +42,7 @@ export function NotificationToasts({ onNavigate }: NotificationToastsProps) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: reduceMotion ? 0 : DUR.base, ease: EASE_SOFT }}
-            className="pointer-events-auto flex items-start gap-3 border border-l-2 border-line/80 border-l-plum/70 bg-mist px-3.5 py-3 shadow-[0_18px_38px_-26px_rgba(52,52,64,0.55)]"
+            className="pointer-events-auto flex items-start gap-3 border border-l-2 border-line/80 border-l-plum/70 bg-mist px-3.5 py-3 shadow-sheet"
           >
             <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center border border-line/70 bg-lavender/30 text-navy">
               {toast.kind === "notes" ? (

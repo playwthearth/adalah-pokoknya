@@ -329,7 +329,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
                 size={14}
                 strokeWidth={1.5}
                 aria-hidden="true"
-                className="mt-1 shrink-0 text-muted-strong transition-colors group-hover:text-ember"
+                className="mt-1 shrink-0 text-muted-strong transition-colors group-hover:text-ink"
               />
             </button>
           )}
@@ -430,7 +430,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
                     size={14}
                     strokeWidth={1.5}
                     aria-hidden="true"
-                    className="hidden shrink-0 text-muted-strong transition-colors group-hover:text-ember sm:block"
+                    className="hidden shrink-0 text-muted-strong transition-colors group-hover:text-ink sm:block"
                   />
                 </button>
               </li>
@@ -459,7 +459,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
                   size={17}
                   strokeWidth={1.4}
                   aria-hidden="true"
-                  className="mt-1 shrink-0 text-muted-strong transition-colors group-hover:text-ember"
+                  className="mt-1 shrink-0 text-muted-strong transition-colors group-hover:text-ink"
                 />
                 <span className="min-w-0 flex-1">
                   <span className="block font-display text-[1.2rem] leading-tight text-ink">
@@ -473,7 +473,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
                   size={14}
                   strokeWidth={1.5}
                   aria-hidden="true"
-                  className="mt-1 shrink-0 text-muted-strong transition-colors group-hover:text-ember"
+                  className="mt-1 shrink-0 text-muted-strong transition-colors group-hover:text-ink"
                 />
               </button>
             );

@@ -89,7 +89,7 @@ export function NotificationBell({ onNavigate }: NotificationBellProps) {
           id="notification-panel"
           role="region"
           aria-label={t.notifications.label}
-          className="fixed inset-x-2 top-[4.25rem] z-60 border border-line/80 bg-mist shadow-[0_24px_50px_-32px_rgba(52,52,64,0.55)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-[20rem]"
+          className="fixed inset-x-2 top-[4.25rem] z-60 border border-line/80 bg-mist shadow-panel sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-[20rem]"
         >
           <div className="flex items-center justify-between gap-3 border-b border-line/70 px-4 py-3">
             <span className="label">{t.notifications.label}</span>

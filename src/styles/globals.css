@@ -50,6 +50,14 @@
 
   /* Printed corners: square, with only the smallest easing. */
   --radius-panel: 2px;
+
+  /* One ink shadow, at four distances: a sheet on the page, a print on a
+     sheet, a dialog above both, and the bar that sits over them. No shadow in
+     this world is tinted anything but the ink. */
+  --shadow-sheet: 0 18px 40px -42px rgba(27, 38, 32, 0.55);
+  --shadow-mount: 0 10px 24px -26px rgba(27, 38, 32, 0.6);
+  --shadow-panel: 0 40px 120px -60px rgba(27, 38, 32, 0.55);
+  --shadow-bar: 0 -18px 40px -36px rgba(27, 38, 32, 0.6);
 }
 
 @layer base {
@@ -278,7 +286,7 @@
     background-color: var(--color-surface);
     border: 1px solid var(--color-line);
     border-radius: var(--radius-panel);
-    box-shadow: 0 18px 40px -42px rgba(27, 38, 32, 0.55);
+    box-shadow: var(--shadow-sheet);
     transition:
       border-color var(--dur-quick) var(--ease-soft),
       background-color var(--dur-quick) var(--ease-soft),
@@ -305,7 +313,7 @@
     border: 1px solid var(--color-line);
     padding: 0.4rem;
     /* A mount, not a drop shadow: the sheet sits a hair above the page. */
-    box-shadow: 0 10px 24px -26px rgba(27, 38, 32, 0.6);
+    box-shadow: var(--shadow-mount);
   }
   .photo img {
     display: block;
@@ -415,7 +423,7 @@
       background-color var(--dur-quick) var(--ease-soft);
   }
   .btn-quiet:hover {
-    color: var(--color-ember);
+    color: var(--color-ink);
   }
 
   /* The two button weights the interface actually needs. */
@@ -440,10 +448,13 @@
       color var(--dur-quick) var(--ease-soft),
       transform var(--dur-quick) var(--ease-soft);
   }
+  /* A sealed button darkens its edge and lifts; it never turns into the
+     oxide signal, which belongs to the present moment. */
   .btn-solid:hover {
-    background-color: var(--color-ember);
-    border-color: var(--color-ember);
-    color: #fbf7f2;
+    background-color: var(--color-ink);
+    border-color: var(--color-navy);
+    color: var(--color-surface);
+    transform: translateY(-1px);
   }
   .btn-solid:active {
     transform: translateY(1px);
@@ -546,7 +557,7 @@
     border-color: var(--color-ink);
     background-color: var(--color-ink);
     color: var(--color-mist);
-    box-shadow: 0 14px 28px -20px rgba(27, 38, 32, 0.65);
+    box-shadow: var(--shadow-mount);
   }
   /* The filled control deepens and lifts a hair. Oxide stays with the present
      moment, so a transport button never borrows it. */
@@ -816,7 +827,7 @@ input[type="range"].range:disabled {
       rgba(0, 0, 0, 0.18) 1px 3px
     ),
     radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.14), transparent 46%);
-  box-shadow: 0 20px 42px -32px rgba(27, 38, 32, 0.8);
+  box-shadow: var(--shadow-sheet);
 }
 
 @keyframes vinyl-spin {

@@ -163,10 +163,10 @@ export function Playlist() {
                   </span>
 
                   <span
-                    className={`inline-flex h-11 w-11 shrink-0 items-center justify-center border transition-colors ${
+                    className={`control ${
                       active
                         ? "border-navy bg-navy text-mist"
-                        : "border-line text-muted-strong group-hover:border-navy group-hover:bg-surface group-hover:text-ink"
+                        : "text-muted-strong group-hover:border-navy group-hover:bg-surface group-hover:text-ink"
                     }`}
                   >
                     {playing ? (

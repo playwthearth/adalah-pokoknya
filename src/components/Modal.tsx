@@ -66,7 +66,7 @@ export function Modal({
             tabIndex={-1}
             className={`relative my-auto w-full ${
               wide ? "max-w-4xl" : "max-w-2xl"
-            } border border-line bg-surface shadow-[0_40px_120px_-60px_rgba(27,38,32,0.55)] outline-none`}
+            } border border-line bg-surface shadow-panel outline-none`}
             initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 22, scale: 0.99 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 12, scale: 0.995 }}

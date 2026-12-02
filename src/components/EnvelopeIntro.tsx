@@ -40,7 +40,7 @@ export function EnvelopeIntro({ onDone }: { onDone: () => void }) {
         {/* The folded sheet, rising out of the envelope before the reader appears. */}
         <motion.div
           aria-hidden="true"
-          className="absolute inset-x-6 bottom-6 h-32 border border-line bg-mist shadow-[0_18px_38px_-28px_rgba(34,58,79,0.6)]"
+          className="absolute inset-x-6 bottom-6 h-32 border border-line bg-mist shadow-sheet"
           initial={{ y: 12, opacity: 0 }}
           animate={rising ? { y: -34, opacity: 1 } : { y: 12, opacity: 0 }}
           transition={{ duration: DUR.page, ease: EASE_SOFT }}

@@ -172,7 +172,7 @@ export function LetterReader({
         animate={{ opacity: 1, y: 0 }}
         exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
         transition={reduceMotion ? { duration: 0 } : panelRise}
-        className={`identity ${tone} id-sheet relative flex h-[100dvh] w-full flex-col outline-none sm:h-auto sm:max-h-[92dvh] sm:max-w-3xl sm:border sm:shadow-[0_40px_120px_-50px_rgba(58,44,52,0.45)]`}
+        className={`identity ${tone} id-sheet relative flex h-[100dvh] w-full flex-col outline-none sm:h-auto sm:max-h-[92dvh] sm:max-w-3xl sm:border sm:shadow-panel`}
       >
         <div
           role="progressbar"
