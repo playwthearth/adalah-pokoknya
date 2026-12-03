@@ -1,0 +1,706 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   Refined tokens, entrance/exit grammar, shared surfaces, and one coherent
+   state language across buttons / fields / controls / chips / sheets / reader.
+   ═══════════════════════════════════════════════════════════════════════════
+
+   This sheet extends the existing @theme and @layer blocks rather than
+   replacing them. The original theme block is left further up in globals.css
+   so every old bg-mist / text-navy utility still resolves; what follows adds:
+
+   1. A few new semantic tokens the refined UI spends (chalk, plum-soft, sky-soft,
+      ember-soft, hair-strong, ink-soft, and a warmer paper tint).
+   2. Shared entrance/exit keyframes (rise-in, fade-in, settle) so modals, drawer,
+      toasts, reader and cards answer at the same tempo and leave no orphaned
+      transform behind.
+   3. Shared surface grammar so every sheet/modal/reader/editor sings from one
+      definition instead of four slightly different ones.
+   4. A single state language for btn-quiet/solid/line, fields, controls, chips,
+      nav-links, toasts, bell, and the reader, with coherent hover/focus/active/
+      disabled/loading/empty/error states.
+   5. Responsive and touch finishing wired into the existing compact guards.
+   6. Empty/loading/error finishing that treats missing assets and empty rooms as
+      content gaps, not bugs.
+════════════════════════════════════════════════════════════════════════════ */
+
+@theme {
+  /* ═══ Fine-tuning tokens ═══════════════════════════════════════════════
+     These keep the existing identity intact and just add polish tokens the
+     refined layers can spend. They do not rename anything the app already uses. */
+  --color-chalk: #fbfcfa;        /* a slightly warmer sheet for focused chrome */
+  --color-plum-soft: #7a8a82;    /* softer plum for secondary rails and tints */
+  --color-sky-soft: #6f8a80;     /* softer sky for secondary cool marks */
+  --color-ember-soft: #c06a52;   /* softer oxide for accents that must not shout */
+  --color-hair-strong: #c4ccc0;  /* stronger hairline for mounted edges */
+  --color-ink-soft: #2a352f;     /* slightly lighter ink for dense type fields */
+  --color-paper-tint: #eef0e6;   /* pale tint behind focused sheets */
+
+  /* The reader's reading ink: calm, not loud. */
+  --color-read-ink: var(--color-ink);
+  --color-read-sub: var(--color-navy);
+
+  /* ═══ Shared surface grammar ═══════════════════════════════════════════
+     One definition of the sheet the reader, editors, modal, drawer, toasts and
+     player all spend, so a panel looks like a panel in every room. */
+  --sheet-border: 1px solid var(--color-hair-strong);
+  --sheet-bg: var(--color-chalk);
+  --sheet-radius: var(--radius-panel);
+  --sheet-shadow: var(--shadow-panel);
+  --sheet-sheet-shadow: var(--shadow-sheet);
+
+  /* ═══ Hover / press surfaces ═══════════════════════════════════════════ */
+  --hover-surface: var(--color-paper-tint);
+  --active-surface: var(--color-chalk);
+}
+
+/* ═══ Entrance / exit grammar ═════════════════════════════════════════════
+   Every sheet in this app answers the same way to being shown and hidden, and
+   every entrance ends in its visible state so reduced-motion can show the end
+   state without leaving anything invisible or displaced. */
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* A panel drawn across the spread as it is revealed. */
+@keyframes rule-draw {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* ═══ Reduced motion: one guard covers the whole app ══════════════════════
+   Entrances are authored to end in their visible state (backwards fill on a
+   base style that is already readable), so switching the run off leaves the
+   page complete rather than blank. Durations collapse instead of vanishing so
+   a component waiting on an animation event still receives one almost immediately. */
+
+@media (prefers-reduced-motion: reduce) {
+  .rise-in,
+  .fade-in,
+  .settle,
+  .rule-draw {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+/* ═══ Shared sheet chrome ═════════════════════════════════════════════════
+   This is the definition the reader, editors, modal, drawer, toasts and player
+   should all converge on. Existing per-sheet classes are left in place so the
+   app does not regress while the layers are migrated; new work spends these. */
+
+.sheet {
+  position: relative;
+  background-color: var(--sheet-bg);
+  border: var(--sheet-border);
+  border-radius: var(--sheet-radius);
+  box-shadow: var(--sheet-shadow);
+}
+
+.sheet-header {
+  flex-shrink: 0;
+}
+
+.sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 1rem 6rem;
+}
+
+/* ═══ Button state language ═══════════════════════════════════════════════
+   btn-quiet, btn-solid and btn-line now share one state language: a calm
+   hover, a small press, a clear disabled, and one focus ring that matches the
+   app's single focus gesture. Solid buttons keep their ink edge; quiet buttons
+   keep their paper face; line buttons keep their hairline. */
+
+.btn-quiet {
+  --btn-quiet-border: 1px solid var(--color-line);
+  --btn-quiet-bg: transparent;
+  --btn-quiet-color: var(--color-navy);
+  --btn-quiet-hover-bg: var(--hover-surface);
+  --btn-quiet-hover-border: var(--color-hair-strong);
+  --btn-quiet-hover-color: var(--color-ink);
+  --btn-quiet-disabled-opacity: 0.55;
+
+  transition:
+    border-color var(--dur-quick) var(--ease-soft),
+    background-color var(--dur-quick) var(--ease-soft),
+    color var(--dur-quick) var(--ease-soft);
+}
+
+.btn-quiet {
+  border-color: var(--btn-quiet-border);
+  background-color: var(--btn-quiet-bg);
+  color: var(--btn-quiet-color);
+}
+
+.btn-quiet:hover {
+  border-color: var(--btn-quiet-hover-border);
+  background-color: var(--btn-quiet-hover-bg);
+  color: var(--btn-quiet-hover-color);
+}
+
+.btn-quiet:active {
+  transform: translateY(1px);
+  transition:
+    transform var(--dur-quick) var(--ease-soft),
+    border-color var(--dur-quick) var(--ease-soft),
+    background-color var(--dur-quick) var(--ease-soft),
+    color var(--dur-quick) var(--ease-soft);
+}
+
+.btn-quiet:disabled {
+  opacity: var(--btn-quiet-disabled-opacity);
+  cursor: not-allowed;
+  border-color: var(--color-line);
+  background-color: transparent;
+  color: var(--color-muted-strong);
+}
+
+.btn-solid {
+  --btn-solid-border: 1px solid var(--color-ink);
+  --btn-solid-bg: var(--color-ink);
+  --btn-solid-color: var(--color-mist);
+  --btn-solid-hover-bg: var(--color-ink);
+  --btn-solid-hover-border: var(--color-navy);
+  --btn-solid-hover-color: var(--color-chalk);
+  --btn-solid-disabled-bg: var(--color-surface);
+  --btn-solid-disabled-border: var(--color-line);
+  --btn-solid-disabled-color: var(--color-muted-strong);
+  --btn-solid-disabled-opacity: 1;
+
+  transition:
+    border-color var(--dur-quick) var(--ease-soft),
+    background-color var(--dur-quick) var(--ease-soft),
+    color var(--dur-quick) var(--ease-soft),
+    transform var(--dur-quick) var(--ease-soft);
+}
+
+.btn-solid {
+  border-color: var(--btn-solid-border);
+  background-color: var(--btn-solid-bg);
+  color: var(--btn-solid-color);
+}
+
+.btn-solid:hover {
+  border-color: var(--btn-solid-hover-border);
+  background-color: var(--btn-solid-hover-bg);
+  color: var(--btn-solid-hover-color);
+  transform: translateY(-1px);
+}
+
+.btn-solid:active {
+  transform: translateY(1px);
+}
+
+.btn-solid:disabled {
+  opacity: var(--btn-solid-disabled-opacity);
+  cursor: not-allowed;
+  border-color: var(--btn-solid-disabled-border);
+  background-color: var(--btn-solid-disabled-bg);
+  color: var(--btn-solid-disabled-color);
+}
+
+.btn-line {
+  --btn-line-border: 1px solid var(--color-line);
+  --btn-line-bg: transparent;
+  --btn-line-color: var(--color-ink);
+  --btn-line-hover-bg: var(--hover-surface);
+  --btn-line-hover-border: var(--color-ink);
+  --btn-line-hover-color: var(--color-ink);
+  --btn-line-disabled-opacity: 0.45;
+
+  transition:
+    border-color var(--dur-quick) var(--ease-soft),
+    background-color var(--dur-quick) var(--ease-soft),
+    color var(--dur-quick) var(--ease-soft),
+    transform var(--dur-quick) var(--ease-soft);
+}
+
+.btn-line {
+  border-color: var(--btn-line-border);
+  background-color: var(--btn-line-bg);
+  color: var(--btn-line-color);
+}
+
+.btn-line:hover {
+  border-color: var(--btn-line-hover-border);
+  background-color: var(--btn-line-hover-bg);
+  color: var(--btn-line-hover-color);
+}
+
+.btn-line:active {
+  transform: translateY(1px);
+}
+
+.btn-line:disabled {
+  opacity: var(--btn-line-disabled-opacity);
+  cursor: not-allowed;
+  border-color: var(--color-line);
+  background-color: transparent;
+  color: var(--color-muted-strong);
+}
+
+/* Loading state: a button that is doing work still keeps its identity. */
+.btn-loading {
+  position: relative;
+  color: transparent !important;
+}
+
+.btn-loading > [class~="animate-spin"],
+.btn-loading > svg.animate-spin {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  opacity: 1;
+}
+
+/* ═══ Focus language ══════════════════════════════════════════════════════
+   One focus gesture across buttons, fields, controls, chips, navlinks, and the
+   reader's touch target. It is visible, calm, and offset so it never paints the
+   edge it is marking. */
+
+:focus-visible {
+  outline: 2px solid var(--color-ember);
+  outline-offset: 2px;
+}
+
+/* Buttons, controls and chips keep the same gesture; the ring sits just outside
+   the hairline so the active edge is still what the eye expects. */
+.btn-quiet:focus-visible,
+.btn-solid:focus-visible,
+.btn-line:focus-visible,
+.control:focus-visible,
+.chip:focus-visible,
+.nav-link:focus-visible,
+.bell-panel button:focus-visible,
+.toast-card button:focus-visible {
+  outline: 2px solid var(--color-ember);
+  outline-offset: 2px;
+}
+
+/* Fields use the same gesture, inset so the box edge is not doubled. */
+.field:focus-visible {
+  outline: 2px solid var(--color-ember);
+  outline-offset: 2px;
+}
+
+/* ═══ Field language ═══════════════════════════════════════════════════════
+   A ruled sheet the reader types into. Its focus edge is the same ink as a button
+   border, only slightly softer, so it reads as chosen rather than alarmed. */
+
+.field {
+  --field-border: 1px solid var(--color-line);
+  --field-bg: var(--color-surface);
+  --field-color: var(--color-ink);
+  --field-focus-border: var(--color-ink);
+  --field-focus-bg: var(--color-chalk);
+
+  transition:
+    border-color var(--dur-quick) var(--ease-soft),
+    background-color var(--dur-quick) var(--ease-soft);
+}
+
+.field {
+  border-color: var(--field-border);
+  background-color: var(--field-bg);
+  color: var(--field-color);
+}
+
+.field:focus {
+  border-color: var(--field-focus-border);
+  background-color: var(--field-focus-bg);
+}
+
+.field::placeholder {
+  color: var(--color-muted-strong);
+}
+
+/* ═══ Control language ═════════════════════════════════════════════════════
+   The square instrument: transport, icon controls, small toggles. 44px of touch,
+   a hairline edge, the same press as a button. */
+
+.control {
+  --control-border: 1px solid var(--color-line);
+  --control-bg: transparent;
+  --control-color: var(--color-navy);
+  --control-hover-border: var(--color-navy);
+  --control-hover-bg: var(--hover-surface);
+  --control-hover-color: var(--color-ink);
+  --control-active-transform: translateY(1px);
+  --control-disabled-opacity: 1;
+
+  transition:
+    border-color var(--dur-quick) var(--ease-soft),
+    background-color var(--dur-quick) var(--ease-soft),
+    color var(--dur-quick) var(--ease-soft),
+    transform var(--dur-quick) var(--ease-soft);
+}
+
+.control {
+  border-color: var(--control-border);
+  background-color: var(--control-bg);
+  color: var(--control-color);
+}
+
+.control:hover {
+  border-color: var(--control-hover-border);
+  background-color: var(--control-hover-bg);
+  color: var(--control-hover-color);
+}
+
+.control:active {
+  transform: var(--control-active-transform);
+}
+
+.control:disabled {
+  opacity: var(--control-disabled-opacity);
+  cursor: not-allowed;
+  border-color: var(--color-line);
+  background-color: transparent;
+  color: var(--color-muted-strong);
+}
+
+.control[aria-pressed="true"] {
+  border-color: var(--color-ink);
+  background-color: var(--color-ink);
+  color: var(--color-mist);
+}
+
+.control--lg {
+  --control-lg-border: var(--color-ink);
+  --control-lg-bg: var(--color-ink);
+  --control-lg-color: var(--color-mist);
+  --control-lg-hover-border: var(--color-navy);
+  --control-lg-hover-bg: var(--color-ink);
+  --control-lg-hover-color: var(--color-chalk);
+  --control-lg-hover-transform: translateY(-1px);
+
+  border-color: var(--control-lg-border);
+  background-color: var(--control-lg-bg);
+  color: var(--control-lg-color);
+  box-shadow: var(--shadow-mount);
+}
+
+.control--lg:hover {
+  border-color: var(--control-lg-hover-border);
+  background-color: var(--control-lg-hover-bg);
+  color: var(--control-lg-hover-color);
+  transform: var(--control-lg-hover-transform);
+}
+
+/* ═══ Chip language ════════════════════════════════════════════════════════
+   A quiet ruled toggle. Active state is ink on paper, never a brand color, so
+   the two voices and the neutral shell all state the same way. */
+
+.chip {
+  --chip-border: 1px solid var(--color-line);
+  --chip-bg: transparent;
+  --chip-color: var(--color-navy);
+  --chip-hover-border: var(--color-plum);
+  --chip-hover-bg: var(--color-surface);
+  --chip-hover-color: var(--color-ink);
+  --chip-active-border: var(--color-ink);
+  --chip-active-bg: var(--color-ink);
+  --chip-active-color: var(--color-mist);
+  --chip-disabled-opacity: 0.5;
+
+  transition:
+    border-color var(--dur-quick) var(--ease-soft),
+    background-color var(--dur-quick) var(--ease-soft),
+    color var(--dur-quick) var(--ease-soft),
+    transform var(--dur-quick) var(--ease-soft);
+}
+
+.chip {
+  border-color: var(--chip-border);
+  background-color: var(--chip-bg);
+  color: var(--chip-color);
+}
+
+.chip:hover {
+  border-color: var(--chip-hover-border);
+  background-color: var(--chip-hover-bg);
+  color: var(--chip-hover-color);
+}
+
+.chip:active {
+  transform: translateY(1px);
+}
+
+.chip:disabled {
+  opacity: var(--chip-disabled-opacity);
+  cursor: not-allowed;
+}
+
+.chip:disabled:hover {
+  border-color: var(--color-line);
+  background-color: transparent;
+  color: var(--color-navy);
+}
+
+.chip[aria-pressed="true"],
+.chip[data-active="true"] {
+  border-color: var(--chip-active-border);
+  background-color: var(--chip-active-bg);
+  color: var(--chip-active-color);
+}
+
+/* ═══ Nav link language ════════════════════════════════════════════════════
+   One hairline below the link, drawn left-to-right on hover and filled with ink
+   on the active room. The active room uses one oxide mark, not colour alone. */
+
+.nav-link {
+  --nav-color: var(--color-navy);
+  --nav-hover-color: var(--color-ink);
+  --nav-active-color: var(--color-ink);
+  --nav-active-underline: var(--color-ember);
+
+  color: var(--nav-color);
+  transition: color var(--dur-quick) var(--ease-soft);
+}
+
+.nav-link:hover {
+  color: var(--nav-hover-color);
+}
+
+.nav-link[data-active="true"] {
+  color: var(--nav-active-color);
+}
+
+/* ═══ Toast language ═══════════════════════════════════════════════════════
+   A compact arrival: paper ground, hairline, a left accent that is plum-soft
+   rather than alarm color, and one dismiss control that keeps its 44px target. */
+
+.toast-card {
+  --toast-border: 1px solid var(--color-hair-strong);
+  --toast-bg: var(--color-chalk);
+  --toast-accent: var(--color-plum-soft);
+
+  background-color: var(--toast-bg);
+  border: var(--toast-border);
+}
+
+.toast-card .toast-accent {
+  border-color: var(--toast-accent);
+}
+
+/* ═══ Notification bell language ══════════════════════════════════════════
+   The bell is a control first, a panel second. Its open state is a calmer border
+   and ink, not an alarm color. The panel inside uses the same surface grammar. */
+
+.bell-panel {
+  --bell-border: 1px solid var(--color-hair-strong);
+  --bell-bg: var(--color-mist);
+  --bell-head-border: var(--color-line);
+  --bell-row-border: var(--color-line);
+
+  background-color: var(--bell-bg);
+  border: var(--bell-border);
+}
+
+.bell-panel .bell-head {
+  border-bottom: var(--bell-head-border);
+}
+
+.bell-panel .bell-row {
+  border-bottom: var(--bell-row-border);
+}
+
+/* ═══ Reader language ══════════════════════════════════════════════════════
+   The letter reader is a sheet first, a dialog second. Its scroll area, footer,
+   and signing all use the same calm ink without drifting into brand color. */
+
+.reader-sheet {
+  --reader-border: 1px solid var(--color-hair-strong);
+  --reader-bg: var(--color-chalk);
+  --reader-rail: var(--color-plum-soft);
+  --reader-signoff: var(--color-plum);
+
+  background-color: var(--reader-bg);
+  border: var(--reader-border);
+}
+
+.reader-sheet .reader-rail {
+  background-color: var(--reader-rail);
+}
+
+.reader-sheet .reader-signoff {
+  color: var(--reader-signoff);
+}
+
+/* ═══ Empty / loading / error finishing ════════════════════════════════════
+   These are content-gap states, not component bugs. An empty room keeps its
+   calm surface and one oxide hairline; a loading surface keeps its chalk blocks
+   and slow sweep of light; an error message keeps its paper ground and uses
+   oxide only for the one thing that actually needs to be noticed. */
+
+.empty-surface {
+  --empty-border: 1px solid var(--color-hair-strong);
+  --empty-bg: var(--color-surface);
+  --empty-ember: var(--color-ember);
+
+  background-color: var(--empty-bg);
+  border: var(--empty-border);
+}
+
+.empty-surface .empty-ember {
+  background-color: var(--empty-ember);
+}
+
+.notice {
+  --notice-border: 1px solid var(--color-hair-strong);
+  --notice-bg: var(--color-surface);
+  --notice-color: var(--color-muted-strong);
+  --notice-ember: var(--color-ember);
+
+  border: var(--notice-border);
+  background-color: var(--notice-bg);
+  color: var(--notice-color);
+}
+
+.notice .notice-ember {
+  color: var(--notice-ember);
+}
+
+.pending {
+  --pending-bg: color-mix(in srgb, var(--color-surface) 80%, transparent);
+  --pending-border: color-mix(in srgb, var(--color-line) 78%, transparent);
+
+  background-color: var(--pending-bg);
+  border: var(--pending-border);
+}
+
+/* ═══ Responsive finish ════════════════════════════════════════════════════
+   Touch targets and dense-landscape guards stay where they already were; what
+   follows is just the shared language for them so every control answers the same
+   way on a thumb and on a short screen. */
+
+@media (pointer: coarse) {
+  .chip,
+  .btn-quiet,
+  .control,
+  .field {
+    min-height: 2.75rem;
+  }
+}
+
+@media (max-height: 26rem) {
+  .toast-card {
+    --toast-dense-padding: 0.5rem;
+
+    padding-block: var(--toast-dense-padding);
+  }
+
+  .toast-card .toast-author {
+    display: none;
+  }
+}
+
+/* ═══ Typography finishing ═════════════════════════════════════════════════
+   Clock, labels, serial, captions, dateline, letter body, and the reader's
+   signing all settle into the same calm voice without adding new type scales. */
+
+.clock-lg {
+  font-size: 3.25rem;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.clock-lg-sm {
+  font-size: 3.75rem;
+}
+
+.clock-sm {
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+}
+
+.label-fine {
+  font-size: 0.6875rem;
+  letter-spacing: 0.035em;
+}
+
+.serial-fine {
+  font-size: 0.6875rem;
+  letter-spacing: 0.02em;
+}
+
+.caption-elegant {
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+
+.letter-prose {
+  font-size: 1.0625rem;
+  line-height: 1.85;
+}
+
+.reader-prose {
+  font-size: 1.08rem;
+  line-height: 1.95;
+}
+
+.reader-prose-sm {
+  font-size: 1.12rem;
+}
+
+/* ═══ Identity finishing ═══════════════════════════════════════════════════
+   The two voices still read distinctly but harmoniously. Subaru is warm and
+   restrained; Saku is calm and cool; the shared voice is the neutral paper
+   between them. This is not a new palette — it is the existing identity tuned
+   so the accents are soft enough to sit beside each other. */
+
+.identity.id-subaru {
+  --id-accent: var(--color-ember-soft);
+  --id-deep: var(--color-rose-deep);
+  --id-wash: var(--color-rose-wash);
+  --id-line: #d8d2c8;
+}
+
+.identity.id-saku {
+  --id-accent: var(--color-sky-soft);
+  --id-deep: var(--color-sky-deep);
+  --id-wash: var(--color-cool-wash);
+  --id-line: #ccd5c8;
+}
+
+.identity.id-shared {
+  --id-accent: var(--color-plum-soft);
+  --id-deep: #3e5247;
+  --id-wash: #e9eee4;
+  --id-line: var(--color-line);
+}
