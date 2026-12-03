@@ -19,6 +19,7 @@ export function StampMark({
   className?: string;
 }) {
   const stamp = findStamp(id);
+
   if (!stamp) return null;
 
   return (
@@ -70,7 +71,9 @@ function DecorItem({ item, compact }: { item: LetterDecor; compact: boolean }) {
 
   if (item.kind === "sticker") {
     const sticker = findSticker(item.value);
+
     if (!sticker) return null;
+
     return (
       <span
         aria-hidden="true"

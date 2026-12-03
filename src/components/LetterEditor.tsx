@@ -23,6 +23,7 @@ import { letterIdentity } from "../utils/identity";
 import { DecorCollage, StampMark } from "./LetterDecor";
 
 const MAX_BODY = 4000;
+
 const CATEGORIES: LetterCategory[] = [
   "love",
   "birthday",
@@ -38,6 +39,7 @@ const actionClass =
   "inline-flex min-h-11 items-center justify-center gap-2 border px-4 text-[10px] tracking-[0.18em] transition-colors";
 
 const photoActionClass = `${actionClass} w-full border-line text-navy hover:border-navy/40 hover:text-ink disabled:opacity-60 sm:w-auto`;
+
 /** What is kept on this device between visits, before the letter is saved. */
 interface StoredDraft {
   title: string;
@@ -49,24 +51,38 @@ interface StoredDraft {
   savedAt: string;
 }
 
+function isCategory(value: unknown): value is LetterCategory {
+  return CATEGORIES.some((known) => known === value);
+}
+
 function readStoredDraft(key: string): StoredDraft | null {
   try {
     const raw = window.localStorage.getItem(key);
+
     if (!raw) return null;
+    // SAFETY: every field is re-validated before use; the cast only names the
+    // draft's optional keys.
     const parsed = JSON.parse(raw) as Partial<StoredDraft>;
+
+    // oxlint-disable-next-line anti-slop/no-runtime-typeof -- decoding untrusted draft JSON; both fields are checked here.
     if (typeof parsed.title !== "string" || typeof parsed.body !== "string") return null;
+
     if (!parsed.title.trim() && !parsed.body.trim()) return null;
-    const category = CATEGORIES.includes(parsed.category as LetterCategory)
-      ? (parsed.category as LetterCategory)
-      : "love";
+
+    const category = isCategory(parsed.category) ? parsed.category : "love";
+
     const date =
+      // oxlint-disable-next-line anti-slop/no-runtime-typeof -- draft JSON is untyped until this check.
       typeof parsed.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(parsed.date)
         ? parsed.date
         : "";
+
     const sealedUntil =
+      // oxlint-disable-next-line anti-slop/no-runtime-typeof -- draft JSON is untyped until this check.
       typeof parsed.sealedUntil === "string" && /^\d{4}-\d{2}-\d{2}$/.test(parsed.sealedUntil)
         ? parsed.sealedUntil
         : "";
+
     return {
       title: parsed.title.slice(0, 120),
       body: parsed.body.slice(0, MAX_BODY),
@@ -74,7 +90,7 @@ function readStoredDraft(key: string): StoredDraft | null {
       date,
       sealedUntil,
       decor: readDecor(parsed.decor),
-      savedAt: typeof parsed.savedAt === "string" ? parsed.savedAt : "",
+      savedAt: typeof parsed.savedAt === "string" ? parsed.savedAt : "", // oxlint-disable-line anti-slop/no-runtime-typeof -- draft JSON is untyped until this check.
     };
   } catch {
     return null;
@@ -110,19 +126,24 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
   const [draftKey] = useState(
     () => `${storageKeys.letterDraft}.${userId ?? "local"}.${letter?.id ?? "new"}`,
   );
+
   const [restored] = useState(() => readStoredDraft(draftKey));
   const [draftNotice, setDraftNotice] = useState(Boolean(restored));
 
   const [title, setTitle] = useState(restored?.title ?? letter?.title.en ?? "");
+
   const [category, setCategory] = useState<LetterCategory>(
     restored?.category ?? letter?.category ?? "love",
   );
+
   const [date, setDate] = useState(
     () => restored?.date || letter?.date || zonedDateKey(new Date(), settings.timezone),
   );
+
   const [sealedUntil, setSealedUntil] = useState(
     () => restored?.sealedUntil ?? letter?.sealedUntil ?? "",
   );
+
   const [body, setBody] = useState(restored?.body ?? letter?.content.en ?? "");
   const [decor, setDecor] = useState<LetterDecor[]>(restored?.decor ?? letter?.decor ?? []);
   const [photo, setPhoto] = useState<File | null>(null);
@@ -150,6 +171,7 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
   useEffect(() => {
     if (!pickedUrl) return;
     const url = pickedUrl;
+
     return () => URL.revokeObjectURL(url);
   }, [pickedUrl]);
 
@@ -157,6 +179,7 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
   useEffect(() => {
     const original = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+
     return () => {
       document.body.style.overflow = original;
     };
@@ -166,12 +189,15 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
   // way to lose them. Saving the letter clears the copy.
   useEffect(() => {
     if (busy || preparing) return;
+
     const timer = window.setTimeout(() => {
       try {
         if (!title.trim() && !body.trim()) {
           window.localStorage.removeItem(draftKey);
+
           return;
         }
+
         const stored: StoredDraft = {
           title,
           body,
@@ -181,11 +207,13 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
           decor,
           savedAt: new Date().toISOString(),
         };
+
         window.localStorage.setItem(draftKey, JSON.stringify(stored));
       } catch {
         // Storage may be blocked; the sheet still works, it just cannot restore.
       }
     }, 500);
+
     return () => window.clearTimeout(timer);
   }, [busy, preparing, draftKey, title, body, category, date, sealedUntil, decor]);
 
@@ -212,12 +240,17 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
 
   const choosePhoto = async (file: File | null) => {
     setPhotoError(null);
+
     if (!file) return;
+
     if (!file.type.startsWith("image/") || file.size > MAX_IMAGE_BYTES) {
       setPhotoError(t.letters.photoError);
+
       return;
     }
+
     setPreparing(true);
+
     try {
       setPhoto(await compressImage(file));
       setRemoveExisting(false);
@@ -228,6 +261,7 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
 
   const clearPhoto = () => {
     setPhotoError(null);
+
     if (photo) setPhoto(null);
     else setRemoveExisting(true);
   };
@@ -239,8 +273,11 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
       const existing = current.findIndex(
         (entry) => entry.kind === item.kind && entry.value === item.value,
       );
+
       if (existing >= 0) return current.filter((_, index) => index !== existing);
+
       if (current.length >= MAX_DECOR) return current;
+
       return [...current, item];
     });
   };
@@ -248,8 +285,10 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
   const addGifUrl = (url: string) => {
     if (decor.length >= MAX_DECOR) {
       setGifError(t.letters.decorFull);
+
       return;
     }
+
     setDecor((current) =>
       current.length >= MAX_DECOR || current.some((item) => item.value === url)
         ? current
@@ -260,19 +299,24 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
 
   const addGif = () => {
     const url = gifUrl.trim();
+
     if (!isHttpsUrl(url)) {
       setGifError(t.letters.gifInvalid);
+
       return;
     }
+
     addGifUrl(url);
     setGifUrl("");
   };
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+
     if (busy || preparing || !title.trim() || !body.trim() || !date) return;
     setBusy(true);
     setError(null);
+
     try {
       await onSave({
         title,
@@ -416,6 +460,7 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
                   >
                     {CATEGORIES.map((option) => {
                       const active = category === option;
+
                       return (
                         <button
                           key={option}
@@ -648,6 +693,7 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
                     const active = decor.some(
                       (item) => item.kind === "stamp" && item.value === stamp.id,
                     );
+
                     return (
                       <button
                         key={stamp.id}
@@ -678,6 +724,7 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
                     const active = decor.some(
                       (item) => item.kind === "sticker" && item.value === sticker.id,
                     );
+
                     return (
                       <button
                         key={sticker.id}

@@ -36,6 +36,7 @@ export function Notes() {
   const { userId } = useAuth();
   const myName = useMyName();
   const authorName = useNoteAuthorName();
+
   const {
     notes,
     loading,
@@ -48,13 +49,16 @@ export function Notes() {
     updateNote,
     removeNote,
   } = useNotes();
+
   const { settings } = useSettings();
   const { markSeen } = useNotifications();
   // The hint counts down in the shared zone, so both people read the same day.
   const now = useNow(60_000);
+
   const fadeHint = (note: Note): string | null => {
     if (note.kind !== "daily") return null;
     const hours = hoursUntilMidnight(now, settings.timezone);
+
     return hours <= 1 ? t.notes.fadesTonight : t.notes.fadesIn(hours);
   };
 
@@ -94,6 +98,7 @@ export function Notes() {
 
   useEffect(() => {
     const timer = window.setTimeout(() => setNeedle(query.trim().toLowerCase()), SEARCH_DELAY_MS);
+
     return () => window.clearTimeout(timer);
   }, [query]);
 
@@ -104,6 +109,7 @@ export function Notes() {
       window.clearTimeout(confirmTimeoutRef.current);
       confirmTimeoutRef.current = null;
     }
+
     setConfirmId(null);
   }, []);
 
@@ -111,6 +117,7 @@ export function Notes() {
     if (confirmTimeoutRef.current !== null) {
       window.clearTimeout(confirmTimeoutRef.current);
     }
+
     setConfirmId(id);
     confirmTimeoutRef.current = window.setTimeout(() => {
       setConfirmId((current) => (current === id ? null : current));
@@ -148,7 +155,9 @@ export function Notes() {
   const visible = useMemo(() => {
     return notes.filter((note) => {
       if (filter !== "all" && note.kind !== filter) return false;
+
       if (!needle) return true;
+
       return (
         note.body.toLowerCase().includes(needle) ||
         authorName(note).toLowerCase().includes(needle)
@@ -169,12 +178,14 @@ export function Notes() {
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+
     if (!body.trim() || posting) return;
     setPosting(true);
     setPostError(false);
     setUpdateError(false);
     setPosted(false);
     const wasEditing = editingId !== null;
+
     try {
       if (editingId) {
         await updateNote(editingId, { kind, body, authorName: myName });
@@ -182,6 +193,7 @@ export function Notes() {
       } else {
         await addNote({ kind, body, authorName: myName });
       }
+
       setBody("");
       setPostedEdit(wasEditing);
       setPosted(true);
@@ -200,6 +212,7 @@ export function Notes() {
   const remove = async (id: string) => {
     setDeleteError(false);
     cancelConfirm();
+
     try {
       await removeNote(id);
       setOpenId(null);
@@ -253,6 +266,7 @@ export function Notes() {
               <div className="flex flex-wrap gap-2" role="group" aria-label={t.notes.composerTitle}>
                 {(["daily", "love"] as const).map((option) => {
                   const active = kind === option;
+
                   return (
                     <button
                       key={option}
@@ -352,6 +366,7 @@ export function Notes() {
           <div className="flex flex-wrap gap-2" role="group" aria-label={t.notes.latest}>
             {filters.map((item) => {
               const active = filter === item.key;
+
                                 return (
                     <button
                       key={item.key}

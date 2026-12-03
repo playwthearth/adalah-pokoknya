@@ -42,6 +42,7 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
     if (!menuOpen) return;
     const originalOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+
     return () => {
       document.body.style.overflow = originalOverflow;
     };
@@ -68,6 +69,7 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
           <nav aria-label={t.nav.primary} className="hidden items-center gap-6 md:flex lg:gap-8">
             {order.map((item) => {
               const active = route === item.route;
+
               return (
                 <a
                   key={item.route}

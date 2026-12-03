@@ -20,18 +20,22 @@ export function NotificationBell({ onNavigate }: NotificationBellProps) {
   // Close on Escape (returning the focus to the bell) and on an outside press.
   useEffect(() => {
     if (!open) return;
+
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       setOpen(false);
       button.current?.focus();
     };
+
     const onPointerDown = (event: PointerEvent) => {
       if (event.target instanceof Node && !wrapper.current?.contains(event.target)) {
         setOpen(false);
       }
     };
+
     document.addEventListener("keydown", onKeyDown);
     document.addEventListener("pointerdown", onPointerDown);
+
     return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.removeEventListener("pointerdown", onPointerDown);

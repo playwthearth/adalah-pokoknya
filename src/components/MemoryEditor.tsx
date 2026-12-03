@@ -37,10 +37,12 @@ export function MemoryEditor({ memory, onClose, onSave, onDelete }: MemoryEditor
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+
   // Escape leaves cropping first, then the sheet. The trap owns focus and the
   // Escape key itself, so it replaces the old document listener.
   const sheetRef = useFocusTrap<HTMLDivElement>(true, () => {
     if (busy) return;
+
     if (cropSource) setCropSource(null);
     else onClose();
   });
@@ -54,8 +56,10 @@ export function MemoryEditor({ memory, onClose, onSave, onDelete }: MemoryEditor
   useEffect(() => {
     if (photo && preview) {
       const url = preview;
+
       return () => URL.revokeObjectURL(url);
     }
+
     return undefined;
   }, [photo, preview]);
 
@@ -63,6 +67,7 @@ export function MemoryEditor({ memory, onClose, onSave, onDelete }: MemoryEditor
   useEffect(() => {
     const original = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+
     return () => {
       document.body.style.overflow = original;
     };
@@ -70,14 +75,19 @@ export function MemoryEditor({ memory, onClose, onSave, onDelete }: MemoryEditor
 
   const chooseFile = (file: File | null) => {
     setError(null);
+
     if (!file) {
       setPhoto(null);
+
       return;
     }
+
     if (!file.type.startsWith("image/") || file.size > MAX_PHOTO_BYTES) {
       setError(t.memories.uploadError);
+
       return;
     }
+
     setCropSource(file);
     setCropKey((current) => current + 1);
   };
@@ -85,11 +95,14 @@ export function MemoryEditor({ memory, onClose, onSave, onDelete }: MemoryEditor
   /** Reopens the current photo (new or saved) so it can be reframed. */
   const adjust = async () => {
     const url = photo ? preview : memory?.image;
+
     if (!url || preparing) return;
     setError(null);
     setPreparing(true);
+
     try {
       const response = await fetch(url);
+
       if (!response.ok) throw new Error("photo could not be loaded");
       const blob = await response.blob();
       setCropSource(new File([blob], "memory.jpg", { type: blob.type || "image/jpeg" }));
@@ -104,9 +117,11 @@ export function MemoryEditor({ memory, onClose, onSave, onDelete }: MemoryEditor
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+
     if (busy || !title.trim() || !date) return;
     setBusy(true);
     setError(null);
+
     try {
       await onSave({ title, note, date, photo, tag });
       onClose();
@@ -120,12 +135,16 @@ export function MemoryEditor({ memory, onClose, onSave, onDelete }: MemoryEditor
 
   const remove = async () => {
     if (!onDelete) return;
+
     if (!confirming) {
       setConfirming(true);
+
       return;
     }
+
     setBusy(true);
     setError(null);
+
     try {
       await onDelete();
       onClose();
@@ -278,6 +297,7 @@ export function MemoryEditor({ memory, onClose, onSave, onDelete }: MemoryEditor
               <div className="mt-2.5 flex flex-wrap gap-2">
                 {(["everyday", "journey", "milestone", "special"] as const).map((option) => {
                   const active = tag === option;
+
                   return (
                     <button
                       key={option}

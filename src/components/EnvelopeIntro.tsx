@@ -14,12 +14,14 @@ export function EnvelopeIntro({ onDone }: { onDone: () => void }) {
   useEffect(() => {
     if (reduceMotion) {
       onDone();
+
       return;
     }
 
     const flap = window.setTimeout(() => setFlapOpen(true), INTRO_MS.flap);
     const rise = window.setTimeout(() => setRising(true), INTRO_MS.rise);
     const done = window.setTimeout(onDone, INTRO_MS.done);
+
     return () => {
       window.clearTimeout(flap);
       window.clearTimeout(rise);

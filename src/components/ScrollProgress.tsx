@@ -4,6 +4,7 @@ import { motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
 export function ScrollProgress() {
   const { scrollYProgress } = useScroll();
   const reduceMotion = useReducedMotion();
+
   const scaleX = useSpring(scrollYProgress, {
     stiffness: 150,
     damping: 28,

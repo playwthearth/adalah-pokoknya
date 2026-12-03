@@ -26,13 +26,17 @@ export function Playlist() {
 
   const remove = async (track: Track) => {
     if (removing) return;
+
     if (confirming !== track.id) {
       setConfirming(track.id);
       setError(null);
+
       return;
     }
+
     setRemoving(track.id);
     setError(null);
+
     try {
       await removeTrack(track);
       setConfirming(null);
@@ -101,6 +105,7 @@ export function Playlist() {
           {tracks.map((track, index) => {
             const active = index === currentIndex;
             const playing = active && isPlaying;
+
             return (
               <li
                 key={track.id}

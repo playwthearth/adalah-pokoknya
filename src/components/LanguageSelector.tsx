@@ -1,7 +1,7 @@
 import { ChevronDown, Globe } from "lucide-react";
 import { useLanguage } from "../hooks/useLanguage";
 import { languages } from "../i18n";
-import type { Language } from "../types";
+import { isLanguage } from "../utils/validation";
 
 interface LanguageSelectorProps {
   className?: string;
@@ -19,7 +19,11 @@ export function LanguageSelector({ className = "", verbose = false }: LanguageSe
       <Globe size={12} strokeWidth={1.5} aria-hidden="true" className="text-muted-strong" />
       <select
         value={language}
-        onChange={(event) => setLanguage(event.target.value as Language)}
+        onChange={(event) => {
+          const next = event.target.value;
+
+          if (isLanguage(next)) setLanguage(next);
+        }}
         aria-label={t.settings.languageTitle}
         className="min-h-11 cursor-pointer appearance-none bg-transparent pr-5 text-[12px] font-medium text-navy"
       >

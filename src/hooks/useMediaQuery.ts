@@ -10,11 +10,13 @@ export function useMediaQuery(query: string): boolean {
       // A programmatic resize or zoom can cross the breakpoint with no media event,
       // so the document width is watched as well.
       let width = window.innerWidth;
+
       const observer = new ResizeObserver(() => {
         if (window.innerWidth === width) return;
         width = window.innerWidth;
         onChange();
       });
+
       observer.observe(document.documentElement);
 
       return () => {

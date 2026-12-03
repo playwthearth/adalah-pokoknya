@@ -30,8 +30,10 @@ const SEARCH_DELAY_MS = 200;
 export function Letters() {
   const { t } = useLanguage();
   const { userId } = useAuth();
+
   const { added, hidden, loading, error, refresh, addLetter, editLetter, deleteLetter } =
     useLetters();
+
   const favorites = useFavorites();
   const { settings } = useSettings();
   // Both people read the same morning: a seal follows the shared zone, not
@@ -76,6 +78,7 @@ export function Letters() {
   // Typing filters after a beat, not on every character.
   useEffect(() => {
     const timer = window.setTimeout(() => setNeedle(query.trim().toLowerCase()), SEARCH_DELAY_MS);
+
     return () => window.clearTimeout(timer);
   }, [query]);
 
@@ -95,11 +98,14 @@ export function Letters() {
     () =>
       sorted.filter((letter) => {
         if (filter !== "all" && letter.category !== filter) return false;
+
         if (favoritesOnly && !favorites.ids.has(letter.id)) return false;
+
         if (!needle) return true;
         // Titles, words and collection names — in every language the letter holds.
         // A sealed letter is findable by its title only: its words are not out yet.
         const sealed = isSealed(letter.sealedUntil, today);
+
         const haystack = [
           ...Object.values(letter.title),
           ...(sealed ? [] : Object.values(letter.content)),
@@ -108,6 +114,7 @@ export function Letters() {
         ]
           .join(" ")
           .toLowerCase();
+
         return haystack.includes(needle);
       }),
     [sorted, filter, favoritesOnly, favorites.ids, needle, t.letters.categories, today],
@@ -115,12 +122,15 @@ export function Letters() {
 
   const groups = useMemo(() => {
     const byYear = new Map<string, Letter[]>();
+
     for (const letter of visible) {
       const year = letter.date.slice(0, 4);
       const bucket = byYear.get(year);
+
       if (bucket) bucket.push(letter);
       else byYear.set(year, [letter]);
     }
+
     return [...byYear.entries()];
   }, [visible]);
 
@@ -130,23 +140,28 @@ export function Letters() {
 
   const showLetter = useCallback((id: string) => {
     let openedBefore = false;
+
     try {
       openedBefore = window.sessionStorage.getItem(storageKeys.letterEnvelope) === "1";
     } catch {
       // Storage blocked: the envelope simply opens every time.
     }
+
     if (openedBefore) setOpenId(id);
     else setIntroId(id);
   }, []);
 
   const finishIntro = useCallback(() => {
     const pending = introId;
+
     try {
       window.sessionStorage.setItem(storageKeys.letterEnvelope, "1");
     } catch {
       // Nothing to remember; the animation is harmless either way.
     }
+
     setIntroId(null);
+
     if (pending) setOpenId(pending);
   }, [introId]);
 
@@ -154,10 +169,13 @@ export function Letters() {
     (id: string) => {
       // A sealed letter has no envelope to unfold: it goes straight to the knot.
       const letter = sorted.find((item) => item.id === id);
+
       if (letter && isSealed(letter.sealedUntil, today)) {
         setOpenId(id);
+
         return;
       }
+
       showLetter(id);
     },
     [showLetter, sorted, today],
@@ -166,6 +184,7 @@ export function Letters() {
   const step = (delta: number) => {
     if (!active || readingIndex < 0) return;
     const next = reading[readingIndex + delta];
+
     if (next) openLetter(next.id);
   };
 
@@ -185,6 +204,7 @@ export function Letters() {
     setFavoritesOnly(false);
   };
 
+  // SAFETY: the dictionary carries exactly one entry per letter category.
   const filters: { key: Filter; label: string; count: number }[] = [
     { key: "all", label: t.letters.all, count: sorted.length },
     ...(Object.keys(t.letters.categories) as LetterCategory[]).map((key) => ({
@@ -276,6 +296,7 @@ export function Letters() {
       >
         {filters.map((item) => {
           const isActive = filter === item.key;
+
           return (
             <button
               key={item.key}

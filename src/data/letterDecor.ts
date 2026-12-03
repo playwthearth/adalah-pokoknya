@@ -51,7 +51,9 @@ export function findSticker(id: string): StickerDesign | undefined {
 
 export function decorName(item: LetterDecor): string {
   if (item.kind === "stamp") return findStamp(item.value)?.label ?? "Stamp";
+
   if (item.kind === "sticker") return findSticker(item.value)?.name ?? "Sticker";
+
   try {
     return new URL(item.value).hostname.replace(/^www\./, "") || "GIF";
   } catch {
@@ -61,7 +63,9 @@ export function decorName(item: LetterDecor): string {
 
 export function decorGlyph(item: LetterDecor): string {
   if (item.kind === "sticker") return findSticker(item.value)?.glyph ?? "✂";
+
   if (item.kind === "stamp") return "✉";
+
   return "✦";
 }
 
@@ -78,20 +82,29 @@ export function isHttpsUrl(value: string): boolean {
  * Stored decorations are untrusted input: keep only the shapes this app knows,
  * only https images, and never more than the limit.
  */
-export function readDecor(value: unknown): LetterDecor[] {
+export function readDecor(value: unknown): LetterDecor[] { // oxlint-disable-line anti-slop/no-unknown-parameters -- stored decoration JSON is unvalidated; this function is its parser.
   if (!Array.isArray(value)) return [];
+
   const items: LetterDecor[] = [];
+
   for (const entry of value) {
+    // oxlint-disable-next-line anti-slop/no-runtime-typeof -- decoding stored JSON; typeof is the null-safe structural check here.
     if (!entry || typeof entry !== "object") continue;
-    const kind = (entry as { kind?: unknown }).kind;
-    const source = (entry as { value?: unknown }).value;
+
+    // SAFETY: the guard above admits only non-null objects; both fields are re-checked below.
+    const { kind, value: source } = entry as { kind?: unknown; value?: unknown };
+
+    // oxlint-disable-next-line anti-slop/no-runtime-typeof -- decoding stored JSON; the value must be a non-empty string.
     if (typeof source !== "string" || source.length === 0 || source.length > 500) continue;
+
     if (kind === "stamp" || kind === "sticker") {
       items.push({ kind, value: source });
     } else if (kind === "gif" && isHttpsUrl(source)) {
       items.push({ kind, value: source });
     }
+
     if (items.length === MAX_DECOR) break;
   }
+
   return items;
 }

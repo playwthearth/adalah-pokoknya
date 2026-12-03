@@ -22,9 +22,11 @@ function readRecoveryLink(): RecoveryLink {
   const pick = (key: string) => hash.get(key) ?? query.get(key);
 
   const failure = pick("error_code") ?? pick("error");
+
   if (failure) {
     const detail = [failure, pick("error_description")].filter(Boolean).join(" · ");
     console.warn("[auth] recovery link rejected:", detail);
+
     return { kind: "failed", detail };
   }
 

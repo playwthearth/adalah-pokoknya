@@ -18,18 +18,26 @@ export const routes: Route[] = [
   "settings",
 ];
 
+function isRoute(value: string): value is Route {
+  return routes.some((route) => route === value);
+}
+
 function parse(hash: string): Route {
   const clean = hash.replace(/^#\/?/, "").split("?")[0];
+
   if (!clean || clean === "") return "dashboard";
-  return (routes as string[]).includes(clean) ? (clean as Route) : "not-found";
+
+  return isRoute(clean) ? clean : "not-found";
 }
 
 export function getHashParam(key: string): string | null {
   if (typeof window === "undefined") return null;
   const hash = window.location.hash;
   const qIndex = hash.indexOf("?");
+
   if (qIndex === -1) return null;
   const search = new URLSearchParams(hash.slice(qIndex + 1));
+
   return search.get(key);
 }
 
@@ -38,13 +46,16 @@ export function setHashParam(key: string, value: string | null) {
   const hash = window.location.hash;
   const [base, query = ""] = hash.split("?");
   const params = new URLSearchParams(query);
+
   if (value === null || value === "") {
     params.delete(key);
   } else {
     params.set(key, value);
   }
+
   const nextQuery = params.toString();
   const nextHash = nextQuery ? `${base}?${nextQuery}` : base;
+
   if (window.location.hash !== nextHash) {
     window.history.replaceState(null, "", nextHash);
     window.dispatchEvent(new HashChangeEvent("hashchange"));
@@ -58,7 +69,9 @@ export function useHashParam(key: string): [string | null, (value: string | null
     const onHashChange = () => {
       setParamState(getHashParam(key));
     };
+
     window.addEventListener("hashchange", onHashChange);
+
     return () => window.removeEventListener("hashchange", onHashChange);
   }, [key]);
 
@@ -79,15 +92,19 @@ export function useHashRoute(): [Route, (route: Route) => void] {
   useEffect(() => {
     const onHashChange = () => setRoute(parse(window.location.hash));
     window.addEventListener("hashchange", onHashChange);
+
     return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
 
   const navigate = useCallback((next: Route) => {
     const target = `#/${next}`;
+
     if (window.location.hash === target) {
       setRoute(next);
+
       return;
     }
+
     window.location.hash = target;
     setRoute(next);
   }, []);

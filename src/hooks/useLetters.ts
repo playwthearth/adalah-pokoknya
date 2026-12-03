@@ -7,9 +7,11 @@ import { useAuth } from "./useAuth";
 
 /** Letters written in the app, on top of `src/data/letters.ts`; shared by both members. */
 const POLL_MS = 60000;
+
 /** Same private bucket as the archive; each upload lands in its writer's folder. */
 const BUCKET = "memories";
 const SIGNED_URL_TTL = 60 * 60 * 2;
+
 /** Re-sign a photo well before its two-hour link lapses. */
 const SIGN_REFRESH_MS = 90 * 60 * 1000;
 
@@ -30,6 +32,18 @@ export interface LetterDraft {
   /** Stamps, stickers and internet pieces pinned to the letter. */
   decor: LetterDecor[];
 }
+
+/** Columns written by `patch`; `image_path` only appears when it changed. */
+type LetterPatch = {
+  title: string;
+  body: string;
+  category: LetterCategory;
+  letter_date: string;
+  sealed_until: string | null;
+  language: Language;
+  decor: LetterDecor[];
+  image_path?: string | null;
+};
 
 interface LetterRow {
   id: string;
@@ -77,17 +91,19 @@ async function withPhotos(
   rows: LetterRow[],
   cache: SignedCache,
 ): Promise<Letter[]> {
-  const paths = [
-    ...new Set(rows.map((row) => row.image_path).filter((path): path is string => Boolean(path))),
-  ];
+  const paths = [...new Set(rows.flatMap((row) => (row.image_path ? [row.image_path] : [])))];
+
   const now = Date.now();
+
   const stale = paths.filter((path) => {
     const hit = cache.get(path);
+
     return !hit || hit.expires <= now;
   });
 
   if (stale.length > 0) {
     const { data } = await client.storage.from(BUCKET).createSignedUrls(stale, SIGNED_URL_TTL);
+
     for (const item of data ?? []) {
       if (item.path && item.signedUrl) {
         cache.set(item.path, { url: item.signedUrl, expires: now + SIGN_REFRESH_MS });
@@ -104,6 +120,7 @@ function newestFirst(current: Letter[], letter: Letter): Letter[] {
   const next = current.some((item) => item.id === letter.id)
     ? current.map((item) => (item.id === letter.id ? letter : item))
     : [letter, ...current];
+
   return next.sort((a, b) => b.date.localeCompare(a.date));
 }
 
@@ -132,8 +149,10 @@ export function useLetters(): LettersValue {
 
   const load = useCallback(async (silent: boolean) => {
     const client = supabase;
+
     if (!client) {
       setLoading(false);
+
       return;
     }
 
@@ -143,6 +162,7 @@ export function useLetters(): LettersValue {
     }
 
     const before = changes.current;
+
     const [lettersResult, hiddenResult] = await Promise.all([
       client
         .from("letters")
@@ -155,10 +175,12 @@ export function useLetters(): LettersValue {
 
     if (lettersResult.error) {
       console.error("[letters] load failed", lettersResult.error);
+
       if (!silent) {
         setError(true);
         setLoading(false);
       }
+
       return;
     }
 
@@ -166,7 +188,9 @@ export function useLetters(): LettersValue {
 
     // A letter added or removed while this read was running stands.
     if (hiddenResult.error) console.error("[letters] hidden load failed", hiddenResult.error);
+
     if (!hiddenResult.error) {
+      // SAFETY: `.select("letter_id")` returns only that column, one string per row.
       setRemoved(
         (hiddenResult.data ?? [])
           .map((row) => (row as { letter_id: string }).letter_id)
@@ -174,8 +198,10 @@ export function useLetters(): LettersValue {
       );
     }
 
+    // SAFETY: `.select(COLUMNS)` returns exactly the columns `LetterRow` names.
     const next = await withPhotos(client, (lettersResult.data ?? []) as LetterRow[], signed.current);
     setAdded(next);
+
     if (!silent) setLoading(false);
   }, []);
 
@@ -188,6 +214,7 @@ export function useLetters(): LettersValue {
   // A letter the other person writes, changes or removes should land without a reload.
   useEffect(() => {
     const client = supabase;
+
     if (!client || !userId) return;
 
     const applyRow = (row: LetterRow) => {
@@ -200,17 +227,21 @@ export function useLetters(): LettersValue {
 
     const channel = client
       .channel(`letters-live-${Math.random().toString(36).slice(2, 10)}`)
-      .on("postgres_changes", { event: "INSERT", schema: "public", table: "letters" }, (payload) =>
-        applyRow(payload.new as LetterRow),
-      )
-      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "letters" }, (payload) =>
-        applyRow(payload.new as LetterRow),
-      )
+      .on("postgres_changes", { event: "INSERT", schema: "public", table: "letters" }, (payload) => {
+        // SAFETY: a postgres_changes payload carries the full inserted or updated row.
+        applyRow(payload.new as LetterRow);
+      })
+      .on("postgres_changes", { event: "UPDATE", schema: "public", table: "letters" }, (payload) => {
+        // SAFETY: a postgres_changes payload carries the full inserted or updated row.
+        applyRow(payload.new as LetterRow);
+      })
       .on(
         "postgres_changes",
         { event: "DELETE", schema: "public", table: "letters" },
         (payload) => {
+          // SAFETY: a DELETE payload carries the row's primary key, which is all this reads.
           const gone = (payload.old as { id?: string }).id;
+
           if (!gone) return;
           changes.current += 1;
           setAdded((current) => current.filter((item) => item.id !== gone));
@@ -220,7 +251,9 @@ export function useLetters(): LettersValue {
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "letter_hidden" },
         (payload) => {
+          // SAFETY: the row this insert added names its letter, which is all this reads.
           const gone = (payload.new as { letter_id?: string }).letter_id;
+
           if (!gone) return;
           changes.current += 1;
           setRemoved((current) => (current.includes(gone) ? current : [...current, gone]));
@@ -231,6 +264,7 @@ export function useLetters(): LettersValue {
     const tick = () => {
       if (document.visibilityState === "visible") void load(true);
     };
+
     const timer = window.setInterval(tick, POLL_MS);
     document.addEventListener("visibilitychange", tick);
 
@@ -244,16 +278,20 @@ export function useLetters(): LettersValue {
   const uploadPhoto = useCallback(
     async (file: File): Promise<string> => {
       const client = supabase;
+
       if (!client || !userId) throw new Error("not signed in");
 
       const name = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${photoExtension(file)}`;
       const path = `${userId}/letters/${name}`;
+
       const { error: failure } = await client.storage.from(BUCKET).upload(path, file, {
         cacheControl: "86400",
         contentType: file.type || "image/jpeg",
         upsert: false,
       });
+
       if (failure) throw failure;
+
       return path;
     },
     [userId],
@@ -262,9 +300,11 @@ export function useLetters(): LettersValue {
   const addLetter = useCallback(
     async (draft: LetterDraft) => {
       const client = supabase;
+
       if (!client || !userId) throw new Error("not signed in");
 
       const path = draft.photo ? await uploadPhoto(draft.photo) : null;
+
       const { data, error: failure } = await client
         .from("letters")
         .insert({
@@ -286,6 +326,7 @@ export function useLetters(): LettersValue {
         throw failure;
       }
 
+      // SAFETY: `.select(COLUMNS)` returns exactly the columns `LetterRow` names.
       const [saved] = await withPhotos(client, [data as LetterRow], signed.current);
       changes.current += 1;
       // The realtime echo of this insert is deduplicated by id.
@@ -297,12 +338,13 @@ export function useLetters(): LettersValue {
   const editLetter = useCallback(
     async (id: string, draft: LetterDraft) => {
       const client = supabase;
+
       if (!client || !userId) throw new Error("not signed in");
 
       const previous = added.find((letter) => letter.id === id);
       const path = draft.photo ? await uploadPhoto(draft.photo) : null;
 
-      const patch: Record<string, unknown> = {
+      const patch: LetterPatch = {
         title: draft.title.trim(),
         body: draft.body.trim(),
         category: draft.category,
@@ -311,6 +353,7 @@ export function useLetters(): LettersValue {
         language: draft.language,
         decor: draft.decor,
       };
+
       // A new photo replaces the old one; removePhoto clears it outright.
       if (path) patch.image_path = path;
       else if (draft.removePhoto) patch.image_path = null;
@@ -332,6 +375,7 @@ export function useLetters(): LettersValue {
         void client.storage.from(BUCKET).remove([previous.imagePath]);
       }
 
+      // SAFETY: `.select(COLUMNS)` returns exactly the columns `LetterRow` names.
       const [saved] = await withPhotos(client, [data as LetterRow], signed.current);
       changes.current += 1;
       setAdded((current) => newestFirst(current, saved));
@@ -342,6 +386,7 @@ export function useLetters(): LettersValue {
   const deleteLetter = useCallback(
     async (letter: Letter) => {
       const client = supabase;
+
       if (!client || !userId) throw new Error("not signed in");
 
       // A letter written in the app is a row, and only its writer may remove it.
@@ -353,12 +398,16 @@ export function useLetters(): LettersValue {
           .delete()
           .eq("id", letter.id)
           .select("id");
+
         if (failure) throw failure;
+
         if (!data || data.length === 0) throw new Error("not allowed");
 
         changes.current += 1;
         setAdded((current) => current.filter((item) => item.id !== letter.id));
+
         if (letter.imagePath) void client.storage.from(BUCKET).remove([letter.imagePath]);
+
         return;
       }
 
@@ -367,6 +416,7 @@ export function useLetters(): LettersValue {
       const { error: failure } = await client
         .from("letter_hidden")
         .insert({ letter_id: letter.id });
+
       // Already removed on another device: the outcome is the same.
       if (failure && failure.code !== "23505") throw failure;
 

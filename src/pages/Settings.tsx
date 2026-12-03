@@ -34,17 +34,24 @@ const ZONE_CHOICES = [
   "UTC",
 ];
 
+type IntlWithSupportedValues = typeof Intl & {
+  supportedValuesOf?: (key: string) => string[];
+};
+
 function zoneOptions(current: string): string[] {
   const base = ZONE_CHOICES.includes(current) ? ZONE_CHOICES : [current, ...ZONE_CHOICES];
   let all: string[] = [];
+
   try {
-    const supported = (
-      Intl as unknown as { supportedValuesOf?: (key: string) => string[] }
-    ).supportedValuesOf?.("timeZone");
+    // SAFETY: `supportedValuesOf` is newer than the `Intl` typings; the optional
+    // call still guards a runtime that lacks it.
+    const supported = (Intl as IntlWithSupportedValues).supportedValuesOf?.("timeZone");
+
     all = supported ?? [];
   } catch {
     all = [];
   }
+
   return [...base, ...all.filter((zone) => !base.includes(zone))];
 }
 
@@ -89,10 +96,14 @@ export function Settings() {
     if (!supabase || role !== "owner") return;
     setMemberError(false);
     const { data, error } = await supabase.rpc("list_members");
+
     if (error) {
       setMemberError(true);
+
       return;
     }
+
+    // SAFETY: `.select(...)` returns exactly the columns `Member` names.
     setMembers((data ?? []) as Member[]);
   }, [role]);
 
@@ -102,17 +113,23 @@ export function Settings() {
 
   const addMember = async (event: FormEvent) => {
     event.preventDefault();
+
     if (!supabase || !memberEmail.trim()) return;
     setMemberBusy(true);
     setMemberError(false);
+
     const { error } = await supabase.rpc("add_member", {
       p_email: memberEmail.trim().toLowerCase(),
     });
+
     setMemberBusy(false);
+
     if (error) {
       setMemberError(true);
+
       return;
     }
+
     setMemberEmail("");
     await loadMembers();
   };
@@ -121,22 +138,27 @@ export function Settings() {
     if (!supabase) return;
     setMemberError(false);
     const { error } = await supabase.rpc("remove_member", { p_email: target });
+
     if (error) {
       setMemberError(true);
+
       return;
     }
+
     await loadMembers();
   };
 
   useEffect(() => {
     if (!confirming) return;
     const id = window.setTimeout(() => setConfirming(false), 4000);
+
     return () => window.clearTimeout(id);
   }, [confirming]);
 
   useEffect(() => {
     if (!done) return;
     const id = window.setTimeout(() => setDone(false), 3200);
+
     return () => window.clearTimeout(id);
   }, [done]);
 
@@ -149,6 +171,9 @@ export function Settings() {
       setConfirming(true);
     }
   };
+
+  // SAFETY: `--fill` is a CSS custom property the range stylesheet reads; CSSProperties has no slot for it.
+  const volumeFill = { "--fill": `${settings.volume * 100}%` } as CSSProperties;
 
   return (
     <div className="page max-w-4xl">
@@ -265,6 +290,7 @@ export function Settings() {
           <div className="grid gap-2 sm:grid-cols-3">
             {languages.map((option) => {
               const active = language === option.code;
+
               return (
                 <button
                   key={option.code}
@@ -309,7 +335,7 @@ export function Settings() {
               step={0.01}
               value={settings.volume}
               onChange={(event) => update({ volume: Number(event.target.value) })}
-              style={{ "--fill": `${settings.volume * 100}%` } as CSSProperties}
+              style={volumeFill}
             />
             <span className="w-9 shrink-0 text-right text-[12px] tabular-nums text-muted-strong">
               {Math.round(settings.volume * 100)}

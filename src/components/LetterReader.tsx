@@ -72,6 +72,7 @@ export function LetterReader({
   useEffect(() => {
     const original = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+
     return () => {
       document.body.style.overflow = original;
     };
@@ -80,8 +81,10 @@ export function LetterReader({
   // Left and right move through the collection; typing in a field is left alone.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null;
+      const target = event.target instanceof HTMLElement ? event.target : null;
+
       if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
+
       if (event.key === "ArrowLeft" && onPrevious) {
         event.preventDefault();
         onPrevious();
@@ -90,13 +93,16 @@ export function LetterReader({
         onNext();
       }
     };
+
     window.addEventListener("keydown", onKeyDown);
+
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [onPrevious, onNext]);
 
   /** A letter shorter than the sheet is read in full; measure on mount, resize and growth. */
   const measure = useCallback(() => {
     const node = scrollRef.current;
+
     if (!node) return;
     const scrollable = node.scrollHeight - node.clientHeight;
     setProgress(scrollable > 8 ? Math.min(1, Math.max(0, node.scrollTop / scrollable)) : 1);
@@ -105,11 +111,14 @@ export function LetterReader({
   useEffect(() => {
     measure();
     const node = scrollRef.current;
+
     if (!node) return;
     const observer = new ResizeObserver(measure);
     observer.observe(node);
+
     if (node.firstElementChild) observer.observe(node.firstElementChild);
     window.addEventListener("resize", measure);
+
     return () => {
       observer.disconnect();
       window.removeEventListener("resize", measure);
@@ -126,10 +135,13 @@ export function LetterReader({
   const remove = async () => {
     if (!confirmDelete) {
       setConfirmDelete(true);
+
       return;
     }
+
     setDeleteError(false);
     setDeleting(true);
+
     try {
       await onDelete();
       onClose();

@@ -269,7 +269,7 @@ export const en = {
     preparing: "Preparing photo…",
     rotate: "Rotate photo",
     resetCrop: "Reset",
-    shape: "Frame",
+    frame: "Frame",
     freeCrop: "Free",
     cropArea: "Crop area",
     usePhoto: "Use this photo",

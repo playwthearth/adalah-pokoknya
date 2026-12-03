@@ -23,11 +23,14 @@ type PresetId = (typeof PRESETS)[number]["id"];
 
 /** Longest side of the decoded working copy. Plenty for a 1600 px export. */
 const WORK_MAX = 2400;
+
 /** Longest side of the saved photo, so uploads stay light on phones. */
 const EXPORT_MAX = 1600;
 const QUALITY = 0.86;
+
 /** Smallest crop box, in screen pixels, that still leaves room for handles. */
 const MIN_BOX_PX = 48;
+
 /** How far one arrow key moves or resizes the box. */
 const NUDGE_PX = 8;
 
@@ -47,6 +50,7 @@ interface Crop {
 }
 
 type ResizeHandle = "n" | "s" | "e" | "w" | "nw" | "ne" | "se" | "sw";
+
 type DragHandle = ResizeHandle | "move";
 
 interface Drag {
@@ -88,6 +92,7 @@ function fitBox(
   if (!imageWidth || !imageHeight) return { x: 0, y: 0, w: 1, h: 1 };
   let w = 1;
   let h = 1;
+
   if (ratio !== null) {
     if (imageWidth / imageHeight > ratio) {
       // A wide photo: the height runs out first.
@@ -96,6 +101,7 @@ function fitBox(
       h = imageWidth / ratio / imageHeight;
     }
   }
+
   return {
     x: clamp(center.x - w / 2, 0, 1 - w),
     y: clamp(center.y - h / 2, 0, 1 - h),
@@ -129,7 +135,9 @@ function resizeBox(
   let r = hasE ? right + dx : right;
   let t = hasN ? top + dy : top;
   let b = hasS ? bottom + dy : bottom;
+
   if (r < l) [l, r] = [r, l];
+
   if (b < t) [t, b] = [b, t];
 
   let w = Math.max(minW, r - l);
@@ -141,6 +149,7 @@ function resizeBox(
     if (horizontal && !vertical) {
       h = w / normRatio;
       const room = 2 * Math.min(centerY, 1 - centerY);
+
       if (h > room) {
         h = room;
         w = h * normRatio;
@@ -148,6 +157,7 @@ function resizeBox(
     } else if (vertical && !horizontal) {
       w = h * normRatio;
       const room = 2 * Math.min(centerX, 1 - centerX);
+
       if (w > room) {
         w = room;
         h = w / normRatio;
@@ -161,20 +171,24 @@ function resizeBox(
       h = w / normRatio;
       const roomW = hasW ? right : 1 - left;
       const roomH = hasN ? bottom : 1 - top;
+
       if (w > roomW) {
         w = roomW;
         h = w / normRatio;
       }
+
       if (h > roomH) {
         h = roomH;
         w = h * normRatio;
       }
     }
+
     // A frame must not be smaller than its handles can manage.
     if (w < minW) {
       w = Math.min(minW, 1);
       h = w / normRatio;
     }
+
     if (h < minH) {
       h = Math.min(minH, 1);
       w = h * normRatio;
@@ -183,20 +197,25 @@ function resizeBox(
 
   if (w > 1) {
     w = 1;
+
     if (normRatio !== null) h = Math.min(1, w / normRatio);
   }
+
   if (h > 1) {
     h = 1;
+
     if (normRatio !== null) w = Math.min(1, h * normRatio);
   }
 
   // The edge or corner opposite the handle stays put.
   let x: number;
+
   if (hasW) x = r - w;
   else if (hasE) x = l;
   else x = centerX - w / 2;
 
   let y: number;
+
   if (hasN) y = b - h;
   else if (hasS) y = t;
   else y = centerY - h / 2;
@@ -206,16 +225,19 @@ function resizeBox(
 
 function decode(file: Blob): Promise<HTMLImageElement> {
   const url = URL.createObjectURL(file);
+
   return new Promise((resolve, reject) => {
     const image = new Image();
     image.onload = () => {
       URL.revokeObjectURL(url);
       resolve(image);
     };
+
     image.onerror = () => {
       URL.revokeObjectURL(url);
       reject(new Error("photo could not be decoded"));
     };
+
     image.src = url;
   });
 }
@@ -223,12 +245,14 @@ function decode(file: Blob): Promise<HTMLImageElement> {
 /** Keeps a scaled-down copy in memory so rotating and exporting stay cheap. */
 async function toWorkingCanvas(source: File | string): Promise<HTMLCanvasElement> {
   let blob: Blob;
-  if (typeof source === "string") {
+
+  if (source instanceof File) {
+    blob = source;
+  } else {
     const response = await fetch(source);
+
     if (!response.ok) throw new Error("photo could not be loaded");
     blob = await response.blob();
-  } else {
-    blob = source;
   }
 
   const image = await decode(blob);
@@ -239,9 +263,11 @@ async function toWorkingCanvas(source: File | string): Promise<HTMLCanvasElement
   canvas.width = Math.max(1, Math.round(width * scale));
   canvas.height = Math.max(1, Math.round(height * scale));
   const context = canvas.getContext("2d");
+
   if (!context) throw new Error("canvas unavailable");
   context.imageSmoothingQuality = "high";
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
+
   return canvas;
 }
 
@@ -263,6 +289,7 @@ export function PhotoCropper({ source, onCancel, onConfirm }: PhotoCropperProps)
   // leaves the crop box blank whenever its first callback is throttled.
   const attachStage = useCallback((node: HTMLDivElement | null) => {
     stageRef.current = node;
+
     if (!node) return;
     const w = node.clientWidth;
     const h = node.clientHeight;
@@ -278,6 +305,7 @@ export function PhotoCropper({ source, onCancel, onConfirm }: PhotoCropperProps)
       })
       .catch((failure) => {
         console.error("[memories] photo could not be prepared", failure);
+
         if (!cancelled) setFailed(true);
       });
 
@@ -289,17 +317,21 @@ export function PhotoCropper({ source, onCancel, onConfirm }: PhotoCropperProps)
   useEffect(() => {
     const measure = () => {
       const node = stageRef.current;
+
       if (!node) return;
       const w = node.clientWidth;
       const h = node.clientHeight;
       setViewport((current) => (current.w === w && current.h === h ? current : { w, h }));
     };
+
     // The observer handles layout changes; the resize listener covers turning
     // the phone, where a throttled observer callback would leave a stale frame.
     window.addEventListener("resize", measure);
     const observer = new ResizeObserver(measure);
     const node = stageRef.current;
+
     if (node) observer.observe(node);
+
     return () => {
       window.removeEventListener("resize", measure);
       observer.disconnect();
@@ -312,10 +344,12 @@ export function PhotoCropper({ source, onCancel, onConfirm }: PhotoCropperProps)
     canvas.width = bitmap.height;
     canvas.height = bitmap.width;
     const context = canvas.getContext("2d");
+
     if (!context) return bitmap;
     context.translate(canvas.width / 2, canvas.height / 2);
     context.rotate((rotation * Math.PI) / 180);
     context.drawImage(bitmap, -bitmap.width / 2, -bitmap.height / 2);
+
     return canvas;
   }, [bitmap, rotation]);
 
@@ -341,6 +375,7 @@ export function PhotoCropper({ source, onCancel, onConfirm }: PhotoCropperProps)
     const scale = Math.min(viewport.w / imageWidth, viewport.h / imageHeight);
     const width = imageWidth * scale;
     const height = imageHeight * scale;
+
     return { width, height, left: (viewport.w - width) / 2, top: (viewport.h - height) / 2 };
   }, [imageWidth, imageHeight, viewport]);
 
@@ -349,6 +384,7 @@ export function PhotoCropper({ source, onCancel, onConfirm }: PhotoCropperProps)
     const sw = crop.w * imageWidth;
     const sh = crop.h * imageHeight;
     const scale = Math.min(1, EXPORT_MAX / Math.max(sw, sh));
+
     return {
       sw,
       sh,
@@ -360,6 +396,7 @@ export function PhotoCropper({ source, onCancel, onConfirm }: PhotoCropperProps)
   const choosePreset = (next: PresetId) => {
     setPreset(next);
     const ratio = presetRatio(next);
+
     if (ratio === null || !imageWidth || !imageHeight) return;
     // Keep the box where it is, then grow it to the largest frame that fits.
     setBox(fitBox(ratio, imageWidth, imageHeight, { x: crop.x + crop.w / 2, y: crop.y + crop.h / 2 }));
@@ -384,17 +421,21 @@ export function PhotoCropper({ source, onCancel, onConfirm }: PhotoCropperProps)
 
   const moveDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
     const current = drag.current;
+
     if (!current || current.pointerId !== event.pointerId) return;
     const dx = (event.clientX - current.startX) / current.width;
     const dy = (event.clientY - current.startY) / current.height;
+
     if (current.handle === "move") {
       setBox({
         ...current.box,
         x: clamp(current.box.x + dx, 0, 1 - current.box.w),
         y: clamp(current.box.y + dy, 0, 1 - current.box.h),
       });
+
       return;
     }
+
     setBox(
       resizeBox(
         current.box,
@@ -415,6 +456,7 @@ export function PhotoCropper({ source, onCancel, onConfirm }: PhotoCropperProps)
   const onCropKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     const stepX = event.key === "ArrowLeft" ? -1 : event.key === "ArrowRight" ? 1 : 0;
     const stepY = event.key === "ArrowUp" ? -1 : event.key === "ArrowDown" ? 1 : 0;
+
     if ((!stepX && !stepY) || !geometry) return;
     event.preventDefault();
     const minW = Math.min(1, MIN_BOX_PX / geometry.width);
@@ -426,8 +468,10 @@ export function PhotoCropper({ source, onCancel, onConfirm }: PhotoCropperProps)
       // Always the bottom-right handle: a negative step then shrinks the box
       // from the top-left corner instead of growing it from the bottom-right.
       setBox(resizeBox(crop, "se", dx, dy, normRatio, minW, minH));
+
       return;
     }
+
     setBox({
       ...crop,
       x: clamp(crop.x + dx, 0, 1 - crop.w),
@@ -438,11 +482,13 @@ export function PhotoCropper({ source, onCancel, onConfirm }: PhotoCropperProps)
   const confirm = async () => {
     if (!rotated || !geometry || busy || !output) return;
     setBusy(true);
+
     try {
       const canvas = document.createElement("canvas");
       canvas.width = output.width;
       canvas.height = output.height;
       const context = canvas.getContext("2d");
+
       if (!context) throw new Error("canvas unavailable");
       // Pale base keeps transparent PNGs from turning black when flattened.
       context.fillStyle = "#f2efe6";
@@ -464,15 +510,20 @@ export function PhotoCropper({ source, onCancel, onConfirm }: PhotoCropperProps)
         new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", quality));
 
       let blob = await encode(QUALITY);
+
       if (!blob) throw new Error("photo could not be encoded");
+
       // A small, already-compressed pick must not grow just by passing through.
-      if (typeof source !== "string" && blob.size > source.size) {
+      if (source instanceof File && blob.size > source.size) {
         const lighter = await encode(0.7);
+
         if (lighter && lighter.size < blob.size) blob = lighter;
       }
 
-      const baseName =
-        typeof source === "string" ? "memory" : source.name.replace(/\.[^./\\]+$/, "") || "memory";
+      const baseName = source instanceof File
+        ? source.name.replace(/\.[^./\\]+$/, "") || "memory"
+        : "memory";
+
       onConfirm(
         new File([blob], `${baseName}.jpg`, { type: "image/jpeg", lastModified: Date.now() }),
       );
@@ -561,7 +612,7 @@ export function PhotoCropper({ source, onCancel, onConfirm }: PhotoCropperProps)
               type="button"
               onClick={() => choosePreset(item.id)}
               aria-pressed={preset === item.id}
-              aria-label={`${t.memories.shape} ${item.ratio === null ? t.memories.freeCrop : item.label}`}
+              aria-label={`${t.memories.frame} ${item.ratio === null ? t.memories.freeCrop : item.label}`}
               className={`inline-flex min-h-9 items-center border px-3 font-mono text-[9px] tracking-[0.14em] transition-colors ${
                 preset === item.id
                   ? "border-navy bg-navy text-mist"

@@ -48,6 +48,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
   // Both people read the same clock: the shared zone decides what day it is,
   // so the counter cannot disagree by a day across devices.
   const zone = settings.timezone;
+
   const zoneNow = zonedParts(now, zone) ?? {
     year: now.getFullYear(),
     month: now.getMonth() + 1,
@@ -56,6 +57,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
     minute: now.getMinutes(),
     second: now.getSeconds(),
   };
+
   const startParts = validStart
     ? { year: start.getFullYear(), month: start.getMonth() + 1, day: start.getDate() }
     : null;
@@ -71,32 +73,40 @@ export function Dashboard({ onNavigate }: DashboardProps) {
   // here: same month and day as the start, at least one year later.
   const isAnniversary =
     started && startParts !== null && isAnniversaryDate(zoneNow, startParts);
+
   const yearsTogether = isAnniversary && startParts ? zoneNow.year - startParts.year : 0;
   const todayKey = zonedDateKey(now, zone);
+
   // Notes arrive newest first, so the first one written today is the one to open.
   const todayNote = notes.find(
     (note) => zonedDateKey(new Date(note.created_at), zone) === todayKey,
   );
+
   // One door: read what was written today, or write the first note of the day.
   const openTodayNote = () => {
     if (todayNote) {
       window.location.hash = `#/notes?id=${encodeURIComponent(todayNote.id)}`;
+
       return;
     }
+
     onNavigate("notes");
   };
 
   const daysInYear =
     new Date(Date.UTC(zoneNow.year, 1, 29)).getUTCMonth() === 1 ? 366 : 365;
+
   const dayOfYear =
     Math.floor(
       (civilMs(zoneNow) - civilMs({ year: zoneNow.year, month: 1, day: 1 })) / 86_400_000,
     ) + 1;
+
   const dailyMessages = t.dashboard.daily.messages;
   const dailyMessage = dailyMessages[(dayOfYear - 1) % dailyMessages.length];
 
   let nextAnniversaryISO: string | null = null;
   let countdown: string = "—";
+
   if (validStart && startParts) {
     if (!started) {
       countdown = t.dashboard.anniversary.notStarted(
@@ -105,9 +115,11 @@ export function Dashboard({ onNavigate }: DashboardProps) {
     } else {
       const today = Date.UTC(zoneNow.year, zoneNow.month - 1, zoneNow.day) / 86_400_000;
       let next = Date.UTC(zoneNow.year, startParts.month - 1, startParts.day) / 86_400_000;
+
       if (next <= today) {
         next = Date.UTC(zoneNow.year + 1, startParts.month - 1, startParts.day) / 86_400_000;
       }
+
       const left = next - today;
       countdown =
         left <= 0 ? t.dashboard.anniversary.today : t.dashboard.anniversary.daysLeft(left);
@@ -118,25 +130,34 @@ export function Dashboard({ onNavigate }: DashboardProps) {
   // Look for a throwback note from this exact calendar day in a past year or month
   const throwback = useMemo(() => {
     if (notes.length === 0) return null;
+
     // Same month and day in a past year, else the same day a month back.
     for (const note of notes) {
       const parts = zonedParts(new Date(note.created_at), zone);
+
       if (!parts) continue;
+
       if (parts.month === zoneNow.month && parts.day === zoneNow.day && parts.year < zoneNow.year) {
         const yearsAgo = zoneNow.year - parts.year;
+
         return { note, label: t.dashboard.throwback.yearsAgo(yearsAgo) };
       }
     }
+
     for (const note of notes) {
       const parts = zonedParts(new Date(note.created_at), zone);
+
       if (!parts) continue;
+
       if (parts.day === zoneNow.day && (parts.year < zoneNow.year || parts.month < zoneNow.month)) {
         const monthsDiff = (zoneNow.year - parts.year) * 12 + (zoneNow.month - parts.month);
+
         if (monthsDiff >= 1) {
           return { note, label: t.dashboard.throwback.monthsAgo(monthsDiff) };
         }
       }
     }
+
     return null;
   }, [notes, zone, zoneNow.year, zoneNow.month, zoneNow.day, t.dashboard.throwback]);
 
@@ -447,6 +468,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
         <div className="mt-4 grid gap-x-12 sm:grid-cols-2">
           {quickLinks.map((link) => {
             const Icon = link.icon;
+
             return (
               <button
                 key={link.route}

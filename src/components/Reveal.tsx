@@ -31,12 +31,14 @@ export function Reveal({
   }
 
   const plain = !canBlurReveal;
-  const hidden = {
-    opacity: 0,
-    y: plain ? 0 : distance,
-    ...(plain ? {} : { filter: "blur(6px)" }),
-  };
-  const visible = { opacity: 1, y: 0, ...(plain ? {} : { filter: "blur(0px)" }) };
+
+  const hidden = plain
+    ? { opacity: 0, y: 0 }
+    : { opacity: 0, y: distance, filter: "blur(6px)" };
+
+  const visible = plain
+    ? { opacity: 1, y: 0 }
+    : { opacity: 1, y: 0, filter: "blur(0px)" };
 
   return (
     <motion.div

@@ -266,7 +266,7 @@ export const ja: Dict = {
     preparing: "写真を準備しています…",
     rotate: "写真を回転",
     resetCrop: "リセット",
-    shape: "枠",
+    frame: "枠",
     freeCrop: "自由",
     cropArea: "切り抜き範囲",
     usePhoto: "この写真を使う",

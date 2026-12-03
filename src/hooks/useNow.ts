@@ -6,6 +6,7 @@ export function useNow(intervalMs = 1000): Date {
 
   useEffect(() => {
     const id = window.setInterval(() => setNow(new Date()), intervalMs);
+
     return () => window.clearInterval(id);
   }, [intervalMs]);
 

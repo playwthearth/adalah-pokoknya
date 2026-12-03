@@ -27,16 +27,19 @@ export function useFavorites(): FavoritesValue {
 
   const load = useCallback(async () => {
     const client = supabase;
+
     if (!client || !userId) {
       const empty = new Set<string>();
       idsRef.current = empty;
       setIds(empty);
       setLoading(false);
+
       return;
     }
 
     setLoading(true);
     setError(false);
+
     const { data, error: failure } = await client
       .from(TABLE)
       .select("letter_id")
@@ -46,12 +49,15 @@ export function useFavorites(): FavoritesValue {
       console.error("[letters] favorites load failed", failure);
       setError(true);
       setLoading(false);
+
       return;
     }
 
+    // SAFETY: `.select("letter_id")` returns only that column, one string per row.
     const next = new Set(
       (data ?? []).map((row) => (row as { letter_id: string }).letter_id),
     );
+
     idsRef.current = next;
     setIds(next);
     setLoading(false);
@@ -64,15 +70,19 @@ export function useFavorites(): FavoritesValue {
   const toggle = useCallback(
     async (id: string) => {
       const client = supabase;
+
       if (!client || !userId) {
         setError(true);
+
         return;
       }
+
       if (pending.current.has(id)) return;
       pending.current.add(id);
 
       const wasFavorite = idsRef.current.has(id);
       const optimistic = new Set(idsRef.current);
+
       if (wasFavorite) optimistic.delete(id);
       else optimistic.add(id);
       idsRef.current = optimistic;
@@ -87,6 +97,7 @@ export function useFavorites(): FavoritesValue {
         console.error("[letters] favorite failed", failure);
         // Put the shelf back the way it was before the failed write.
         const reverted = new Set(idsRef.current);
+
         if (wasFavorite) reverted.add(id);
         else reverted.delete(id);
         idsRef.current = reverted;

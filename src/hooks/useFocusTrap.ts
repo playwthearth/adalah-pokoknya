@@ -32,7 +32,7 @@ export function useFocusTrap<T extends HTMLElement>(
 
   useEffect(() => {
     if (!open) return;
-    const previous = document.activeElement as HTMLElement | null;
+    const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     const node = ref.current;
 
     const timer = window.setTimeout(() => {
@@ -47,18 +47,24 @@ export function useFocusTrap<T extends HTMLElement>(
       if (event.key === "Escape") {
         event.stopPropagation();
         closeRef.current();
+
         return;
       }
+
       if (event.key !== "Tab" || !node) return;
 
       const items = focusableWithin(node);
+
       if (items.length === 0) {
         event.preventDefault();
         node.focus();
+
         return;
       }
+
       const start = items[0];
       const end = items[items.length - 1];
+
       if (event.shiftKey && document.activeElement === start) {
         event.preventDefault();
         end.focus();
@@ -69,6 +75,7 @@ export function useFocusTrap<T extends HTMLElement>(
     };
 
     document.addEventListener("keydown", onKeyDown, true);
+
     return () => {
       window.clearTimeout(timer);
       document.removeEventListener("keydown", onKeyDown, true);

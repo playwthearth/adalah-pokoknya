@@ -1,7 +1,9 @@
 /** Parse an ISO date ("YYYY-MM-DD") as local midnight, avoiding timezone drift. */
 export function parseISODate(iso: string): Date {
   const [year, month, day] = iso.split("-").map(Number);
+
   if (!year || !month || !day) return new Date(Number.NaN);
+
   return new Date(year, month - 1, day);
 }
 
@@ -11,7 +13,9 @@ export function isValidISODate(iso: string): boolean {
 
 export function formatDate(iso: string, locale: string): string {
   const date = parseISODate(iso);
+
   if (Number.isNaN(date.getTime())) return iso;
+
   return new Intl.DateTimeFormat(locale, {
     day: "numeric",
     month: "long",
@@ -21,7 +25,9 @@ export function formatDate(iso: string, locale: string): string {
 
 export function formatShortDate(iso: string, locale: string): string {
   const date = parseISODate(iso);
+
   if (Number.isNaN(date.getTime())) return iso;
+
   return new Intl.DateTimeFormat(locale, {
     day: "2-digit",
     month: "short",
@@ -57,18 +63,23 @@ export function formatDuration(seconds: number): string {
   const total = Math.floor(seconds);
   const minutes = Math.floor(total / 60);
   const rest = total % 60;
+
   return `${minutes}:${rest.toString().padStart(2, "0")}`;
 }
 
 /** "just now", "two hours ago" — the browser's own wording, per locale. */
 export function relativeTime(iso: string, locale: string): string {
   const then = new Date(iso).getTime();
+
   if (Number.isNaN(then)) return "";
   const minutes = Math.round((then - Date.now()) / 60000);
   const format = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
+
   if (Math.abs(minutes) < 60) return format.format(minutes, "minute");
   const hours = Math.round(minutes / 60);
+
   if (Math.abs(hours) < 24) return format.format(hours, "hour");
+
   return format.format(Math.round(hours / 24), "day");
 }
 
@@ -88,8 +99,10 @@ export interface ZonedParts {
 
 export function isValidTimeZone(timeZone: string): boolean {
   if (!timeZone) return false;
+
   try {
     new Intl.DateTimeFormat("en-US", { timeZone });
+
     return true;
   } catch {
     return false;
@@ -109,7 +122,9 @@ export function zonedParts(date: Date, timeZone: string): ZonedParts | null {
       second: "2-digit",
       hourCycle: "h23",
     }).formatToParts(date);
+
     const read = (type: string) => Number(parts.find((part) => part.type === type)?.value);
+
     const [year, month, day, hour, minute, second] = [
       "year",
       "month",
@@ -118,9 +133,11 @@ export function zonedParts(date: Date, timeZone: string): ZonedParts | null {
       "minute",
       "second",
     ].map(read);
+
     if ([year, month, day, hour, minute, second].some((value) => !Number.isFinite(value))) {
       return null;
     }
+
     return { year, month, day, hour, minute, second };
   } catch {
     return null;
@@ -130,7 +147,9 @@ export function zonedParts(date: Date, timeZone: string): ZonedParts | null {
 /** The civil date ("YYYY-MM-DD") an instant falls on in a named zone. */
 export function zonedDateKey(date: Date, timeZone: string): string {
   const parts = zonedParts(date, timeZone);
+
   if (!parts) return date.toISOString().slice(0, 10);
+
   return `${parts.year}-${String(parts.month).padStart(2, "0")}-${String(parts.day).padStart(2, "0")}`;
 }
 
@@ -174,6 +193,7 @@ export function formatClockInZone(date: Date, locale: string, timeZone: string):
 export function daysBetween(from: Date, to: Date): number {
   const start = new Date(from.getFullYear(), from.getMonth(), from.getDate());
   const end = new Date(to.getFullYear(), to.getMonth(), to.getDate());
+
   return Math.round((end.getTime() - start.getTime()) / 86_400_000);
 }
 
@@ -181,16 +201,21 @@ export function daysBetween(from: Date, to: Date): number {
 export function nextAnniversary(start: Date, now: Date): Date {
   const candidate = new Date(now.getFullYear(), start.getMonth(), start.getDate());
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+
   if (candidate.getTime() <= today.getTime()) {
     candidate.setFullYear(candidate.getFullYear() + 1);
   }
+
   return candidate;
 }
 
 export function greetingKey(hour: number): "morning" | "afternoon" | "evening" | "night" {
   if (hour >= 5 && hour < 12) return "morning";
+
   if (hour >= 12 && hour < 18) return "afternoon";
+
   if (hour >= 18 && hour < 23) return "evening";
+
   return "night";
 }
 
@@ -208,7 +233,9 @@ export function isAnniversaryDate(
  */
 export function hoursUntilMidnight(date: Date, timeZone: string): number {
   const parts = zonedParts(date, timeZone);
+
   if (!parts) return 24;
   const minutesLeft = 24 * 60 - (parts.hour * 60 + parts.minute);
+
   return Math.max(1, Math.ceil(minutesLeft / 60));
 }

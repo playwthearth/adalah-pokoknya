@@ -9,6 +9,7 @@ import { useLanguage } from "../hooks/useLanguage";
 
 const headingClass =
   "mt-5 font-display text-3xl font-extralight leading-tight text-ink sm:text-4xl";
+
 const bodyClass = "mt-4 text-[13px] leading-relaxed text-muted-strong";
 const fieldClass = "field mt-2";
 const submitClass = "btn-solid mt-8 w-full";
@@ -38,12 +39,16 @@ export function ForgotPasswordForm({ expiredLink, onSubmit, onBack }: ForgotProp
 
     if (result.status === "ok") {
       setSent(true);
+
       return;
     }
+
     if (result.status === "invalid") {
       setMessage(t.auth.invalid);
+
       return;
     }
+
     setMessage(
       result.detail ? `${t.auth.resetError} ${result.detail}` : t.auth.resetError,
     );
@@ -147,27 +152,36 @@ export function NewPasswordForm({
 
     if (password.length < MIN_PASSWORD_LENGTH) {
       setMessage(t.auth.passwordTooShort);
+
       return;
     }
+
     if (password !== confirm) {
       setMessage(t.auth.passwordMismatch);
+
       return;
     }
 
     setSaving(true);
     const result = await onSubmit(password);
+
     // Success removes this screen as the room opens behind it.
     if (result.status === "ok") return;
 
     setSaving(false);
+
     if (result.status === "tooShort") {
       setMessage(t.auth.passwordTooShort);
+
       return;
     }
+
     if (result.status === "linkExpired") {
       setExpired(true);
+
       return;
     }
+
     setMessage(
       result.detail
         ? `${t.auth.newPasswordError} ${result.detail}`

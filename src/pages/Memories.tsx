@@ -14,18 +14,23 @@ import { stagger } from "../lib/motion";
 import type { Memory, MemoryTag } from "../types";
 
 type MemoryFilter = "all" | MemoryTag;
+
 const SEARCH_DELAY_MS = 200;
 
 export function Memories() {
   const { t } = useLanguage();
   const { memories, loading, error, refresh, addMemory, saveMemory, deleteMemory } = useMemories();
   const [paramId, setParamId] = useHashParam("id");
+
   const [active, setActiveState] = useState<number | null>(() => {
     const hashId = getHashParam("id");
+
     if (!hashId) return null;
     const idx = memories.findIndex((m) => m.id === hashId);
+
     return idx >= 0 ? idx : null;
   });
+
   const [creating, setCreating] = useState(false);
   const [editing, setEditing] = useState<Memory | null>(null);
   const [filter, setFilter] = useState<MemoryFilter>("all");
@@ -35,13 +40,16 @@ export function Memories() {
 
   useEffect(() => {
     const timer = window.setTimeout(() => setNeedle(query.trim().toLowerCase()), SEARCH_DELAY_MS);
+
     return () => window.clearTimeout(timer);
   }, [query]);
 
   const visible = useMemo(() => {
     return memories.filter((memory) => {
       if (filter !== "all" && memory.tag !== filter) return false;
+
       if (!needle) return true;
+
       return (
         memory.title.toLowerCase().includes(needle) ||
         memory.note.toLowerCase().includes(needle) ||
@@ -71,6 +79,7 @@ export function Memories() {
   useEffect(() => {
     if (paramId) {
       const idx = visible.findIndex((m) => m.id === paramId);
+
       if (idx >= 0 && idx !== active) {
         setActiveState(idx);
       }
@@ -118,11 +127,14 @@ export function Memories() {
           <div className="flex flex-wrap gap-2" role="group" aria-label={t.memories.eyebrow}>
             {filterOptions.map((item) => {
               const activeFilter = filter === item.key;
+
               const count =
                 item.key === "all"
                   ? memories.length
                   : memories.filter((m) => m.tag === item.key).length;
+
               if (item.key !== "all" && count === 0) return null;
+
               return (
                 <button
                   key={item.key}

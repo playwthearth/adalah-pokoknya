@@ -14,8 +14,10 @@ import { useAuth } from "./useAuth";
 /** Private bucket: photos are read through short-lived signed links. */
 const BUCKET = "memories";
 const SIGNED_URL_TTL = 60 * 60 * 2;
+
 /** Re-sign a photo well before its two-hour link lapses. */
 const SIGN_REFRESH_MS = 90 * 60 * 1000;
+
 /**
  * Safety net under realtime: if the socket drops, a quiet read still brings the
  * other person's change in while the tab is on screen.
@@ -53,8 +55,10 @@ type SignedCache = Map<string, { url: string; expires: number }>;
 
 function extensionFor(file: File): string {
   const fromName = file.name.split(".").pop()?.toLowerCase() ?? "";
+
   if (/^[a-z0-9]{2,5}$/.test(fromName)) return fromName;
   const fromType = file.type.split("/")[1]?.toLowerCase() ?? "jpg";
+
   return fromType === "jpeg" ? "jpg" : fromType;
 }
 
@@ -64,15 +68,18 @@ async function withPhotos(
   rows: MemoryRow[],
   cache?: SignedCache,
 ): Promise<Memory[]> {
-  const paths = [...new Set(rows.map((row) => row.image_path).filter((path): path is string => Boolean(path)))];
+  const paths = [...new Set(rows.flatMap((row) => (row.image_path ? [row.image_path] : [])))];
   const now = Date.now();
+
   const stale = paths.filter((path) => {
     const hit = cache?.get(path);
+
     return !hit || hit.expires <= now;
   });
 
   if (stale.length > 0) {
     const { data } = await client.storage.from(BUCKET).createSignedUrls(stale, SIGNED_URL_TTL);
+
     for (const item of data ?? []) {
       if (item.path && item.signedUrl) {
         cache?.set(item.path, { url: item.signedUrl, expires: now + SIGN_REFRESH_MS });
@@ -80,6 +87,7 @@ async function withPhotos(
     }
   }
 
+  // SAFETY: `tag` comes from the same row as the other fields; the union below is its range.
   return rows.map((row) => ({
     id: row.id,
     title: row.title ?? "",
@@ -93,6 +101,28 @@ async function withPhotos(
     createdBy: row.created_by ?? null,
   }));
 }
+
+/** Columns written by `insertPayload`; `tag` is absent while the fallback runs. */
+type MemoryInsert = {
+  title: string;
+  note: string;
+  memory_date: string;
+  image_path: string | null;
+  created_by: string;
+  tag?: string;
+};
+
+/** Columns written by `patch`; `image_path` only appears when it changed. */
+type MemoryPatch = {
+  title: string;
+  note: string;
+  memory_date: string;
+  /** Absent once the fallback drops it for projects without the column. */
+  tag?: string | null;
+  updated_at: string;
+  updated_by: string;
+  image_path?: string;
+};
 
 export interface MemoriesValue {
   memories: Memory[];
@@ -123,8 +153,10 @@ function useMemoriesState(): MemoriesValue {
    */
   const load = useCallback(async (silent: boolean) => {
     const client = supabase;
+
     if (!client) {
       setLoading(false);
+
       return;
     }
 
@@ -135,6 +167,7 @@ function useMemoriesState(): MemoriesValue {
 
     const before = changes.current;
     let data: unknown[] | null = null;
+
     const { data: fullData, error: failure } = await client
       .from("memories")
       .select(COLUMNS)
@@ -149,12 +182,15 @@ function useMemoriesState(): MemoriesValue {
 
       if (baseFailure) {
         console.error("[memories] load failed", failure);
+
         if (!silent) {
           setError(true);
           setLoading(false);
         }
+
         return;
       }
+
       data = baseData;
     } else {
       data = fullData;
@@ -162,8 +198,10 @@ function useMemoriesState(): MemoriesValue {
 
     if (silent && changes.current !== before) return;
 
+    // SAFETY: `.select(COLUMNS)` returns exactly the columns `MemoryRow` names.
     const next = await withPhotos(client, (data ?? []) as MemoryRow[], signed.current);
     setMemories(next);
+
     if (!silent) setLoading(false);
   }, []);
 
@@ -176,6 +214,7 @@ function useMemoriesState(): MemoriesValue {
   // A memory the other person adds or edits should appear on its own.
   useEffect(() => {
     const client = supabase;
+
     if (!client || !userId) return;
 
     const applyRow = async (row: MemoryRow) => {
@@ -193,18 +232,26 @@ function useMemoriesState(): MemoriesValue {
       .on(
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "memories" },
-        (payload) => void applyRow(payload.new as MemoryRow),
+        (payload) => {
+          // SAFETY: a postgres_changes payload carries the full inserted or updated row.
+          void applyRow(payload.new as MemoryRow);
+        },
       )
       .on(
         "postgres_changes",
         { event: "UPDATE", schema: "public", table: "memories" },
-        (payload) => void applyRow(payload.new as MemoryRow),
+        (payload) => {
+          // SAFETY: a postgres_changes payload carries the full inserted or updated row.
+          void applyRow(payload.new as MemoryRow);
+        },
       )
       .on(
         "postgres_changes",
         { event: "DELETE", schema: "public", table: "memories" },
         (payload) => {
+          // SAFETY: a DELETE payload carries the row's primary key, which is all this reads.
           const removed = (payload.old as { id?: string }).id;
+
           if (!removed) return;
           changes.current += 1;
           setMemories((current) => current.filter((item) => item.id !== removed));
@@ -215,6 +262,7 @@ function useMemoriesState(): MemoriesValue {
     const tick = () => {
       if (document.visibilityState === "visible") void load(true);
     };
+
     const timer = window.setInterval(tick, POLL_MS);
     document.addEventListener("visibilitychange", tick);
 
@@ -228,19 +276,25 @@ function useMemoriesState(): MemoriesValue {
   const uploadPhoto = useCallback(
     async (file: File): Promise<string> => {
       const client = supabase;
+
       if (!client || !userId) throw new Error("not signed in");
+
       if (!file.type.startsWith("image/")) throw new Error("not an image");
+
       if (file.size > MAX_PHOTO_BYTES) throw new Error("photo too large");
 
       const folder = userId;
       const name = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extensionFor(file)}`;
       const path = `${folder}/${name}`;
+
       const { error: failure } = await client.storage.from(BUCKET).upload(path, file, {
         cacheControl: "86400",
         contentType: file.type || "image/jpeg",
         upsert: false,
       });
+
       if (failure) throw failure;
+
       return path;
     },
     [userId],
@@ -249,19 +303,23 @@ function useMemoriesState(): MemoriesValue {
   const addMemory = useCallback(
     async (draft: MemoryDraft) => {
       const client = supabase;
+
       if (!client || !userId) throw new Error("not signed in");
 
       const path = draft.photo ? await uploadPhoto(draft.photo) : null;
-      const insertPayload: Record<string, unknown> = {
+
+      const insertPayload: MemoryInsert = {
         title: draft.title.trim(),
         note: draft.note.trim(),
         memory_date: draft.date,
         image_path: path,
         created_by: userId,
       };
+
       if (draft.tag) insertPayload.tag = draft.tag;
 
-      let rowData: unknown = null;
+      let rowData: MemoryRow;
+
       const { data, error: failure } = await client
         .from("memories")
         .insert(insertPayload)
@@ -271,6 +329,7 @@ function useMemoriesState(): MemoriesValue {
       if (failure) {
         // Fallback without tag if column doesn't exist
         delete insertPayload.tag;
+
         const { data: baseData, error: baseFailure } = await client
           .from("memories")
           .insert(insertPayload)
@@ -281,12 +340,13 @@ function useMemoriesState(): MemoriesValue {
           if (path) void client.storage.from(BUCKET).remove([path]);
           throw baseFailure;
         }
+
         rowData = baseData;
       } else {
         rowData = data;
       }
 
-      const [memory] = await withPhotos(client, [rowData as MemoryRow], signed.current);
+      const [memory] = await withPhotos(client, [rowData], signed.current);
       changes.current += 1;
       // The realtime echo of this insert is deduplicated by id.
       setMemories((current) =>
@@ -301,11 +361,13 @@ function useMemoriesState(): MemoriesValue {
   const saveMemory = useCallback(
     async (id: string, draft: MemoryDraft) => {
       const client = supabase;
+
       if (!client || !userId) throw new Error("not signed in");
 
       const previous = memories.find((memory) => memory.id === id);
       const path = draft.photo ? await uploadPhoto(draft.photo) : null;
-      const patch: Record<string, unknown> = {
+
+      const patch: MemoryPatch = {
         title: draft.title.trim(),
         note: draft.note.trim(),
         memory_date: draft.date,
@@ -313,9 +375,11 @@ function useMemoriesState(): MemoriesValue {
         updated_at: new Date().toISOString(),
         updated_by: userId,
       };
+
       if (path) patch.image_path = path;
 
-      let rowData: unknown = null;
+      let rowData: MemoryRow;
+
       const { data, error: failure } = await client
         .from("memories")
         .update(patch)
@@ -325,6 +389,7 @@ function useMemoriesState(): MemoriesValue {
 
       if (failure) {
         delete patch.tag;
+
         const { data: baseData, error: baseFailure } = await client
           .from("memories")
           .update(patch)
@@ -336,6 +401,7 @@ function useMemoriesState(): MemoriesValue {
           if (path) void client.storage.from(BUCKET).remove([path]);
           throw baseFailure;
         }
+
         rowData = baseData;
       } else {
         rowData = data;
@@ -345,7 +411,7 @@ function useMemoriesState(): MemoriesValue {
         void client.storage.from(BUCKET).remove([previous.imagePath]);
       }
 
-      const [memory] = await withPhotos(client, [rowData as MemoryRow], signed.current);
+      const [memory] = await withPhotos(client, [rowData], signed.current);
       changes.current += 1;
       setMemories((current) =>
         [...current.filter((item) => item.id !== id), memory].sort((a, b) =>
@@ -359,15 +425,19 @@ function useMemoriesState(): MemoriesValue {
   const deleteMemory = useCallback(
     async (id: string) => {
       const client = supabase;
+
       if (!client) throw new Error("not configured");
 
       const { error: failure } = await client.from("memories").delete().eq("id", id);
+
       if (failure) throw failure;
 
       const removed = memories.find((memory) => memory.id === id);
+
       if (removed?.imagePath) {
         void client.storage.from(BUCKET).remove([removed.imagePath]);
       }
+
       changes.current += 1;
       setMemories((current) => current.filter((memory) => memory.id !== id));
     },
@@ -385,11 +455,14 @@ const MemoriesContext = createContext<MemoriesValue | null>(null);
  */
 export function MemoriesProvider({ children }: { children: ReactNode }) {
   const value = useMemoriesState();
+
   return <MemoriesContext.Provider value={value}>{children}</MemoriesContext.Provider>;
 }
 
 export function useMemories(): MemoriesValue {
   const context = useContext(MemoriesContext);
+
   if (!context) throw new Error("useMemories must be used inside MemoriesProvider");
+
   return context;
 }

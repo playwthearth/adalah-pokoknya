@@ -78,8 +78,10 @@ function Experience() {
   useEffect(() => {
     if (!entered) {
       document.title = site.title;
+
       return;
     }
+
     document.title =
       route === "dashboard"
         ? site.title
@@ -90,6 +92,7 @@ function Experience() {
 
   const enter = () => {
     setEntered(true);
+
     try {
       window.sessionStorage.setItem(ENTERED_KEY, "1");
     } catch {

@@ -15,6 +15,7 @@ export function useNoteAuthorName(): (note: Pick<Note, "author_email" | "author_
       if (!role) return note.author_name;
       const isMine = note.author_email.trim().toLowerCase() === email.trim().toLowerCase();
       const who = isMine ? role : role === "owner" ? "member" : "owner";
+
       return site.greetings[who];
     },
     [email, role],
@@ -24,5 +25,6 @@ export function useNoteAuthorName(): (note: Pick<Note, "author_email" | "author_
 /** The name of whoever is signed in right now. */
 export function useMyName(): string {
   const { role } = useAuth();
+
   return role ? site.greetings[role] : "";
 }

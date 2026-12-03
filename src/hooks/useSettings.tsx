@@ -58,13 +58,17 @@ const SettingsContext = createContext<SettingsContextValue | null>(null);
 function sanitizeShared(input: Partial<SharedSettings>): SharedSettings {
   return {
     recipient:
+      // oxlint-disable-next-line anti-slop/no-runtime-typeof -- a stored row is cast, not parsed; these checks are its decode.
       typeof input.recipient === "string" ? input.recipient.slice(0, 40) : sharedDefaults.recipient,
+    // oxlint-disable-next-line anti-slop/no-runtime-typeof -- same decode as `recipient`.
     author: typeof input.author === "string" ? input.author.slice(0, 40) : sharedDefaults.author,
     startDate:
+      // oxlint-disable-next-line anti-slop/no-runtime-typeof -- same decode as `recipient`.
       typeof input.startDate === "string" && isValidISODate(input.startDate)
         ? input.startDate
         : sharedDefaults.startDate,
     timezone:
+      // oxlint-disable-next-line anti-slop/no-runtime-typeof -- same decode as `recipient`.
       typeof input.timezone === "string" && isValidTimeZone(input.timezone)
         ? input.timezone
         : sharedDefaults.timezone,
@@ -103,6 +107,7 @@ function readLocalVolume(): number {
   try {
     const raw = window.localStorage.getItem(storageKeys.volume);
     const value = raw === null ? Number.NaN : Number(raw);
+
     return Number.isFinite(value) ? clamp(value) : defaultVolume;
   } catch {
     return defaultVolume;
@@ -127,6 +132,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     async (values?: SharedSettings) => {
       if (!supabase || !userId) return;
       const next = values ?? sharedRef.current;
+
       const { error } = await supabase.from("settings").upsert(
         {
           id: ROW_ID,
@@ -139,10 +145,13 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         },
         { onConflict: "id" },
       );
+
       if (error) {
         console.error("[settings] save failed", error);
+
         return;
       }
+
       editing.current = false;
     },
     [userId],
@@ -169,6 +178,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     editing.current = false;
     const client = supabase;
+
     if (!client || !userId) return;
     let alive = true;
 
@@ -188,16 +198,19 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
       if (error) {
         console.error("[settings] load failed", error);
+
         return;
       }
 
       if (!data) {
         // First run: create the row so both people share one source of truth.
         if (!silent) void saveShared();
+
         return;
       }
 
       if (editing.current) return;
+      // SAFETY: `.select("*")` returns exactly the columns `SettingsRow` names.
       applyRow(data as SettingsRow);
     };
 
@@ -210,8 +223,11 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         "postgres_changes",
         { event: "UPDATE", schema: "public", table: "settings" },
         (payload) => {
+          // SAFETY: a postgres_changes payload carries the full inserted or updated row.
           const row = payload.new as SettingsRow;
+
           if (row?.id && row.id !== ROW_ID) return;
+
           if (editing.current) return;
           applyRow(row);
         },
@@ -220,8 +236,11 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "settings" },
         (payload) => {
+          // SAFETY: a postgres_changes payload carries the full inserted or updated row.
           const row = payload.new as SettingsRow;
+
           if (row?.id && row.id !== ROW_ID) return;
+
           if (editing.current) return;
           applyRow(row);
         },
@@ -231,6 +250,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     const tick = () => {
       if (document.visibilityState === "visible") void load(true);
     };
+
     const timer = window.setInterval(tick, POLL_MS);
     document.addEventListener("visibilitychange", tick);
 
@@ -251,13 +271,17 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
   const update = useCallback(
     (partial: Partial<Settings>) => {
-      if (typeof partial.volume === "number") setVolume(clamp(partial.volume));
+      // oxlint-disable-next-line anti-slop/no-runtime-typeof -- a parameter type is a promise, not a guarantee: this value is written to `audio.volume`, so a finite number is still checked at runtime.
+      if (typeof partial.volume === "number" && Number.isFinite(partial.volume)) {
+        setVolume(clamp(partial.volume));
+      }
 
       const touchesShared =
         "recipient" in partial ||
         "author" in partial ||
         "startDate" in partial ||
         "timezone" in partial;
+
       if (!touchesShared) return;
 
       setShared((current) => sanitizeShared({ ...current, ...partial }));
@@ -277,6 +301,7 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     setVolume(defaultVolume);
     setShared(sharedDefaults);
     editing.current = true;
+
     if (saveTimer.current !== null) window.clearTimeout(saveTimer.current);
     saveTimer.current = null;
     void saveShared(sharedDefaults);
@@ -294,6 +319,8 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
 
 export function useSettings(): SettingsContextValue {
   const context = useContext(SettingsContext);
+
   if (!context) throw new Error("useSettings must be used inside SettingsProvider");
+
   return context;
 }

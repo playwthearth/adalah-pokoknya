@@ -16,6 +16,7 @@ import { PlayerArtwork } from "./PlayerArtwork";
 
 export function MusicPlayer() {
   const { t } = useLanguage();
+
   const {
     tracks,
     current,
@@ -37,7 +38,10 @@ export function MusicPlayer() {
   } = useMusicPlayer();
 
   const percent = duration > 0 ? Math.min(100, (progress / duration) * 100) : 0;
+  // SAFETY: `--fill` is a CSS custom property the range stylesheet reads; CSSProperties has no slot for it.
   const fillStyle = { "--fill": `${percent}%` } as CSSProperties;
+  // SAFETY: the same custom property, driven by the stored volume.
+  const volumeFill = { "--fill": `${volume * 100}%` } as CSSProperties;
 
   return (
     <section
@@ -176,7 +180,7 @@ export function MusicPlayer() {
               step={0.01}
               value={volume}
               onChange={(event) => setVolume(Number(event.target.value))}
-              style={{ "--fill": `${volume * 100}%` } as CSSProperties}
+              style={volumeFill}
             />
             <span className="w-8 shrink-0 text-right font-mono text-[10px] tabular-nums text-muted-strong">
               {Math.round(volume * 100)}

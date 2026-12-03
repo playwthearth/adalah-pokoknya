@@ -267,7 +267,7 @@ export const id: Dict = {
     preparing: "Menyiapkan foto…",
     rotate: "Putar foto",
     resetCrop: "Atur ulang",
-    shape: "Bingkai",
+    frame: "Bingkai",
     freeCrop: "Bebas",
     cropArea: "Area potong",
     usePhoto: "Pakai foto ini",

@@ -9,6 +9,7 @@ import { useSettings } from "./useSettings";
 
 /** Only id, title and `sealed_until` are read, so sealed words never reach the bell. */
 const COLUMNS = "id, title, sealed_until";
+
 /** A new seal is not urgent; the day itself turns over without a request. */
 const POLL_MS = 3 * 60 * 1000;
 
@@ -47,6 +48,7 @@ export function useSealedLetters(): SealedLettersValue {
 
   const load = useCallback(async () => {
     const client = supabase;
+
     if (!client || !userId) return;
 
     const [sealResult, hiddenResult] = await Promise.all([
@@ -57,13 +59,17 @@ export function useSealedLetters(): SealedLettersValue {
 
     if (sealResult.error) {
       console.error("[sealed] load failed", sealResult.error);
+
       return;
     }
 
+    // SAFETY: `.select(COLUMNS)` returns exactly the columns `SealRow` names.
     setRows((sealResult.data ?? []) as SealRow[]);
+
     if (hiddenResult.error) {
       console.error("[sealed] hidden load failed", hiddenResult.error);
     } else {
+      // SAFETY: `.select("letter_id")` returns only that column, one string per row.
       setHidden(
         new Set(
           (hiddenResult.data ?? [])
@@ -81,11 +87,14 @@ export function useSealedLetters(): SealedLettersValue {
   // A seal the other person sets should reach the countdown without a reload.
   useEffect(() => {
     if (!supabase || !userId) return;
+
     const tick = () => {
       if (document.visibilityState === "visible") void load();
     };
+
     const timer = window.setInterval(tick, POLL_MS);
     document.addEventListener("visibilitychange", tick);
+
     return () => {
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", tick);
@@ -93,13 +102,17 @@ export function useSealedLetters(): SealedLettersValue {
   }, [userId, load]);
 
   const sealed = useMemo<SealedLetter[]>(() => {
-    const kept = keptLetters
-      .filter((letter) => letter.sealedUntil && !hidden.has(letter.id))
-      .map((letter) => ({
-        id: letter.id,
-        title: letter.title[language] || letter.title.en,
-        opensOn: letter.sealedUntil as string,
-      }));
+    const kept = keptLetters.flatMap((letter) =>
+      letter.sealedUntil && !hidden.has(letter.id)
+        ? [
+            {
+              id: letter.id,
+              title: letter.title[language] || letter.title.en,
+              opensOn: letter.sealedUntil,
+            },
+          ]
+        : [],
+    );
 
     const written = rows
       .filter((row): row is SealRow & { sealed_until: string } => Boolean(row.sealed_until))

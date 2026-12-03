@@ -74,9 +74,12 @@ export function SongUpload({ open, onClose }: SongUploadProps) {
 
   const choose = (picked: File | null) => {
     setError(null);
+
     if (!picked) return;
+
     if (!isSupportedAudio(picked)) {
       setError(t.playlist.uploadError);
+
       return;
     }
 
@@ -100,11 +103,14 @@ export function SongUpload({ open, onClose }: SongUploadProps) {
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+
     if (busy || !file) return;
     setBusy(true);
     setError(null);
+
     try {
       const track = await addTrack({ title, artist, file, duration: length });
+
       if (track.src) playTrack(track);
       reset();
       onClose();

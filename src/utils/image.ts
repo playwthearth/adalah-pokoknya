@@ -2,6 +2,7 @@
 export const MAX_IMAGE_EDGE = 1600;
 export const MAX_IMAGE_BYTES = 10 * 1024 * 1024;
 const QUALITY = 0.82;
+
 /** Pale base, so a transparent PNG does not turn black when flattened. */
 const PAPER = "#f2efe6";
 
@@ -9,6 +10,7 @@ const PAPER = "#f2efe6";
 export async function compressImage(file: File, maxEdge = MAX_IMAGE_EDGE): Promise<File> {
   try {
     const bitmap = await createImageBitmap(file);
+
     try {
       const scale = Math.min(1, maxEdge / Math.max(bitmap.width, bitmap.height));
       const width = Math.max(1, Math.round(bitmap.width * scale));
@@ -18,6 +20,7 @@ export async function compressImage(file: File, maxEdge = MAX_IMAGE_EDGE): Promi
       canvas.width = width;
       canvas.height = height;
       const context = canvas.getContext("2d");
+
       if (!context) return file;
 
       context.fillStyle = PAPER;
@@ -28,7 +31,9 @@ export async function compressImage(file: File, maxEdge = MAX_IMAGE_EDGE): Promi
       const blob = await new Promise<Blob | null>((resolve) =>
         canvas.toBlob(resolve, "image/jpeg", QUALITY),
       );
+
       if (!blob) return file;
+
       // A small, already-compressed pick must not grow just by passing through.
       if (blob.size >= file.size) return file;
 
@@ -38,6 +43,7 @@ export async function compressImage(file: File, maxEdge = MAX_IMAGE_EDGE): Promi
     }
   } catch (failure) {
     console.warn("[letters] photo could not be re-encoded", failure);
+
     return file;
   }
 }
@@ -45,9 +51,12 @@ export async function compressImage(file: File, maxEdge = MAX_IMAGE_EDGE): Promi
 /** Storage extension for an uploaded photo, derived from what the browser says it is. */
 export function photoExtension(file: File): string {
   const fromName = file.name.split(".").pop()?.toLowerCase() ?? "";
+
   if (/^(jpe?g|png|webp|gif|heic|heif)$/.test(fromName)) {
     return fromName === "jpeg" ? "jpg" : fromName;
   }
+
   const fromType = file.type.split("/")[1]?.toLowerCase() ?? "jpg";
+
   return fromType === "jpeg" ? "jpg" : fromType;
 }

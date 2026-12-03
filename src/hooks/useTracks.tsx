@@ -43,6 +43,11 @@ interface TrackRow {
   created_at: string;
 }
 
+/** A row duration is cast, not parsed: only a finite number may reach the player. */
+function safeDuration(seconds: number | null): number | undefined {
+  return Number.isFinite(seconds) ? Number(seconds) : undefined;
+}
+
 const COLUMNS = "id, title, artist, storage_path, duration_seconds, created_at";
 
 const TracksContext = createContext<TracksValue | null>(null);
@@ -61,15 +66,19 @@ export function TracksProvider({ children }: { children: ReactNode }) {
   const read = useCallback(
     async (silent: boolean) => {
       const client = supabase;
+
       if (!client || !userId) {
         if (!silent) {
           setUploaded([]);
           setLoading(false);
         }
+
         return;
       }
+
       if (reading.current) return;
       reading.current = true;
+
       if (!silent) {
         setLoading(true);
         setError(false);
@@ -83,11 +92,15 @@ export function TracksProvider({ children }: { children: ReactNode }) {
 
         if (failure) {
           console.error("[tracks] load failed", failure);
+
           if (!silent) setError(true);
+
           return;
         }
 
+        // SAFETY: `.select(COLUMNS)` returns exactly the columns `TrackRow` names.
         const rows = (data ?? []) as TrackRow[];
+
         const missing = [...new Set(rows.map((row) => row.storage_path))].filter(
           (path) => !signed.current.has(path),
         );
@@ -96,6 +109,7 @@ export function TracksProvider({ children }: { children: ReactNode }) {
           const { data: links } = await client.storage
             .from(BUCKET)
             .createSignedUrls(missing, SIGNED_URL_TTL);
+
           for (const item of links ?? []) {
             if (item.path && item.signedUrl) signed.current.set(item.path, item.signedUrl);
           }
@@ -103,14 +117,18 @@ export function TracksProvider({ children }: { children: ReactNode }) {
 
         setUploaded((previous) => {
           const known = new Map(previous.map((track) => [track.id, track]));
+
           const next = rows
             .map((row) => {
               const src = signed.current.get(row.storage_path) ?? "";
+
               const title =
                 row.title?.trim() || row.storage_path.split("/").pop() || "Untitled";
+
               const artist = row.artist?.trim() || "";
-              const duration = row.duration_seconds ?? undefined;
+              const duration = safeDuration(row.duration_seconds);
               const existing = known.get(row.id);
+
               // Same song, same link, same words: keep the object the player
               // already holds, so nothing reloads or re-renders for it.
               if (
@@ -123,6 +141,7 @@ export function TracksProvider({ children }: { children: ReactNode }) {
               ) {
                 return existing;
               }
+
               return {
                 id: row.id,
                 title,
@@ -142,12 +161,14 @@ export function TracksProvider({ children }: { children: ReactNode }) {
           ) {
             return previous;
           }
+
           return next;
         });
 
         if (!silent) setError(false);
       } finally {
         reading.current = false;
+
         if (!silent) setLoading(false);
       }
     },
@@ -164,19 +185,23 @@ export function TracksProvider({ children }: { children: ReactNode }) {
     if (!userId) return;
 
     let lastRead = 0;
+
     const refresh = () => {
       const now = Date.now();
+
       // Focus and visibility both fire for one return: read once.
       if (now - lastRead < 4000) return;
       lastRead = now;
       void read(true);
     };
+
     const onVisibility = () => {
       if (document.visibilityState === "visible") refresh();
     };
 
     window.addEventListener("focus", refresh);
     document.addEventListener("visibilitychange", onVisibility);
+
     return () => {
       window.removeEventListener("focus", refresh);
       document.removeEventListener("visibilitychange", onVisibility);
@@ -186,7 +211,9 @@ export function TracksProvider({ children }: { children: ReactNode }) {
   const addTrack = useCallback(
     async (draft: TrackDraft): Promise<Track> => {
       const client = supabase;
+
       if (!client || !userId) throw new Error("not signed in");
+
       if (!isSupportedAudio(draft.file)) throw new Error("unsupported audio");
 
       const name = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${extensionFor(draft.file)}`;
@@ -199,6 +226,7 @@ export function TracksProvider({ children }: { children: ReactNode }) {
           contentType: audioMimeFor(draft.file),
           upsert: false,
         });
+
       if (uploadFailure) throw uploadFailure;
 
       const { data, error: insertFailure } = await client
@@ -221,10 +249,13 @@ export function TracksProvider({ children }: { children: ReactNode }) {
         throw insertFailure;
       }
 
+      // SAFETY: `.select(COLUMNS)` returns exactly the columns `TrackRow` names.
       const row = data as TrackRow;
+
       const { data: link } = await client.storage
         .from(BUCKET)
         .createSignedUrl(path, SIGNED_URL_TTL);
+
       // Cached, so the next focus re-read reuses this link instead of signing
       // a new one and restarting the song that was just added.
       if (link?.signedUrl) signed.current.set(path, link.signedUrl);
@@ -234,12 +265,13 @@ export function TracksProvider({ children }: { children: ReactNode }) {
         title: draft.title.trim() || draft.file.name.replace(/\.[^.]+$/, ""),
         artist: draft.artist.trim(),
         src: link?.signedUrl ?? "",
-        duration: row.duration_seconds ?? undefined,
+        duration: safeDuration(row.duration_seconds),
         uploaded: true,
         storagePath: path,
       };
 
       setUploaded((current) => [...current, track]);
+
       return track;
     },
     [userId],
@@ -247,12 +279,15 @@ export function TracksProvider({ children }: { children: ReactNode }) {
 
   const removeTrack = useCallback(async (track: Track) => {
     const client = supabase;
+
     if (!client) throw new Error("not signed in");
 
     const { error: failure } = await client.from("tracks").delete().eq("id", track.id);
+
     if (failure) throw failure;
 
     setUploaded((current) => current.filter((item) => item.id !== track.id));
+
     if (track.storagePath) {
       signed.current.delete(track.storagePath);
       void client.storage.from(BUCKET).remove([track.storagePath]);
@@ -269,6 +304,8 @@ export function TracksProvider({ children }: { children: ReactNode }) {
 
 export function useTracks(): TracksValue {
   const context = useContext(TracksContext);
+
   if (!context) throw new Error("useTracks must be used inside TracksProvider");
+
   return context;
 }

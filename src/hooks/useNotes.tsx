@@ -37,29 +37,37 @@ const NotesContext = createContext<NotesContextValue | null>(null);
 
 const NOTE_COLUMNS = "id, author_id, author_email, author_name, kind, body, created_at";
 const NOTE_LIMIT = 60;
+
 /** Safety net under realtime: a quiet read while the tab is visible. */
 const POLL_MS = 30000;
+
 /** Daily notes end with their day in the shared zone; love notes stay. */
 const DAY_MS = 24 * 60 * 60 * 1000;
+
 /** Two days of slack so any zone's date rollover is covered by the read. */
 const READ_BACK_MS = 2 * DAY_MS;
+
 /** How often a note whose day has ended is taken off the screen. */
 const PRUNE_MS = 60000;
 
 function onTheSameDay(iso: string, now: number, timeZone: string): boolean {
   const created = new Date(iso);
+
   if (Number.isNaN(created.getTime())) return false;
+
   return zonedDateKey(created, timeZone) === zonedDateKey(new Date(now), timeZone);
 }
 
 function currentDaily(note: Note, timeZone: string, now = Date.now()): boolean {
   if (note.kind !== "daily") return true;
+
   return onTheSameDay(note.created_at, now, timeZone);
 }
 
 /** PostgREST filter: love notes always, daily notes from the last two days. */
 function freshFilter(now = Date.now()): string {
   const cutoff = new Date(now - READ_BACK_MS).toISOString().replace(/\.\d+Z$/, "Z");
+
   return `kind.eq.love,created_at.gt.${cutoff}`;
 }
 
@@ -77,6 +85,7 @@ export function NotesProvider({ children }: { children: ReactNode }) {
   /** Silent reads must not flash the skeleton or replace a note that arrived meanwhile. */
   const load = useCallback(async (silent: boolean, fetchLimit = limit) => {
     const client = supabase;
+
     if (!client) return;
 
     if (!silent) {
@@ -96,9 +105,11 @@ export function NotesProvider({ children }: { children: ReactNode }) {
         setError(true);
         setLoading(false);
       }
+
       return;
     }
 
+    // SAFETY: `.select(NOTE_COLUMNS)` returns exactly the columns `Note` names.
     const rawRows = (data ?? []) as Note[];
     setHasMore(rawRows.length >= fetchLimit);
     const rows = rawRows.filter((note) => currentDaily(note, timeZone));
@@ -107,9 +118,11 @@ export function NotesProvider({ children }: { children: ReactNode }) {
       // A note saved while this read was running is newer than anything the
       // read returned, so keep it instead of blinking it away.
       const horizon = rows[0]?.created_at ?? "";
+
       const fresh = current.filter(
         (note) => note.created_at > horizon && !rows.some((row) => row.id === note.id),
       );
+
       return fresh.length > 0 ? [...fresh, ...rows] : rows;
     });
 
@@ -136,10 +149,13 @@ export function NotesProvider({ children }: { children: ReactNode }) {
     const prune = () => {
       setNotes((current) => {
         const next = current.filter((note) => currentDaily(note, timeZone));
+
         return next.length === current.length ? current : next;
       });
     };
+
     const timer = window.setInterval(prune, PRUNE_MS);
+
     return () => window.clearInterval(timer);
   }, [timeZone]);
 
@@ -147,6 +163,7 @@ export function NotesProvider({ children }: { children: ReactNode }) {
   // leaves should appear on its own, without a reload.
   useEffect(() => {
     const client = supabase;
+
     if (!client || !userId) return;
 
     const channel = client
@@ -155,7 +172,9 @@ export function NotesProvider({ children }: { children: ReactNode }) {
         "postgres_changes",
         { event: "INSERT", schema: "public", table: "notes" },
         (payload) => {
+          // SAFETY: a postgres_changes INSERT payload carries the inserted row.
           const incoming = payload.new as Note;
+
           if (!currentDaily(incoming, timeZone)) return;
           setNotes((current) => withIncomingNote(current, incoming, limit));
         },
@@ -164,6 +183,7 @@ export function NotesProvider({ children }: { children: ReactNode }) {
         "postgres_changes",
         { event: "UPDATE", schema: "public", table: "notes" },
         (payload) => {
+          // SAFETY: a postgres_changes UPDATE payload carries the full new row.
           const updated = payload.new as Note;
           setNotes((current) =>
             current.map((note) => (note.id === updated.id ? updated : note)),
@@ -174,7 +194,9 @@ export function NotesProvider({ children }: { children: ReactNode }) {
         "postgres_changes",
         { event: "DELETE", schema: "public", table: "notes" },
         (payload) => {
+          // SAFETY: a DELETE payload carries the row's primary key, which is all this reads.
           const removed = (payload.old as { id?: string }).id;
+
           if (removed) setNotes((current) => current.filter((note) => note.id !== removed));
         },
       )
@@ -183,6 +205,7 @@ export function NotesProvider({ children }: { children: ReactNode }) {
     const tick = () => {
       if (document.visibilityState === "visible") void load(true);
     };
+
     const timer = window.setInterval(tick, POLL_MS);
     document.addEventListener("visibilitychange", tick);
 
@@ -198,6 +221,7 @@ export function NotesProvider({ children }: { children: ReactNode }) {
     setLoadingMore(true);
     const nextLimit = limit + 30;
     setLimit(nextLimit);
+
     try {
       await load(true, nextLimit);
     } finally {
@@ -208,6 +232,7 @@ export function NotesProvider({ children }: { children: ReactNode }) {
   const addNote = useCallback(
     async ({ kind, body, authorName }: NewNote) => {
       if (!supabase || !userId) throw new Error("not signed in");
+
       const { data, error: failure } = await supabase
         .from("notes")
         .insert({
@@ -221,6 +246,7 @@ export function NotesProvider({ children }: { children: ReactNode }) {
         .single();
 
       if (failure) throw failure;
+      // SAFETY: `.select(NOTE_COLUMNS)` returns exactly the columns `Note` names.
       const saved = data as Note;
       // The realtime echo of this insert is deduplicated by id.
       setNotes((current) =>
@@ -249,10 +275,12 @@ export function NotesProvider({ children }: { children: ReactNode }) {
         .single();
 
       if (!failure && data) {
+        // SAFETY: `.select(NOTE_COLUMNS)` returns exactly the columns `Note` names.
         const updated = data as Note;
         setNotes((current) =>
           current.map((note) => (note.id === id ? updated : note)),
         );
+
         return;
       }
 
@@ -271,6 +299,7 @@ export function NotesProvider({ children }: { children: ReactNode }) {
         .single();
 
       if (insertRes.error) throw insertRes.error;
+      // SAFETY: `.select(NOTE_COLUMNS)` returns exactly the columns `Note` names.
       const reinserted = insertRes.data as Note;
 
       const deleteRes = await supabase
@@ -295,6 +324,7 @@ export function NotesProvider({ children }: { children: ReactNode }) {
   const removeNote = useCallback(async (id: string) => {
     if (!supabase) return;
     const { error: failure } = await supabase.from("notes").delete().eq("id", id);
+
     if (failure) throw failure;
     setNotes((current) => current.filter((note) => note.id !== id));
   }, []);
@@ -331,6 +361,8 @@ export function NotesProvider({ children }: { children: ReactNode }) {
 
 export function useNotes(): NotesContextValue {
   const context = useContext(NotesContext);
+
   if (!context) throw new Error("useNotes must be used inside NotesProvider");
+
   return context;
 }

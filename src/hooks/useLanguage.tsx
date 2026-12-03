@@ -10,6 +10,7 @@ import {
 import { storageKeys } from "../data/site";
 import { dictionaries, htmlLangs, locales, type Dict } from "../i18n";
 import type { Language } from "../types";
+import { isLanguage } from "../utils/validation";
 
 interface LanguageContextValue {
   language: Language;
@@ -25,10 +26,12 @@ const LanguageContext = createContext<LanguageContextValue | null>(null);
 function readStoredLanguage(): Language {
   try {
     const stored = window.localStorage.getItem(storageKeys.language);
-    if (stored === "en" || stored === "id" || stored === "ja") return stored;
+
+    if (stored !== null && isLanguage(stored)) return stored;
   } catch {
     // localStorage unavailable — fall through to the default.
   }
+
   return "en";
 }
 
@@ -37,6 +40,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.lang = htmlLangs[language];
+
     try {
       window.localStorage.setItem(storageKeys.language, language);
     } catch {
@@ -63,6 +67,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
 export function useLanguage(): LanguageContextValue {
   const context = useContext(LanguageContext);
+
   if (!context) throw new Error("useLanguage must be used inside LanguageProvider");
+
   return context;
 }

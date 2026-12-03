@@ -79,6 +79,7 @@ function AuthShell({ children }: { children: ReactNode }) {
 
 export function AuthGate({ children }: { children: ReactNode }) {
   const { t } = useLanguage();
+
   const {
     status,
     email,
@@ -90,10 +91,12 @@ export function AuthGate({ children }: { children: ReactNode }) {
     requestPasswordReset,
     setNewPassword,
   } = useAuth();
+
   const [address, setAddress] = useState("");
   const [password, setPassword] = useState("");
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
+
   // An expired link lands straight on the form that sends a fresh one.
   const [view, setView] = useState<"signIn" | "forgot">(
     recovery.linkFailed ? "forgot" : "signIn",
@@ -104,24 +107,32 @@ export function AuthGate({ children }: { children: ReactNode }) {
     setMessage(null);
     setSending(true);
     const result = await signIn(address, password);
+
     // On success the auth listener moves the gate to its loading state, so the
     // button stays disabled until this screen is replaced.
     if (result.status === "ok") return;
 
     setSending(false);
+
     if (result.status === "invalid") {
       setMessage(t.auth.invalid);
+
       return;
     }
+
     if (result.status === "missingPassword") {
       setMessage(t.auth.missingPassword);
+
       return;
     }
+
     if (result.status === "badCredentials") {
       setMessage(t.auth.badCredentials);
       setPassword("");
+
       return;
     }
+
     setMessage(result.detail ? `${t.auth.error} ${result.detail}` : t.auth.error);
   };
 

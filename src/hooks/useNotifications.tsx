@@ -47,8 +47,10 @@ const NotificationsContext = createContext<NotificationsValue | null>(null);
 
 /** How much of a note the list shows before it trails off. */
 const SNIPPET = 90;
+
 /** How long a banner stays before it folds away on its own. */
 const TOAST_MS = 8000;
+
 /** More than this on screen at once reads as a wall, not a notification. */
 const TOAST_LIMIT = 3;
 
@@ -100,6 +102,7 @@ function newestOf(rows: { created_at: string }[]): string | null {
 /** The civil date before an ISO day, without the device's zone in the way. */
 function dayBefore(iso: string): string {
   const [year, month, day] = iso.split("-").map(Number);
+
   return new Date(civilMs({ year, month, day }) - 86_400_000).toISOString().slice(0, 10);
 }
 
@@ -110,6 +113,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   const { notes } = useNotes();
   const { memories: archive } = useMemories();
   const { sealed, today } = useSealedLetters();
+
   // The bell only needs the marks the archive already loaded: no second query,
   // no second socket, no second timer against the same table.
   const memories = useMemo<MemoryMark[]>(
@@ -122,6 +126,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
       })),
     [archive],
   );
+
   const [seen, setSeen] = useState<Record<NotificationKind, string | null>>(() => ({
     notes: readSeen("notes"),
     memories: readSeen("memories"),
@@ -131,9 +136,11 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   }));
 
   const [toasts, setToasts] = useState<NotificationItem[]>([]);
+
   const [visible, setVisible] = useState(
     () => typeof document === "undefined" || document.visibilityState === "visible",
   );
+
   /** Every id already accounted for; the first read fills it without a sound. */
   const known = useRef(new Set<string>());
   const primed = useRef({ notes: false, memories: false });
@@ -142,21 +149,25 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const onVisibility = () => setVisible(document.visibilityState === "visible");
     document.addEventListener("visibilitychange", onVisibility);
+
     return () => document.removeEventListener("visibilitychange", onVisibility);
   }, []);
 
   const dismissToast = useCallback((id: string) => {
     const timer = timers.current.get(id);
+
     if (timer) {
       window.clearTimeout(timer);
       timers.current.delete(id);
     }
+
     setToasts((current) => current.filter((toast) => toast.id !== id));
   }, []);
 
   const announce = useCallback(
     (fresh: NotificationItem[]) => {
       setToasts((current) => [...fresh, ...current].slice(0, TOAST_LIMIT));
+
       for (const item of fresh) {
         if (timers.current.has(item.id)) continue;
         timers.current.set(
@@ -171,6 +182,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   // Leave no timer behind when the provider goes away.
   useEffect(() => {
     const pending = timers.current;
+
     return () => {
       for (const timer of pending.values()) window.clearTimeout(timer);
       pending.clear();
@@ -228,8 +240,10 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
     if (notes.length > 0) {
       for (const note of notes) {
         const id = `note-${note.id}`;
+
         if (known.current.has(id)) continue;
         known.current.add(id);
+
         if (!primed.current.notes || note.author_id === userId) continue;
         fresh.push({
           id,
@@ -239,14 +253,17 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
           createdAt: note.created_at,
         });
       }
+
       primed.current.notes = true;
     }
 
     if (memories.length > 0) {
       for (const memory of memories) {
         const id = `memory-${memory.id}`;
+
         if (known.current.has(id)) continue;
         known.current.add(id);
+
         if (!primed.current.memories || memory.created_by === userId) continue;
         fresh.push({
           id,
@@ -256,6 +273,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
           createdAt: memory.created_at,
         });
       }
+
       primed.current.memories = true;
     }
 
@@ -272,6 +290,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (seen.notes !== null || notes.length === 0) return;
     const newest = newestOf(notes);
+
     if (!newest) return;
     writeSeen("notes", newest);
     setSeen((current) => ({ ...current, notes: newest }));
@@ -280,6 +299,7 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (seen.memories !== null || memories.length === 0) return;
     const newest = newestOf(memories);
+
     if (!newest) return;
     writeSeen("memories", newest);
     setSeen((current) => ({ ...current, memories: newest }));
@@ -299,9 +319,12 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
         setSeen((current) =>
           current.letters === today ? current : { ...current, letters: today },
         );
+
         return;
       }
+
       const newest = kind === "notes" ? newestOf(notes) : newestOf(memories);
+
       if (!newest) return;
       writeSeen(kind, newest);
       setSeen((current) => (current[kind] === newest ? current : { ...current, [kind]: newest }));
@@ -333,6 +356,8 @@ export function NotificationsProvider({ children }: { children: ReactNode }) {
 
 export function useNotifications(): NotificationsValue {
   const context = useContext(NotificationsContext);
+
   if (!context) throw new Error("useNotifications must be used inside NotificationsProvider");
+
   return context;
 }

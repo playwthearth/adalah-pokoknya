@@ -36,9 +36,11 @@ describe("withIncomingNote", () => {
   it("keeps loaded history when one note arrives", () => {
     // 90 notes on screen after "load earlier", while the page size is still 60.
     const base = Date.UTC(2026, 10, 30, 12, 0, 0);
+
     const current = Array.from({ length: 90 }, (_, index) =>
       note(`n${index}`, new Date(base - index * 60_000).toISOString()),
     );
+
     const next = withIncomingNote(current, note("new", new Date(base + 60_000).toISOString()), 60);
     expect(next).toHaveLength(91);
     expect(next[0]?.id).toBe("new");

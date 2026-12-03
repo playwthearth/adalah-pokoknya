@@ -71,7 +71,7 @@ const cssSeconds = (seconds: number) => `${seconds}s`;
 const cssCurve = (curve: readonly number[]) => `cubic-bezier(${curve.join(", ")})`;
 
 /** Every motion value the stylesheet may use; pushed to `:root` at boot. */
-export const MOTION_CSS_VARS: Record<string, string> = {
+export const MOTION_CSS_VARS = {
   "--dur-quick": cssSeconds(DUR.quick),
   "--dur-base": cssSeconds(DUR.base),
   "--dur-room": cssSeconds(DUR.room),
@@ -88,7 +88,7 @@ export const MOTION_CSS_VARS: Record<string, string> = {
   "--dur-marquee": cssSeconds(LOOPS.marquee),
   "--ease-out-expo": cssCurve(EASE_OUT),
   "--ease-soft": cssCurve(EASE_SOFT),
-};
+} satisfies Record<string, string>;
 
 /** Publish the grammar to the stylesheet. Idempotent; safe to call twice. */
 export function applyMotionTokens(root: HTMLElement = document.documentElement): void {

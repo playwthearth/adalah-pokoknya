@@ -31,10 +31,12 @@ export function Lightbox({ memories, index, onClose, onChange }: LightboxProps) 
       if (event.key === "ArrowRight" && index !== null) {
         onChange((index + 1) % memories.length);
       }
+
       if (event.key === "ArrowLeft" && index !== null) {
         onChange((index - 1 + memories.length) % memories.length);
       }
     };
+
     document.addEventListener("keydown", onKeyDown);
 
     return () => {

@@ -3,9 +3,23 @@
 export const MAX_TRACK_BYTES = 40 * 1024 * 1024;
 
 /** Everything a browser can usually play, FLAC in Chrome and Safari included. */
-const EXTENSIONS = ["mp3", "m4a", "mp4", "aac", "flac", "wav", "ogg", "oga", "opus", "webm"];
+const EXTENSIONS = [
+  "mp3",
+  "m4a",
+  "mp4",
+  "aac",
+  "flac",
+  "wav",
+  "ogg",
+  "oga",
+  "opus",
+  "webm",
+] as const;
 
-const MIME_BY_EXTENSION: Record<string, string> = {
+type AudioExtension = (typeof EXTENSIONS)[number];
+
+/** Closed on purpose: every playable extension has a MIME below. */
+const MIME_BY_EXTENSION: Record<AudioExtension, string> = {
   mp3: "audio/mpeg",
   m4a: "audio/mp4",
   mp4: "audio/mp4",
@@ -18,21 +32,29 @@ const MIME_BY_EXTENSION: Record<string, string> = {
   webm: "audio/webm",
 };
 
-export function extensionFor(file: File): string {
+function isAudioExtension(value: string): value is AudioExtension {
+  return EXTENSIONS.some((known) => known === value);
+}
+
+export function extensionFor(file: File): AudioExtension {
   const fromName = file.name.split(".").pop()?.toLowerCase() ?? "";
-  if (EXTENSIONS.includes(fromName)) return fromName;
+
+  if (isAudioExtension(fromName)) return fromName;
   const fromType = file.type.split("/")[1]?.toLowerCase() ?? "";
-  return EXTENSIONS.includes(fromType) ? fromType : "mp3";
+
+  return isAudioExtension(fromType) ? fromType : "mp3";
 }
 
 /** Windows often hands over an empty MIME for .m4a and .flac; the name decides. */
 export function audioMimeFor(file: File): string {
   if (file.type.startsWith("audio/")) return file.type;
-  return MIME_BY_EXTENSION[extensionFor(file)] ?? "audio/mpeg";
+
+  return MIME_BY_EXTENSION[extensionFor(file)];
 }
 
 export function isSupportedAudio(file: File): boolean {
   if (file.size > MAX_TRACK_BYTES) return false;
   const extension = file.name.split(".").pop()?.toLowerCase() ?? "";
-  return file.type.startsWith("audio/") || EXTENSIONS.includes(extension);
+
+  return file.type.startsWith("audio/") || isAudioExtension(extension);
 }

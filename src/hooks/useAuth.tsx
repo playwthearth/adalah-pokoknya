@@ -44,10 +44,13 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 
 /** Leave the site untouched for this long and the visit ends. */
 const IDLE_LIMIT_MS = 30 * 60 * 1000;
+
 /** How often an idle visit is checked; a closed tab is caught on the next load. */
 const IDLE_CHECK_MS = 20 * 1000;
+
 /** Activity is written to storage at most this often, to keep scrolling quiet. */
 const ACTIVITY_SAVE_MS = 15 * 1000;
+
 /** Everything that counts as the reader still being here. */
 const ACTIVITY_EVENTS = [
   "pointerdown",
@@ -87,12 +90,14 @@ export interface RecoveryState {
 export const MIN_PASSWORD_LENGTH = 6;
 
 /** Flattens a Supabase error into one readable line. */
-function describeError(err: unknown): string {
+function describeError(err: unknown): string { // oxlint-disable-line anti-slop/no-unknown-parameters -- provider errors arrive untyped; this reads only their wording.
+  // SAFETY: only `code`, `message` and `hint` are read, and empty parts are dropped below.
   const { code, message, hint } = (err ?? {}) as {
     code?: string;
     message?: string;
     hint?: string;
   };
+
   return [code, message, hint].filter(Boolean).join(" · ") || String(err);
 }
 
@@ -100,10 +105,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [role, setRole] = useState<MemberRole | null>(null);
   const [errorDetail, setErrorDetail] = useState("");
+
   const [recovery, setRecovery] = useState<RecoveryState>({
     active: recoveryLink.kind === "recovery",
     linkFailed: recoveryLink.kind === "failed",
   });
+
   const [status, setStatus] = useState<AuthStatus>(
     isSupabaseConfigured ? "loading" : "unconfigured",
   );
@@ -117,6 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const resolve = useCallback(async (next: Session | null, force = false) => {
     if (!supabase) return;
+
     if (!force && next?.user.id === resolvedUser.current) return;
     const seq = ++resolveSeq.current;
     setSession(next);
@@ -126,21 +134,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setRole(null);
       setErrorDetail("");
       setStatus("signedOut");
+
       // The next sign-in starts its own thirty minutes.
       try {
         window.localStorage.removeItem(storageKeys.lastActive);
       } catch {
         // Storage may be blocked; there is nothing to clear then.
       }
+
       return;
     }
 
     setStatus("loading");
+
     try {
       // Claims the owner seat when the allowlist is still empty, otherwise
       // returns "owner" / "member" / null for anyone not on the list.
       const { data, error } = await supabase.rpc("claim_membership");
+
       if (seq !== resolveSeq.current) return;
+
       if (error) throw error;
       const nextRole = data === "owner" || data === "member" ? data : null;
       resolvedUser.current = next.user.id;
@@ -182,7 +195,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (address: string, password: string): Promise<SignInResult> => {
       if (!supabase) return { status: "error" };
       const email = address.trim().toLowerCase();
+
       if (!isValidEmail(email)) return { status: "invalid" };
+
       if (!password) return { status: "missingPassword" };
 
       const { data, error } = await supabase.auth.signInWithPassword({
@@ -194,12 +209,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         // Resolve from this session: waiting only on the auth listener could leave
         // the gate on a disabled form forever. The listener's later call is a no-op.
         await resolve(data.session ?? null);
+
         return { status: "ok" };
       }
 
       if (error.code === "invalid_credentials") return { status: "badCredentials" };
 
       console.error("[auth] signInWithPassword failed", error);
+
       return { status: "error", detail: describeError(error) };
     },
     [resolve],
@@ -210,11 +227,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // Cancel any membership check still in flight, so it cannot land after this.
     resolveSeq.current += 1;
     resolvedUser.current = null;
+
     try {
       window.localStorage.removeItem(storageKeys.lastActive);
     } catch {
       // Storage may be blocked; the session still ends below.
     }
+
     await supabase.auth.signOut();
     setSession(null);
     setRole(null);
@@ -227,6 +246,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     async (address: string): Promise<ResetRequestResult> => {
       if (!supabase) return { status: "error" };
       const email = address.trim().toLowerCase();
+
       if (!isValidEmail(email)) return { status: "invalid" };
 
       // The site root is where the recovery tokens meet the app; that origin
@@ -240,6 +260,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // Rate limits land here too. The wording stays the same on purpose, so
       // the form cannot be used to learn which addresses have an account.
       console.error("[auth] resetPasswordForEmail failed", error);
+
       return { status: "error", detail: describeError(error) };
     },
     [],
@@ -248,16 +269,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const setNewPassword = useCallback(
     async (password: string): Promise<NewPasswordResult> => {
       if (!supabase) return { status: "error" };
+
       if (password.length < MIN_PASSWORD_LENGTH) return { status: "tooShort" };
 
       // The recovery link signed this tab in. No session means the link had
       // expired, was already used, or was opened in a different browser.
       const { data } = await supabase.auth.getSession();
+
       if (!data.session) return { status: "linkExpired" };
 
       const { error } = await supabase.auth.updateUser({ password });
+
       if (error) {
         console.error("[auth] updateUser failed", error);
+
         return { status: "error", detail: describeError(error) };
       }
 
@@ -265,11 +290,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       // would drop her on the sign-in screen with a valid session behind it.
       const { data: settled } = await supabase.auth.getSession();
       const session = settled.session ?? data.session;
+
       if (session) await resolve(session, true);
 
       // She is inside with the new password in place, so the recovery screen
       // has nothing left to do.
       setRecovery({ active: false, linkFailed: false });
+
       return { status: "ok" };
     },
     [resolve],
@@ -280,13 +307,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const userId = session?.user.id ?? "";
   useEffect(() => {
     if (!supabase) return;
+
     // Signed out, or the session has not landed yet: the stamp belongs to the
     // visit that wrote it, so leave it alone for the sign-out path to clear.
     if (!userId) return;
 
     let last = Date.now();
+
     try {
       const saved = Number(window.localStorage.getItem(storageKeys.lastActive));
+
       // A clock that was set back could leave a future stamp behind.
       if (Number.isFinite(saved) && saved > 0 && saved <= Date.now()) last = saved;
     } catch {
@@ -297,6 +327,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const expireIfIdle = () => {
       if (Date.now() - last < IDLE_LIMIT_MS) return true;
       void signOut();
+
       return false;
     };
 
@@ -315,8 +346,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     saveStamp();
 
     let savedAt = last;
+
     const markActive = () => {
       last = Date.now();
+
       if (last - savedAt < ACTIVITY_SAVE_MS) return;
       savedAt = last;
       saveStamp();
@@ -326,6 +359,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // move counts as activity, so check first and only then mark the return.
     const onVisibility = () => {
       if (document.visibilityState !== "visible") return;
+
       if (expireIfIdle()) markActive();
     };
 
@@ -385,6 +419,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 export function useAuth(): AuthContextValue {
   const context = useContext(AuthContext);
+
   if (!context) throw new Error("useAuth must be used inside AuthProvider");
+
   return context;
 }
