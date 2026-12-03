@@ -236,14 +236,14 @@ export function Dashboard({ onNavigate }: DashboardProps) {
           </div>
         </div>
 
-        <aside className="surface p-6 sm:p-7">
+                    <aside className="surface p-6 sm:p-7">
           <p className="label">{t.dashboard.nowLabel}</p>
           <Clock size="lg" showDate className="mt-5" />
-          <dl className="mt-6 border-t border-line">
+          <dl className="mt-6 border-t border-line/80 bg-surface/40">
             {systemRows.map(([label, value]) => (
               <div
                 key={label}
-                className="flex items-baseline justify-between gap-4 border-b border-line py-2.5"
+                className="flex items-baseline justify-between gap-4 border-b border-line/80 py-2.5 last:border-b-0"
               >
                 <dt className="label">{label}</dt>
                 <dd className="text-right text-[12px] font-medium text-navy">{value}</dd>

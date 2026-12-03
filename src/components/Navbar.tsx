@@ -78,8 +78,10 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
                   href={`#/${item.route}`}
                   onClick={() => onNavigate(item.route)}
                   aria-current={active ? "page" : undefined}
+                  className={`nav-link inline-block text-[13px] font-medium max-w-full ${
+                    active ? "data-active" : ""
+                  }`}
                   data-active={active}
-                  className="nav-link text-[13px] font-medium"
                 >
                   {t.nav[item.key]}
                 </a>

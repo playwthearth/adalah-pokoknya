@@ -42,7 +42,7 @@ export function NotificationToasts({ onNavigate }: NotificationToastsProps) {
             transition={{ duration: reduceMotion ? 0 : ENTRY.item.duration, ease: ENTRY.item.ease }}
             className="toast-card pointer-events-auto flex items-start gap-3 border border-l-2 border-line/80 border-l-plum/70 bg-mist px-3.5 shadow-sheet"
           >
-            <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center border border-line/70 bg-lavender/30 text-navy">
+            <span className="toast-accent mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center border bg-lavender/40 text-navy">
               {toast.kind === "notes" ? (
                 <PenLine size={14} strokeWidth={1.5} aria-hidden="true" />
               ) : (
@@ -50,7 +50,7 @@ export function NotificationToasts({ onNavigate }: NotificationToastsProps) {
               )}
             </span>
 
-            <a
+                          <a
               href={`#/${toast.kind}`}
               onClick={(event) => {
                 event.preventDefault();
@@ -82,7 +82,7 @@ export function NotificationToasts({ onNavigate }: NotificationToastsProps) {
               type="button"
               onClick={() => dismissToast(toast.id)}
               aria-label={t.notifications.close}
-              className="relative inline-flex h-8 w-8 shrink-0 items-center justify-center text-muted-strong transition-colors after:absolute after:-inset-1.5 after:content-[''] hover:text-ink"
+              className="toast-dismiss relative inline-flex h-8 w-8 shrink-0 items-center justify-center text-muted-strong transition-colors hover:text-ink"
             >
               <X size={13} strokeWidth={1.5} aria-hidden="true" />
             </button>

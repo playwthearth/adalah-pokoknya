@@ -28,18 +28,18 @@ export function MiniPlayer({ onOpenPlaylist }: MiniPlayerProps) {
         <span
           aria-hidden="true"
           className={`relative hidden h-9 w-9 shrink-0 items-center justify-center rounded-full sm:flex ${
-            isPlaying ? "vinyl-spin" : ""
+            isPlaying ? "vinyl-spin ring-1 ring-line/20" : "ring-1 ring-line/20"
           }`}
         >
           <span className="vinyl-disc absolute inset-0 rounded-full" />
-          <span className="relative h-2 w-2 rounded-full bg-lavender ring-1 ring-white/50" />
+          <span className="absolute inset-0 m-auto h-1.5 w-1.5 rounded-full bg-chalk opacity-50" />
         </span>
 
         <button
           type="button"
           onClick={toggle}
           aria-label={isPlaying ? t.playlist.pause : t.playlist.play}
-          className="control"
+          className="control control--sm"
         >
           {isPlaying ? (
             <Pause size={13} strokeWidth={1.5} fill="currentColor" />
@@ -65,7 +65,7 @@ export function MiniPlayer({ onOpenPlaylist }: MiniPlayerProps) {
           type="button"
           onClick={next}
           aria-label={t.playlist.next}
-          className="inline-flex h-11 w-11 shrink-0 items-center justify-center text-muted-strong transition-colors hover:text-ink"
+          className="inline-flex h-11 w-11 shrink-0 items-center justify-center control"
         >
           <SkipForward size={15} strokeWidth={1.5} />
         </button>

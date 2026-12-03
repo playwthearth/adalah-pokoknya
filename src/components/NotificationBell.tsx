@@ -78,7 +78,7 @@ export function NotificationBell({ onNavigate }: NotificationBellProps) {
         {unread > 0 && (
           <span
             aria-hidden="true"
-            className="absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-ember px-1 font-mono text-[9px] leading-none text-white"
+            className="absolute -right-1.5 top-[-1px] flex h-4 min-w-4 items-center justify-center rounded-full bg-ember px-1 font-mono text-[9px] leading-none text-white"
           >
             {unread > 9 ? "9+" : unread}
           </span>
@@ -90,9 +90,9 @@ export function NotificationBell({ onNavigate }: NotificationBellProps) {
           id="notification-panel"
           role="region"
           aria-label={t.notifications.label}
-          className="bell-panel fixed inset-x-2 z-60 border border-line/80 bg-mist shadow-panel sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-[20rem]"
+          className="bell-panel fixed inset-x-2 z-60 border shadow-panel sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-[20rem]"
         >
-          <div className="flex items-center justify-between gap-3 border-b border-line/70 px-4 py-3">
+          <div className="bell-head flex items-center justify-between gap-3 border-b border-line/70 px-4 py-3">
             <span className="label">{t.notifications.label}</span>
             <div className="flex items-center gap-1">
               {unread > 0 && (
@@ -113,7 +113,7 @@ export function NotificationBell({ onNavigate }: NotificationBellProps) {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label={t.notifications.close}
-                className="inline-flex h-11 w-11 items-center justify-center text-muted-strong transition-colors hover:text-ink"
+                className="bell-close inline-flex h-11 w-11 items-center justify-center text-muted-strong transition-colors hover:text-ink"
               >
                 <X size={14} strokeWidth={1.5} aria-hidden="true" />
               </button>
@@ -125,7 +125,7 @@ export function NotificationBell({ onNavigate }: NotificationBellProps) {
               <EmptyState compact title={t.notifications.empty} hint={t.notifications.emptyHint} />
             </div>
           ) : (
-            <ul className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+            <ul className="bell-row min-h-0 flex-1 overflow-y-auto overscroll-contain">
               {items.map((item) => (
                 <li key={item.id} className="border-b border-line/50 last:border-b-0">
                   <a
@@ -136,17 +136,15 @@ export function NotificationBell({ onNavigate }: NotificationBellProps) {
                     }}
                     className="block px-4 py-3 transition-colors hover:bg-surface/70"
                   >
-                    <span className="flex items-baseline justify-between gap-3">
-                      <span className="label text-[9px]">{kindTitle(item.kind)}</span>
-                      <span className="serial shrink-0 text-[8px] text-muted-strong">
-                        {relativeTime(item.createdAt, locale)}
-                      </span>
+                    <span className="label text-[9px]">{kindTitle(item.kind)}</span>
+                    <span className="serial shrink-0 text-[8px] text-muted-strong">
+                      {relativeTime(item.createdAt, locale)}
                     </span>
-                    <span className="mt-1 block truncate font-serif text-[15px] text-ink">
+                    <span className="mt-1.5 block truncate font-serif text-[15px] text-ink">
                       {item.text || t.notifications.untitled}
                     </span>
                     {item.author && (
-                      <span className="caption mt-0.5 block text-[13px] text-muted-strong">
+                      <span className="toast-author caption mt-0.5 block text-[13px] text-muted-strong">
                         {item.author}
                       </span>
                     )}

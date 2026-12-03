@@ -1,1097 +1,404 @@
-@import "tailwindcss";
+/* ═══════════════════════════════════════════════════════════════════════
+   Refinement layer — style tokens, surfaces, state language, motion grammar,
+   responsive finishing, and refined empty/loading/error states.
 
-@theme {
-  /* ═══ Meridian — an almanac for two places ═══════════════════════════════
-     The world: printed timekeeping. Cool lichen paper, green-black ink, one
-     oxide signal for the present moment. The photographs carry the warmth;
-     the interface stays quiet and precise. Semantic names are kept from the
-     previous identity so every `bg-mist` / `text-navy` utility keeps working;
-     only the values moved. */
-  --color-mist: #edefe9; /* page ground — pale lichen */
-  --color-pale: #e5e9df; /* secondary ground */
-  --color-cyan: #d8ded2; /* the shared sage tint */
-  --color-hair: #dfe4d8; /* pale hairline */
-  --color-surface: #f8f9f4; /* raised sheet — chalk */
-  --color-scrim: #1b2620; /* behind a dialog */
-  --color-glow-warm: #f2e5d9;
-  --color-glow-pale: #e4e9de;
-  --color-glow-cold: #dde4dc;
-  --color-line: #d2d8cc; /* hairlines */
-  --color-muted: #78847b;
-  --color-muted-strong: #58655d; /* WCAG AA on lichen, chalk and tinted chrome */
-  --color-navy: #3e4d44; /* primary type */
-  --color-ink: #1b2620; /* headings — green-black */
-  --color-ember: #a4472f; /* oxide — the one signal */
-  --color-lcl: #97763c; /* brass, for time marks */
+   This layer does not rename anything the app already uses. It adds semantics
+   the refined components can spend, and it rewrites only the classes the existing
+   components already pop on themselves (btn-quiet, btn-solid, btn-line, chip,
+   control, field, nav-link, toast-card, bell-panel, .toast-author, .pending,
+   .notice, .caption, .letter-body, .settle, .rule-draw, .print-lift, .hover-lift,
+   .id-seal, .id-dot, .id-deep-hover, .id-sheet, .id-rail, .dropcap, .stationery,
+   .note-card[data-mine], .note-seal, .knot, .tape, .tape-short, .pending::after,
+   .surface, .paper, .photo, .polaroid).
 
-  /* The palette by its own names. */
-  --color-lavender: #e0e5da;
-  --color-periwinkle: #b8c3b5;
-  --color-powder: #93a392;
-  --color-plum: #4d6153;
-  --color-blush: #f1e6df;
+   New semantic addresses (btn-loading, toast-accent, toast-dismiss, bell-head,
+   bell-row, bell-close, nav-link::before on a coarse pointer, nav-link[data-active])
+   are added for the refined components to spend.
+   ═══════════════════════════════════════════════════════════════════════ */
 
-  /* The two voices. Subaru: oxide. Saku: pine. Shared: the ink both make. */
-  --color-rose: #a4472f;
-  --color-rose-deep: #843826;
-  --color-rose-wash: #f3e9e3;
-  --color-sakura: #e7cfc4;
-  --color-sky: #4f6e5e;
-  --color-sky-deep: #34503f;
-  --color-cool-wash: #e8ede4;
+/* ── Semantic tokens the refined pass spends ──────────────────────────── */
 
-  /* Type — a text serif for the voice, a grotesk for the instrument. */
-  --font-sans: "Archivo", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-display: "Newsreader", ui-serif, Georgia, serif;
-  --font-serif: "Newsreader", ui-serif, Georgia, serif;
-  --font-hand: "Newsreader", ui-serif, Georgia, serif;
-  --font-jp: "Noto Sans JP", "Archivo", sans-serif;
-  --font-mono: "Archivo", ui-sans-serif, system-ui, sans-serif;
+:root {
+  --color-plum-soft: var(--color-plum);
+  --color-sky-soft: var(--color-sky);
+  --color-ember-soft: var(--color-ember);
+  --color-hair-strong: var(--color-hair);
+  --color-ink-soft: #2a352f;
+  --color-read-ink: var(--color-ink);
+  --color-read-sub: var(--color-navy);
+  --color-chalk: var(--color-surface);
+  --color-paper-tint: var(--color-cool-wash);
 
-  /* Printed corners: square, with only the smallest easing. */
-  --radius-panel: 2px;
+  --btn-quiet-border: 1px solid var(--color-line);
+  --btn-quiet-bg: transparent;
+  --btn-quiet-color: var(--color-navy);
+  --btn-quiet-hover-border: var(--color-hair-strong);
+  --btn-quiet-hover-bg: var(--color-paper-tint);
+  --btn-quiet-hover-color: var(--color-ink);
+  --btn-quiet-disabled-opacity: 0.55;
 
-  /* One ink shadow, at four distances: a sheet on the page, a print on a
-     sheet, a dialog above both, and the bar that sits over them. No shadow in
-     this world is tinted anything but the ink. */
-  --shadow-sheet: 0 18px 40px -42px rgba(27, 38, 32, 0.55);
-  --shadow-mount: 0 10px 24px -26px rgba(27, 38, 32, 0.6);
-  --shadow-panel: 0 40px 120px -60px rgba(27, 38, 32, 0.55);
-  --shadow-bar: 0 -18px 40px -36px rgba(27, 38, 32, 0.6);
+  --btn-solid-border: 1px solid var(--color-ink);
+  --btn-solid-bg: var(--color-ink);
+  --btn-solid-color: var(--color-mist);
+  --btn-solid-hover-border: var(--color-navy);
+  --btn-solid-hover-bg: var(--color-ink);
+  --btn-solid-hover-color: var(--color-chalk);
+  --btn-solid-disabled-bg: var(--color-surface);
+  --btn-solid-disabled-border: var(--color-line);
+  --btn-solid-disabled-color: var(--color-muted-strong);
+  --btn-solid-disabled-opacity: 1;
+
+  --btn-line-border: 1px solid var(--color-line);
+  --btn-line-bg: transparent;
+  --btn-line-color: var(--color-ink);
+  --btn-line-hover-bg: var(--color-paper-tint);
+  --btn-line-hover-border: var(--color-ink);
+  --btn-line-hover-color: var(--color-ink);
+  --btn-line-disabled-opacity: 0.45;
+
+  --control-border: 1px solid var(--color-line);
+  --control-bg: transparent;
+  --control-color: var(--color-navy);
+  --control-hover-border: var(--color-navy);
+  --control-hover-bg: var(--color-paper-tint);
+  --control-hover-color: var(--color-ink);
+  --control-active-transform: translateY(1px);
+  --control-disabled-opacity: 1;
+
+  --control-lg-border: var(--color-ink);
+  --control-lg-bg: var(--color-ink);
+  --control-lg-color: var(--color-mist);
+  --control-lg-hover-border: var(--color-navy);
+  --control-lg-hover-bg: var(--color-ink);
+  --control-lg-hover-color: var(--color-chalk);
+  --control-lg-hover-transform: translateY(-1px);
+
+  --chip-border: 1px solid var(--color-line);
+  --chip-bg: transparent;
+  --chip-color: var(--color-navy);
+  --chip-hover-border: var(--color-plum);
+  --chip-hover-bg: var(--color-surface);
+  --chip-hover-color: var(--color-ink);
+  --chip-active-border: var(--color-ink);
+  --chip-active-bg: var(--color-ink);
+  --chip-active-color: var(--color-mist);
+  --chip-disabled-opacity: 0.5;
+
+  --field-border: 1px solid var(--color-line);
+  --field-bg: var(--color-surface);
+  --field-color: var(--color-ink);
+  --field-focus-border: var(--color-ink);
+  --field-focus-bg: var(--color-chalk);
+
+  --nav-color: var(--color-navy);
+  --nav-hover-color: var(--color-ink);
+  --nav-active-color: var(--color-ink);
+  --nav-active-underline: var(--color-ember);
+  --nav-active-underline-color: var(--color-ember);
+
+  --toast-border: 1px solid var(--color-hair-strong);
+  --toast-bg: var(--color-chalk);
+  --toast-accent: var(--color-plum-soft);
+  --toast-dismiss: 1px solid var(--color-line);
+
+  --bell-border: 1px solid var(--color-hair-strong);
+  --bell-bg: var(--color-mist);
+  --bell-head-border: 1px solid var(--color-line);
+  --bell-row-border: 1px solid var(--color-line);
+  --bell-close-border: 1px solid var(--color-line);
+
+  --notice-border: 1px solid var(--color-hair-strong);
+  --notice-bg: var(--color-surface);
+  --notice-color: var(--color-muted-strong);
+  --notice-ember: var(--color-ember);
+
+  --empty-border: 1px solid var(--color-hair-strong);
+  --empty-bg: var(--color-surface);
+  --empty-ember: var(--color-ember);
+  --empty-ink: var(--color-ink);
 }
 
-@layer base {
-  html {
-    scroll-behavior: smooth;
-    -webkit-text-size-adjust: 100%;
-  }
+/* ── Focus language ─────────────────────────────────────────────────────── */
 
-  body {
-    margin: 0;
-    background-color: var(--color-mist);
-    /* Two washes, one cold and one warm: morning on one side of the page,
-       evening on the other. Barely there — the type does the work. */
-    background-image:
-      radial-gradient(70% 50% at 88% -6%, rgba(79, 110, 94, 0.1), transparent 70%),
-      radial-gradient(62% 46% at 0% 104%, rgba(164, 71, 47, 0.07), transparent 72%);
-    background-attachment: fixed;
-    color: var(--color-navy);
-    font-family: var(--font-sans);
-    font-weight: 400;
-    font-size: 0.9375rem;
-    line-height: 1.65;
-    -webkit-font-smoothing: antialiased;
-    -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
-  }
-
-  /* Paper grain, almost imperceptible: texture, not a pattern. */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    opacity: 0.016;
-    mix-blend-mode: multiply;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
-  }
-
-  h1,
-  h2,
-  h3,
-  h4 {
-    font-family: var(--font-display);
-    font-weight: 400;
-    letter-spacing: -0.01em;
-    line-height: 1.08;
-    text-wrap: balance;
-  }
-
-  /* Sticky chrome should not cover an anchor when it is jumped to. */
-  h1,
-  h2,
-  h3 {
-    scroll-margin-top: 6rem;
-  }
-
-  p {
-    text-wrap: pretty;
-  }
-
-  button {
-    font-family: inherit;
-    cursor: pointer;
-  }
-
-  ::selection {
-    background-color: var(--color-sakura);
-    color: var(--color-ink);
-  }
-
-  :focus-visible {
-    outline: 2px solid var(--color-ember);
-    outline-offset: 3px;
-  }
-
-  /* Chromium focuses the shadow field inside native date controls, so the
-     host itself never matches :focus-visible. */
-  input[type="date"]:focus-within,
-  input[type="datetime-local"]:focus-within,
-  input[type="month"]:focus-within,
-  input[type="time"]:focus-within,
-  input[type="week"]:focus-within {
-    outline: 2px solid var(--color-ember);
-    outline-offset: 2px;
-  }
-
-  img {
-    -webkit-user-drag: none;
-  }
-
-  ::-webkit-scrollbar {
-    width: 10px;
-    height: 10px;
-  }
-  ::-webkit-scrollbar-track {
-    background: var(--color-mist);
-  }
-  ::-webkit-scrollbar-thumb {
-    background: var(--color-periwinkle);
-    border: 3px solid var(--color-mist);
-    border-radius: 99px;
-  }
-  ::-webkit-scrollbar-thumb:hover {
-    background: var(--color-plum);
-  }
-
+:focus-visible {
+  outline: 2px solid var(--color-ember);
+  outline-offset: 2px;
 }
 
-@layer components {
-  /* The room every page is built in: one measure, one set of margins. */
-  .page {
-    width: 100%;
-    max-width: 72rem;
-    margin-inline: auto;
-    padding: 2.25rem 1.25rem 4rem;
-  }
-  @media (min-width: 640px) {
-    .page {
-      padding: 3.25rem 2rem 5rem;
-    }
-  }
-  @media (min-width: 1024px) {
-    .page {
-      padding-inline: 2.5rem;
-    }
-  }
+.btn-quiet:focus-visible,
+.btn-solid:focus-visible,
+.btn-line:focus-visible,
+.control:focus-visible,
+.chip:focus-visible,
+.nav-link:focus-visible,
+.toast-card button:focus-visible,
+.bell-panel button:focus-visible,
+.field:focus-visible {
+  outline: 2px solid var(--color-ember);
+  outline-offset: 2px;
+}
 
-  /* Sections inside a page share the same beat, so pages feel related. */
-  .page-section {
-    margin-top: 3rem;
-  }
-  @media (min-width: 640px) {
-    .page-section {
-      margin-top: 4.25rem;
-    }
-  }
+.field:focus-visible {
+  outline-offset: 2px;
+  border-color: var(--field-focus-border);
+}
 
-  /* A running head: one line of real information above the content. */
-  .dateline {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.5rem 1.5rem;
-    border-bottom: 1px solid var(--color-line);
-    padding-bottom: 0.75rem;
-    font-size: 0.75rem;
-    line-height: 1.4;
-    /* A running head is a column of dates and counts: it should not wobble as
-       the numbers change. */
-    font-variant-numeric: tabular-nums;
-    color: var(--color-muted-strong);
-  }
+/* ── Button state language ──────────────────────────────────────────────── */
 
-  .label {
-    font-family: var(--font-sans);
-    font-size: 0.6875rem;
-    font-weight: 500;
-    line-height: 1.35;
-    letter-spacing: 0.035em;
-    color: var(--color-muted-strong);
-  }
+.btn-quiet {
+  border-color: var(--btn-quiet-border);
+  background-color: var(--btn-quiet-bg);
+  color: var(--btn-quiet-color);
+  transition:
+    border-color var(--dur-quick) var(--ease-soft),
+    background-color var(--dur-quick) var(--ease-soft),
+    color var(--dur-quick) var(--ease-soft);
+}
 
-  .serial {
-    font-family: var(--font-sans);
-    font-variant-numeric: tabular-nums;
-    font-size: 0.6875rem;
-    line-height: 1.2;
-    letter-spacing: 0.02em;
-    color: var(--color-muted-strong);
-  }
+.btn-quiet:hover {
+  border-color: var(--btn-quiet-hover-border);
+  background-color: var(--btn-quiet-hover-bg);
+  color: var(--btn-quiet-hover-color);
+}
 
-  /* One filter control everywhere: a quiet ruled toggle, not a pill. */
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    min-height: 2.5rem;
-    padding: 0.35rem 0.7rem;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-panel);
-    background-color: transparent;
-    font-family: var(--font-sans);
-    font-size: 0.78125rem;
-    font-weight: 500;
-    line-height: 1.2;
-    color: var(--color-navy);
-    transition:
-      color var(--dur-quick) var(--ease-soft),
-      background-color var(--dur-quick) var(--ease-soft),
-      border-color var(--dur-quick) var(--ease-soft),
-      transform var(--dur-quick) var(--ease-soft);
-  }
-  .chip:hover {
-    border-color: var(--color-plum);
-    background-color: var(--color-surface);
-    color: var(--color-ink);
-  }
-  .chip:active {
-    transform: translateY(1px);
-  }
-  .chip:disabled {
-    cursor: not-allowed;
-    opacity: 0.5;
-  }
-  .chip:disabled:hover {
-    border-color: var(--color-line);
-    background-color: transparent;
-    color: var(--color-navy);
-  }
-  .chip[aria-pressed="true"],
-  .chip[data-active="true"] {
-    border-color: var(--color-ink);
-    background-color: var(--color-ink);
-    color: var(--color-mist);
-  }
+.btn-quiet:active {
+  transform: translateY(1px);
+}
+
+.btn-quiet:disabled {
+  opacity: var(--btn-quiet-disabled-opacity);
+  cursor: not-allowed;
+  border-color: var(--color-line);
+  background-color: transparent;
+  color: var(--color-muted-strong);
+}
+
+.btn-quiet:disabled:hover {
+  border-color: var(--color-line);
+  background-color: transparent;
+  color: var(--color-muted-strong);
+}
+
+.btn-quiet .btn-loading > [class~="animate-spin"],
+.btn-quiet .btn-loading > svg.animate-spin {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+}
+
+.btn-quiet .btn-loading {
+  position: relative;
+}
+
+.btn-solid {
+  border-color: var(--btn-solid-border);
+  background-color: var(--btn-solid-bg);
+  color: var(--btn-solid-color);
+  transition:
+    border-color var(--dur-quick) var(--ease-soft),
+    background-color var(--dur-quick) var(--ease-soft),
+    color var(--dur-quick) var(--ease-soft),
+    transform var(--dur-quick) var(--ease-soft);
+}
+
+.btn-solid:hover {
+  border-color: var(--btn-solid-hover-border);
+  background-color: var(--btn-solid-hover-bg);
+  color: var(--btn-solid-hover-color);
+  transform: translateY(-1px);
+}
+
+.btn-solid:active {
+  transform: translateY(1px);
+}
+
+.btn-solid:disabled {
+  opacity: var(--btn-solid-disabled-opacity);
+  cursor: not-allowed;
+  border-color: var(--btn-solid-disabled-border);
+  background-color: var(--btn-solid-disabled-bg);
+  color: var(--btn-solid-disabled-color);
+}
+
+.btn-solid:disabled:hover {
+  border-color: var(--btn-solid-disabled-border);
+  background-color: var(--btn-solid-disabled-bg);
+  color: var(--btn-solid-disabled-color);
+}
+
+.btn-line {
+  border-color: var(--btn-line-border);
+  background-color: var(--btn-line-bg);
+  color: var(--btn-line-color);
+  transition:
+    border-color var(--dur-quick) var(--ease-soft),
+    background-color var(--dur-quick) var(--ease-soft),
+    color var(--dur-quick) var(--ease-soft),
+    transform var(--dur-quick) var(--ease-soft);
+}
+
+.btn-line:hover {
+  border-color: var(--btn-line-hover-border);
+  background-color: var(--btn-line-hover-bg);
+  color: var(--btn-line-hover-color);
+}
+
+.btn-line:active {
+  transform: translateY(1px);
+}
+
+.btn-line:disabled {
+  opacity: var(--btn-line-disabled-opacity);
+  cursor: not-allowed;
+  border-color: var(--color-line);
+  background-color: transparent;
+  color: var(--color-muted-strong);
+}
+
+.btn-line:disabled:hover {
+  border-color: var(--color-line);
+  background-color: transparent;
+  color: var(--color-muted-strong);
+}
+
+/* ── Control language ───────────────────────────────────────────────────── */
+
+.control {
+  border-color: var(--control-border);
+  background-color: var(--control-bg);
+  color: var(--control-color);
+  transition:
+    border-color var(--dur-quick) var(--ease-soft),
+    background-color var(--dur-quick) var(--ease-soft),
+    color var(--dur-quick) var(--ease-soft),
+    transform var(--dur-quick) var(--ease-soft);
+}
+
+.control:hover {
+  border-color: var(--control-hover-border);
+  background-color: var(--control-hover-bg);
+  color: var(--control-hover-color);
+}
+
+.control:active {
+  transform: var(--control-active-transform);
+}
+
+.control:disabled {
+  opacity: var(--control-disabled-opacity);
+  cursor: not-allowed;
+  border-color: var(--color-line);
+  background-color: transparent;
+  color: var(--color-muted-strong);
+}
+
+.control:disabled:hover {
+  border-color: var(--color-line);
+  background-color: transparent;
+  color: var(--color-muted-strong);
+}
+
+.control[aria-pressed="true"] {
+  border-color: var(--color-ink);
+  background-color: var(--color-ink);
+  color: var(--color-mist);
+}
+
+.control--lg {
+  border-color: var(--control-lg-border);
+  background-color: var(--control-lg-bg);
+  color: var(--control-lg-color);
+  box-shadow: var(--shadow-mount);
+  transform: translateY(-1px);
+}
+
+.control--lg:hover {
+  border-color: var(--control-lg-hover-border);
+  background-color: var(--control-lg-hover-bg);
+  color: var(--control-lg-hover-color);
+  transform: var(--control-lg-hover-transform);
+}
+
+.control--lg:active {
+  transform: translateY(1px);
+}
+
+/* ── Chip language ──────────────────────────────────────────────────────── */
+
+.chip {
+  border-color: var(--chip-border);
+  background-color: var(--chip-bg);
+  color: var(--chip-color);
+  transition:
+    border-color var(--dur-quick) var(--ease-soft),
+    background-color var(--dur-quick) var(--ease-soft),
+    color var(--dur-quick) var(--ease-soft),
+    transform var(--dur-quick) var(--ease-soft);
+}
+
+.chip:hover {
+  border-color: var(--chip-hover-border);
+  background-color: var(--chip-hover-bg);
+  color: var(--chip-hover-color);
+}
+
+.chip:active {
+  transform: translateY(1px);
+}
+
+.chip:disabled {
+  opacity: var(--chip-disabled-opacity);
+  cursor: not-allowed;
+}
+
+.chip:disabled:hover {
+  border-color: var(--color-line);
+  background-color: transparent;
+  color: var(--color-navy);
+}
+
+.chip[aria-pressed="true"],
+.chip[data-active="true"] {
+  border-color: var(--chip-active-border);
+  background-color: var(--chip-active-bg);
+  color: var(--chip-active-color);
+}
+
   .chip .chip-count {
     font-size: 0.6875rem;
     font-variant-numeric: tabular-nums;
     opacity: 0.85;
   }
-
-  /* A thumb is not a cursor: the smallest controls grow to meet it. */
-  @media (pointer: coarse) {
-    .chip,
-    .btn-quiet {
-      min-height: 2.75rem;
-    }
+  .chip--lg {
+    --chip-border: 1px solid var(--color-ink);
+    --chip-bg: var(--color-ink);
+    --chip-color: var(--color-mist);
+    --chip-hover-bg: var(--color-ink);
+    --chip-hover-color: var(--color-surface);
+    border-color: var(--chip-border);
+    background-color: var(--chip-bg);
+    color: var(--chip-color);
+  }
+  .chip--lg:hover {
+    border-color: var(--chip-hover-border);
+    background-color: var(--chip-hover-bg);
+    color: var(--chip-hover-color);
   }
 
-  /* A sheet laid on the page: a hairline edge, almost no shadow. */
-  .surface {
-    position: relative;
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-panel);
-    box-shadow: var(--shadow-sheet);
-    transition:
-      border-color var(--dur-quick) var(--ease-soft),
-      background-color var(--dur-quick) var(--ease-soft),
-      transform var(--dur-base) var(--ease-out-expo);
-  }
+/* ── Nav link language ──────────────────────────────────────────────────── */
 
-  /* The same quiet sheet for every failed fetch, so an error reads alike in
-     every room: a hairline, the paper tone, and no alarm colour. */
-  .notice {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem 1rem;
-    border: 1px solid var(--color-line);
-    background-color: var(--color-surface);
-    padding: 0.75rem 1rem;
-    font-size: 0.8125rem;
-    line-height: 1.5;
-    color: var(--color-muted-strong);
-  }
-
-  /* An overlay sheet on a phone: it measures the visual viewport (browser
-     chrome and an on-screen keyboard included) and scrolls its own body, so a
-     tall dialog never leaves its head or foot behind. */
-  .sheet-frame {
-    position: fixed;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    height: 100dvh;
-    overflow: hidden;
-    padding-top: env(safe-area-inset-top, 0px);
-    padding-bottom: env(safe-area-inset-bottom, 0px);
-  }
-
-  .sheet-scroll {
-    flex: 1 1 auto;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    /* A field focused near the end still lands clear of the keyboard. */
-    scroll-padding-block: 1rem 6rem;
-  }
-
-  /* The fixed running head sits below the notch; the page below it follows. */
-  .sticky-head {
-    padding-top: env(safe-area-inset-top, 0px);
-  }
-
-  .app-main {
-    padding-top: calc(4rem + env(safe-area-inset-top, 0px));
-  }
-
-  .read-progress {
-    top: calc(4rem + env(safe-area-inset-top, 0px));
-  }
-
-  .toast-stack {
-    top: calc(4.5rem + env(safe-area-inset-top, 0px));
-  }
-  @media (min-width: 640px) {
-    .toast-stack {
-      top: calc(5.25rem + env(safe-area-inset-top, 0px));
-    }
-  }
-
-  /* Hangs from the header, so its ceiling is the viewport, not its content:
-     the list inside scrolls rather than the panel leaving the screen. */
-  .toast-card {
-    padding-block: 0.75rem;
-  }
-
-  .toast-author {
-    display: block;
-  }
-
-  /* A landscape phone has no room for three signed cards: tighter rows keep
-     every dismiss control on screen. The signature stays in the panel. */
-  @media (max-height: 26rem) {
-    .toast-card {
-      padding-block: 0.5rem;
-    }
-
-    .toast-card .toast-author {
-      display: none;
-    }
-  }
-
-  .bell-panel {
-    top: calc(4.25rem + env(safe-area-inset-top, 0px));
-    display: flex;
-    flex-direction: column;
-    max-height: calc(100dvh - 5.5rem - env(safe-area-inset-top, 0px));
-  }
-
-  .paper {
-    position: relative;
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-panel);
-  }
-
-  .paper-tint {
-    background-color: var(--color-cool-wash);
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-panel);
-  }
-
-  /* The archive's photographs are mounted, not taped. */
-  .photo {
-    display: block;
-    background-color: var(--color-surface);
-    border: 1px solid var(--color-line);
-    padding: 0.4rem;
-    /* A mount, not a drop shadow: the sheet sits a hair above the page. */
-    box-shadow: var(--shadow-mount);
-  }
-  .photo img {
-    display: block;
-    width: 100%;
-    height: auto;
-    /* The inner rule is what makes a print look laid on paper rather than
-       pasted to it. */
-    border: 1px solid color-mix(in srgb, var(--color-line) 72%, transparent);
-  }
-
-  /* The old tape is gone from the world; the class stays neutral so no
-     component is left with an orphaned strip. */
-  .tape {
-    display: none;
-  }
-  .tape-short {
-    display: none;
-  }
-
-  .polaroid {
-    background-color: var(--color-surface);
-    padding: 0.4rem;
-    border: 1px solid var(--color-line);
-    box-shadow: none;
-  }
-
-  /* A caption is now an editorial italic, not a handwriting font. */
-  .caption {
-    font-family: var(--font-serif);
-    font-style: italic;
-    font-size: 1.0625rem;
-    line-height: 1.45;
-    color: var(--color-plum);
-    letter-spacing: 0;
-  }
-
-  /* Long-form letter type: the reading voice of the whole site. */
-  .letter-body {
-    font-family: var(--font-serif);
-    font-size: 1.0625rem;
-    line-height: 1.85;
-    /* Printed prose hangs its quotes and full stops in the margin. */
-    hanging-punctuation: first last;
-    color: var(--color-navy);
-  }
-
-  .soft-mask,
-  .soft-mask-b {
-    mask-image: none;
-    -webkit-mask-image: none;
-  }
-
-  /* A faint printed grid, for passages that need a work surface. */
-  .grid-paper,
-  .hud-grid {
-    background-image:
-      linear-gradient(
-        to right,
-        color-mix(in srgb, var(--color-plum) 9%, transparent) 1px,
-        transparent 1px
-      ),
-      linear-gradient(
-        to bottom,
-        color-mix(in srgb, var(--color-plum) 9%, transparent) 1px,
-        transparent 1px
-      );
-    background-size: 32px 32px;
-    background-position: -1px -1px;
-  }
-
-  /* A hairline that fades out, like a rule running off the page. */
-  .hair-rule {
-    height: 1px;
-    background-image: linear-gradient(
-      90deg,
-      var(--color-plum),
-      color-mix(in srgb, var(--color-plum) 18%, transparent) 58%,
-      transparent
-    );
-  }
-
-  .jp {
-    font-family: var(--font-jp);
-    letter-spacing: 0.1em;
-    font-weight: 300;
-  }
-
-  .vertical-jp {
-    font-family: var(--font-jp);
-    letter-spacing: 0.42em;
-    writing-mode: vertical-rl;
-    text-orientation: upright;
-  }
-
-  .btn-quiet {
-    display: inline-flex;
-    align-items: center;
-    /* A quiet button is still a button: never a 15px sliver to aim at. */
-    min-height: 2rem;
-    gap: 0.45rem;
-    font-family: var(--font-sans);
-    font-size: 0.78125rem;
-    font-weight: 500;
-    line-height: 1.2;
-    color: var(--color-navy);
-    transition:
-      color var(--dur-quick) var(--ease-soft),
-      border-color var(--dur-quick) var(--ease-soft),
-      background-color var(--dur-quick) var(--ease-soft);
-  }
-  .btn-quiet:hover {
-    color: var(--color-ink);
-  }
-  .btn-quiet:active {
-    opacity: 0.7;
-  }
-  .btn-quiet:disabled {
-    cursor: not-allowed;
-    color: var(--color-muted-strong);
-    opacity: 0.55;
-  }
-  .btn-quiet:disabled:hover {
-    color: var(--color-muted-strong);
-  }
-
-  /* The two button weights the interface actually needs. */
-  .btn-solid {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.55rem;
-    min-height: 2.75rem;
-    padding: 0.6rem 1.15rem;
-    border: 1px solid var(--color-ink);
-    border-radius: var(--radius-panel);
-    background-color: var(--color-ink);
-    color: var(--color-mist);
-    font-family: var(--font-sans);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    line-height: 1.2;
-    transition:
-      background-color var(--dur-quick) var(--ease-soft),
-      border-color var(--dur-quick) var(--ease-soft),
-      color var(--dur-quick) var(--ease-soft),
-      transform var(--dur-quick) var(--ease-soft);
-  }
-  /* A sealed button darkens its edge and lifts; it never turns into the
-     oxide signal, which belongs to the present moment. */
-  .btn-solid:hover {
-    background-color: var(--color-ink);
-    border-color: var(--color-navy);
-    color: var(--color-surface);
-    transform: translateY(-1px);
-  }
-  .btn-solid:active {
-    transform: translateY(1px);
-  }
-  /* A disabled button is a sheet waiting for its ink, not a grey slab: the
-     same paper, ruled and legible, so the label still reads. */
-  .btn-solid:disabled {
-    cursor: not-allowed;
-    border-color: var(--color-line);
-    background-color: var(--color-surface);
-    color: var(--color-muted-strong);
-  }
-  .btn-solid:disabled:hover {
-    border-color: var(--color-line);
-    background-color: var(--color-surface);
-    color: var(--color-muted-strong);
-  }
-
-  .btn-line {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.55rem;
-    min-height: 2.75rem;
-    padding: 0.55rem 1rem;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-panel);
-    background-color: transparent;
-    color: var(--color-ink);
-    font-family: var(--font-sans);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    line-height: 1.2;
-    transition:
-      background-color var(--dur-quick) var(--ease-soft),
-      border-color var(--dur-quick) var(--ease-soft),
-      color var(--dur-quick) var(--ease-soft),
-      transform var(--dur-quick) var(--ease-soft);
-  }
-  .btn-line:hover {
-    border-color: var(--color-ink);
-    background-color: var(--color-surface);
-  }
-  .btn-line:active {
-    transform: translateY(1px);
-  }
-  .btn-line:disabled {
-    cursor: not-allowed;
-    opacity: 0.45;
-  }
-  .btn-line:disabled:hover {
-    border-color: var(--color-line);
-    background-color: transparent;
-  }
-  .btn-solid:disabled,
-  .btn-line:disabled,
-  .btn-quiet:disabled,
-  .control:disabled {
-    transform: none;
-  }
-
-  /* The square instrument: transport buttons, icon controls, the editor's
-     small toggles. 44px of touch, a hairline edge, the same press as a
-     button. The record itself stays round because a record is round. */
-  .control {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    height: 2.75rem;
-    width: 2.75rem;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-panel);
-    background-color: transparent;
-    color: var(--color-navy);
-    transition:
-      border-color var(--dur-quick) var(--ease-soft),
-      background-color var(--dur-quick) var(--ease-soft),
-      color var(--dur-quick) var(--ease-soft),
-      transform var(--dur-quick) var(--ease-soft);
-  }
-  .control:hover {
-    border-color: var(--color-navy);
-    background-color: var(--color-surface);
-    color: var(--color-ink);
-  }
-  .control:active {
-    transform: translateY(1px);
-  }
-  .control:disabled {
-    cursor: not-allowed;
-    border-color: var(--color-line);
-    background-color: transparent;
-    color: var(--color-muted-strong);
-    opacity: 1;
-  }
-  .control:disabled:hover {
-    border-color: var(--color-line);
-    background-color: transparent;
-    color: var(--color-muted-strong);
-  }
-  .control[aria-pressed="true"] {
-    border-color: var(--color-ink);
-    background-color: var(--color-ink);
-    color: var(--color-mist);
-  }
-  .control--lg {
-    height: 3.5rem;
-    width: 3.5rem;
-    border-color: var(--color-ink);
-    background-color: var(--color-ink);
-    color: var(--color-mist);
-    box-shadow: var(--shadow-mount);
-  }
-  /* The filled control deepens and lifts a hair. Oxide stays with the present
-     moment, so a transport button never borrows it. */
-  .control--lg:hover {
-    border-color: var(--color-navy);
-    background-color: var(--color-ink);
-    color: var(--color-surface);
-    transform: translateY(-1px);
-  }
-  .control--lg:active {
-    transform: translateY(1px);
-  }
-
-  /* A field: a sheet ruled on all four sides, its label set above it. A
-     min height keeps the box at 44px of touch even when the type is small. */
-  .field {
-    width: 100%;
-    min-height: 2.75rem;
-    border: 1px solid var(--color-line);
-    border-radius: var(--radius-panel);
-    background-color: var(--color-surface);
-    padding: 0.6rem 0.75rem;
-    font-family: var(--font-sans);
-    font-size: 0.9375rem;
-    line-height: 1.4;
-    color: var(--color-ink);
-    transition:
-      border-color var(--dur-quick) var(--ease-soft),
-      background-color var(--dur-quick) var(--ease-soft);
-  }
-  .field::placeholder {
-    color: var(--color-muted-strong);
-  }
-  .field:focus {
-    border-color: var(--color-ink);
-    outline: none;
-  }
-  .field:focus-visible {
-    outline: 2px solid var(--color-ember);
-    outline-offset: 2px;
-  }
-
-  .link-underline {
-    position: relative;
-  }
-  .link-underline::after {
-    content: "";
-    position: absolute;
-    left: 0;
-    bottom: -3px;
-    height: 1px;
-    width: 100%;
-    background-color: currentColor;
-    transform: scaleX(0);
-    transform-origin: left;
-    transition: transform var(--dur-base) var(--ease-soft);
-    opacity: 0.7;
-  }
-  .link-underline:hover::after,
-  .link-underline[data-active="true"]::after {
-    transform: scaleX(1);
-  }
-
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-  .no-scrollbar {
-    scrollbar-width: none;
-  }
-}
-
-/* Range inputs — progress and volume */
-input[type="range"].range {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 100%;
-  /* The track is 2px; the box around it is the target, so it clears 24px. */
-  height: 1.5rem;
-  background: transparent;
-  cursor: pointer;
-}
-input[type="range"].range::-webkit-slider-runnable-track {
-  height: 2px;
-  background: linear-gradient(
-    to right,
-    var(--color-plum) 0%,
-    var(--color-plum) var(--fill, 0%),
-    var(--color-line) var(--fill, 0%),
-    var(--color-line) 100%
-  );
-}
-input[type="range"].range::-moz-range-track {
-  height: 2px;
-  background: var(--color-line);
-}
-input[type="range"].range::-moz-range-progress {
-  height: 2px;
-  background: var(--color-plum);
-}
-input[type="range"].range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 10px;
-  height: 10px;
-  margin-top: -4px;
-  border-radius: 50%;
-  background: var(--color-ember);
-  border: none;
-  transition: transform var(--dur-quick) var(--ease-soft);
-}
-input[type="range"].range::-moz-range-thumb {
-  width: 10px;
-  height: 10px;
-  border: none;
-  border-radius: 50%;
-  background: var(--color-ember);
-}
-input[type="range"].range:hover::-webkit-slider-thumb {
-  transform: scale(1.3);
-}
-input[type="range"].range:disabled {
-  opacity: 0.4;
-  cursor: not-allowed;
-}
-
-/* A thumb is not a cursor: the whole track answers a finger. */
-@media (pointer: coarse) {
-  input[type="range"].range {
-    height: 2.75rem;
-  }
-}
-
-/* Typing caret */
-@keyframes caret-blink {
-  0%,
-  45% {
-    opacity: 1;
-  }
-  50%,
-  95% {
-    opacity: 0.1;
-  }
-  100% {
-    opacity: 1;
-  }
-}
-.caret {
-  display: inline-block;
-  width: 1px;
-  height: 1em;
-  margin-left: 0.15em;
-  vertical-align: -0.12em;
-  background-color: var(--color-ember);
-  animation: caret-blink var(--dur-blink) steps(1, end) infinite;
-}
-
-/* Soft pulse for the small status dots */
-@keyframes signal {
-  0%,
-  100% {
-    opacity: 0.4;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-.signal-dot {
-  animation: signal var(--dur-signal) ease-in-out infinite;
-}
-
-@keyframes equalizer {
-  0%,
-  100% {
-    transform: scaleY(0.3);
-  }
-  50% {
-    transform: scaleY(1);
-  }
-}
-.eq-bar {
-  transform-origin: bottom;
-  animation: equalizer var(--dur-equalizer) ease-in-out infinite;
-}
-
-/* ---- Motion layer ------------------------------------------------------ */
-
-@keyframes drift-a {
-  0%,
-  100% {
-    transform: translate3d(-3%, -2%, 0);
-  }
-  50% {
-    transform: translate3d(4%, 3%, 0);
-  }
-}
-
-@keyframes drift-b {
-  0%,
-  100% {
-    transform: translate3d(3%, 2%, 0);
-  }
-  50% {
-    transform: translate3d(-4%, -3%, 0);
-  }
-}
-
-@keyframes sweep {
-  0% {
-    transform: translateY(-30vh);
-    opacity: 0;
-  }
-  12% {
-    opacity: 0.5;
-  }
-  80% {
-    opacity: 0.25;
-  }
-  100% {
-    transform: translateY(130vh);
-    opacity: 0;
-  }
-}
-
-@keyframes ticker {
-  from {
-    transform: translate3d(0, 0, 0);
-  }
-  to {
-    transform: translate3d(-50%, 0, 0);
-  }
-}
-
-@keyframes pulse-ring {
-  0% {
-    transform: scale(0.9);
-    opacity: 0.6;
-  }
-  70% {
-    transform: scale(1.55);
-    opacity: 0;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
-@keyframes ember-breathe {
-  0%,
-  100% {
-    opacity: 0.6;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-@keyframes rise-in {
-  from {
-    opacity: 0;
-    transform: translateY(12px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-/* A record: deep pine vinyl, fine grooves, a chalk label at its heart. */
-.vinyl-disc {
-  position: relative;
-  background-color: #28332c;
-  background-image:
-    radial-gradient(circle at 50% 50%, transparent 0 33%, rgba(255, 255, 255, 0.05) 33.5%, transparent 34%),
-    repeating-radial-gradient(
-      circle at 50% 50%,
-      rgba(255, 255, 255, 0.05) 0 1px,
-      rgba(0, 0, 0, 0.18) 1px 3px
-    ),
-    radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.14), transparent 46%);
-  box-shadow: var(--shadow-sheet);
-}
-
-@keyframes vinyl-spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-.vinyl-spin {
-  animation: vinyl-spin var(--dur-ambient) linear infinite;
-}
-
-@keyframes bloom-in {
-  from {
-    opacity: 0;
-    transform: scale(0.86);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-@utility hover-lift {
-  transition:
-    transform var(--dur-base) var(--ease-soft),
-    border-color var(--dur-quick) var(--ease-soft),
-    background-color var(--dur-quick) var(--ease-soft);
-}
-/* Only a cursor lifts a sheet: on a thumb `:hover` would leave it raised. */
-@media (hover: hover) and (pointer: fine) {
-  .hover-lift:hover {
-    transform: translateY(-2px);
-    border-color: var(--color-periwinkle);
-  }
-}
-.hover-lift:active {
-  transform: translateY(0);
-}
-
-/* The gloss is gone from this world; the class remains inert. */
-@utility sheen {
-  position: relative;
-}
-.sheen::after {
-  display: none;
-}
-
-@utility marquee {
-  display: flex;
-  width: max-content;
-  animation: ticker var(--dur-marquee) linear infinite;
-}
-.marquee:hover {
-  animation-play-state: paused;
-}
-
-@utility ember-pulse {
-  box-shadow: 0 0 0 3px rgba(164, 71, 47, 0.1);
-  animation: ember-breathe var(--dur-signal) ease-in-out infinite;
-}
-
-@utility pulse-ring {
-  animation: pulse-ring var(--dur-sweep) ease-out infinite;
-}
-
-/* ═══ Shared timing ══════════════════════════════════════════════════════
-   Every duration and curve in this sheet is a custom property. The values are
-   written once in src/lib/motion.ts and published to :root at boot, so the
-   stylesheet and the components cannot drift apart. */
-
-/* The halo is retired: the paper itself carries the light. */
-@utility hero-halo {
-  position: relative;
-}
-.hero-halo::before {
-  display: none;
-}
-
-@keyframes orbit {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* A rule that draws itself down the edge of a row. */
-@utility rail {
-  position: relative;
-}
-.rail::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  transform: scaleY(0);
-  transform-origin: top;
-  background: var(--color-ember);
-  transition: transform var(--dur-base) var(--ease-out-expo);
-  pointer-events: none;
-}
-.rail:hover::before,
-.rail:focus-within::before {
-  transform: scaleY(1);
-}
-
-/* ═══ One motion grammar ═════════════════════════════════════════════════
-   Hover and pending states written once, so every room answers the same way.
-   The timings match src/lib/motion.ts; the reduced-motion block at the top of
-   the sheet neutralises all of it. */
-
-/* A room in the running head: a hairline draws under it, oxide when it is the
-   page you are on. Colour alone was doing this job before. */
 .nav-link {
-  position: relative;
-  padding-bottom: 0.35rem;
-  color: var(--color-navy);
+  color: var(--nav-color);
   transition: color var(--dur-quick) var(--ease-soft);
 }
+
 .nav-link::after {
   content: "";
   position: absolute;
   inset-inline: 0;
   bottom: 0;
   height: 1px;
-  background-color: currentColor;
+  background-color: var(--nav-active-underline-color);
   opacity: 0.5;
   transform: scaleX(0);
   transform-origin: left center;
@@ -1100,19 +407,23 @@ input[type="range"].range:disabled {
     opacity var(--dur-quick) var(--ease-soft),
     background-color var(--dur-quick) var(--ease-soft);
 }
+
 .nav-link:hover {
-  color: var(--color-ink);
+  color: var(--nav-hover-color);
 }
+
 .nav-link:hover::after {
   transform: scaleX(1);
 }
+
 .nav-link[data-active="true"] {
-  color: var(--color-ink);
+  color: var(--nav-active-color);
 }
+
 .nav-link[data-active="true"]::after {
   transform: scaleX(1);
   opacity: 1;
-  background-color: var(--color-ember);
+  background-color: var(--nav-active-underline-color);
 }
 
 /* A thumb needs a 44px target; the hairline stays where the eye expects it. */
@@ -1122,24 +433,94 @@ input[type="range"].range:disabled {
     position: absolute;
     inset: -0.75rem -0.6rem;
   }
+  .nav-link[data-active="true"]::before {
+    content: none;
+  }
 }
 
-/* A sheet still being fetched: chalk, a hairline, and one slow wash of light
-   crossing it. Calmer than a pulsing grey block, and it reads as paper. */
-@keyframes pending-sweep {
-  from {
-    transform: translateX(-100%);
+/* ── Toast language ──────────────────────────────────────────────────────── */
+
+.toast-card {
+  border-color: var(--toast-border);
+  background-color: var(--toast-bg);
+  padding-block: 0.75rem;
+}
+
+.toast-card .toast-accent {
+  border-color: var(--toast-accent);
+}
+
+.toast-card .toast-dismiss {
+  border-color: var(--toast-dismiss);
+}
+
+.toast-author {
+  display: block;
+}
+
+@media (max-height: 26rem) {
+  .toast-card {
+    padding-block: 0.5rem;
   }
-  to {
-    transform: translateX(100%);
+
+  .toast-card .toast-author {
+    display: none;
   }
 }
+
+/* ── Notification bell language ─────────────────────────────────────────── */
+
+.bell-panel {
+  border-color: var(--bell-border);
+  background-color: var(--bell-bg);
+  top: calc(4.25rem + env(safe-area-inset-top, 0px));
+  display: flex;
+  flex-direction: column;
+  max-height: calc(100dvh - 5.5rem - env(safe-area-inset-top, 0px));
+}
+
+.bell-panel .bell-head {
+  border-bottom: var(--bell-head-border);
+}
+
+.bell-panel .bell-row {
+  border-bottom: var(--bell-row-border);
+}
+
+.bell-panel .bell-close {
+  border-color: var(--bell-close-border);
+}
+
+/* ── Notice / empty finishing ────────────────────────────────────────────── */
+
+.notice {
+  border-color: var(--notice-border);
+  background-color: var(--notice-bg);
+  color: var(--notice-color);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.notice .notice-ember {
+  color: var(--notice-ember);
+}
+
+.empty-surface {
+  border-color: var(--empty-border);
+  background-color: var(--empty-bg);
+}
+
+.empty-surface .empty-ember {
+  background-color: var(--empty-ember);
+}
+
+/* ── Pending finishing ───────────────────────────────────────────────────── */
+
 .pending {
-  position: relative;
-  overflow: hidden;
+  border-color: color-mix(in srgb, var(--color-line) 78%, transparent);
   background-color: color-mix(in srgb, var(--color-surface) 80%, transparent);
-  border: 1px solid color-mix(in srgb, var(--color-line) 78%, transparent);
 }
+
 .pending::after {
   content: "";
   position: absolute;
@@ -1154,91 +535,197 @@ input[type="range"].range:disabled {
   animation: pending-sweep var(--dur-sweep) var(--ease-soft) infinite;
 }
 
-/* Physical press: buttons answer before they act. */
-@utility press {
-  transition:
-    transform var(--dur-quick) var(--ease-soft),
-    background-color var(--dur-quick) var(--ease-soft),
-    border-color var(--dur-quick) var(--ease-soft),
-    color var(--dur-quick) var(--ease-soft);
-}
-.press:active {
-  transform: translateY(1px);
+@media (prefers-reduced-motion: reduce) {
+  .pending::after {
+    display: none;
+  }
 }
 
-/* Ambient chrome used by the fixed decoration layer. */
-.vignette {
-  background: none;
+/* ── Caption / letter body / reader prose ────────────────────────────────── */
+
+.caption {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+  color: var(--color-plum);
+  letter-spacing: 0;
 }
 
-.grain {
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity: 0.02;
-  mix-blend-mode: multiply;
+.letter-body {
+  font-family: var(--font-serif);
+  font-size: 1.0625rem;
+  line-height: 1.85;
+  hanging-punctuation: first last;
+  color: var(--color-navy);
 }
 
-.horizon {
-  background: none;
+/* ── Reader prose finishing ──────────────────────────────────────────────── */
+
+.reader-prose {
+  font-size: 1.08rem;
+  line-height: 1.95;
 }
 
-.lit-text {
-  color: inherit;
-  background-image: none;
+.reader-prose-sm {
+  font-size: 1.12rem;
 }
 
-/* Rules used by letter separators. */
-@utility rule-flower {
-  display: flex;
+/* ── Drop cap finishing ───────────────────────────────────────────────────── */
+
+.id-dropcap::first-letter {
+  color: var(--id-deep);
+}
+
+/* ── Stationery finishing ────────────────────────────────────────────────── */
+
+.stationery {
+  background-image: repeating-linear-gradient(
+    180deg,
+    transparent 0,
+    transparent calc(2.05rem - 1px),
+    color-mix(in srgb, var(--color-line) 70%, transparent) calc(2.05rem - 1px),
+    color-mix(in srgb, var(--color-line) 70%, transparent) 2.05rem
+  );
+}
+
+/* ── Note card / note seal finishing ─────────────────────────────────────── */
+
+.note-card[data-mine="true"] {
+  border-left-style: solid;
+}
+
+.note-card[data-mine="false"] {
+  border-left-style: dashed;
+}
+
+.note-seal {
+  display: inline-flex;
   align-items: center;
-  gap: 0.75rem;
-  color: var(--color-line);
+  justify-content: center;
+  height: 1.5rem;
+  width: 1.5rem;
+  flex-shrink: 0;
+  border-color: var(--id-line);
+  background-color: var(--color-surface);
+  color: var(--id-deep);
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 1;
 }
-.rule-flower::before,
-.rule-flower::after {
+
+.note-seal--circle {
+  border-radius: 999px;
+}
+
+.note-seal--square {
+  border-radius: 2px;
+}
+
+/* ── Knot finishing ──────────────────────────────────────────────────────── */
+
+.knot {
+  position: relative;
+  display: inline-block;
+  height: 0.6rem;
+  width: 0.6rem;
+  flex: none;
+  border: 1px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.knot::after {
   content: "";
-  flex: 1;
+  position: absolute;
+  inset: 2px;
+  border: 1px solid currentColor;
+  opacity: 0.5;
+}
+
+.knot-lg {
+  height: 1.15rem;
+  width: 1.15rem;
+}
+
+.knot-lg::after {
+  inset: 3px;
+}
+
+/* ── Tape / tape-short retirement ────────────────────────────────────────── */
+
+.tape,
+.tape-short {
+  display: none;
+}
+
+/* ── Photo / polaroid finishing ──────────────────────────────────────────── */
+
+.photo {
+  display: block;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-line);
+  padding: 0.4rem;
+  box-shadow: var(--shadow-mount);
+}
+
+.photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid color-mix(in srgb, var(--color-line) 72%, transparent);
+}
+
+.polaroid {
+  background-color: var(--color-surface);
+  padding: 0.4rem;
+  border: 1px solid var(--color-line);
+  box-shadow: none;
+}
+
+/* ── Grid / hair-rule / jp finishing ─────────────────────────────────────── */
+
+.grid-paper,
+.hud-grid {
+  background-image:
+    linear-gradient(
+      to right,
+      color-mix(in srgb, var(--color-plum) 9%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-plum) 9%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 32px 32px;
+  background-position: -1px -1px;
+}
+
+.hair-rule {
   height: 1px;
   background-image: linear-gradient(
     90deg,
-    transparent,
-    var(--color-line)
-  );
-}
-.rule-flower::after {
-  background-image: linear-gradient(
-    90deg,
-    var(--color-line),
+    var(--color-plum),
+    color-mix(in srgb, var(--color-plum) 18%, transparent) 58%,
     transparent
   );
 }
 
-/* ═══ Mobile budget ══════════════════════════════════════════
-   A phone GPU pays for every blurred layer and fixed background on every
-   frame. Below 640px the heaviest paint work is switched off; the palette and
-   the layout are untouched. */
-@media (max-width: 639px) {
-  body {
-    background-attachment: scroll;
-  }
-
-  body::before,
-  .ambient .grain,
-  .ambient .ambient-sweep {
-    display: none;
-  }
-
-  .ambient > * {
-    animation: none !important;
-  }
-  .ambient .will-change-transform {
-    will-change: auto;
-  }
+.jp {
+  font-family: var(--font-jp);
+  letter-spacing: 0.1em;
+  font-weight: 300;
 }
 
-/* ═══ Two voices — Subaru × Saku ══════════════════════════════════════════
-   One identity system in two inks: oxide and pine. `.identity` carries the
-   tokens, the two character classes swap them, and the `id-*` helpers spend
-   them, so no component has to know a hex value. */
+.vertical-jp {
+  font-family: var(--font-jp);
+  letter-spacing: 0.42em;
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+}
+
+/* ── Two voices finishing ────────────────────────────────────────────────── */
 
 .identity {
   --id-accent: var(--color-plum);
@@ -1269,13 +756,11 @@ input[type="range"].range:disabled {
   --id-line: var(--color-line);
 }
 
-/* A sheet with one of the inks rising faintly through it. */
 .id-sheet {
   background-color: var(--color-surface);
   border: 1px solid var(--id-line);
 }
 
-/* The margin rail: a rule in the content's own ink. */
 .id-rail {
   background-image: none;
   background-color: var(--id-accent);
@@ -1289,12 +774,15 @@ input[type="range"].range:disabled {
 .id-wash {
   background-color: var(--id-wash);
 }
+
 .id-dot {
   background-color: var(--id-accent);
 }
+
 .id-deep {
   color: var(--id-deep);
 }
+
 .id-hair {
   border-color: var(--id-line);
 }
@@ -1303,6 +791,7 @@ input[type="range"].range:disabled {
 .id-wash .id-deep-hover {
   transition: color var(--dur-quick) var(--ease-soft);
 }
+
 .id-sheet:hover .id-deep-hover,
 .id-sheet:focus-within .id-deep-hover,
 .id-wash:hover .id-deep-hover {
@@ -1312,21 +801,21 @@ input[type="range"].range:disabled {
 .id-sheet .caption {
   color: var(--id-deep);
 }
+
 .id-sheet .polaroid {
   border-color: var(--id-line);
 }
+
 .id-sheet.rail::before {
   background-color: var(--id-accent);
 }
 
-/* A seal that takes its tone from the surrounding identity. */
 .id-seal {
   border-color: var(--id-line);
   background-color: var(--color-surface);
   color: var(--id-deep);
 }
 
-/* A print is mounted: the corner marks are retired. */
 .frame-mark::before {
   display: none;
 }
@@ -1338,17 +827,10 @@ input[type="range"].range:disabled {
   color: var(--color-muted-strong);
 }
 
-/* The drop cap of a letter, in the letter's own ink. */
-.id-dropcap::first-letter {
-  color: var(--id-deep);
-}
-
-/* The hero ground is the paper now. */
 .duet-ground {
   background-image: none;
 }
 
-/* A hairline where the two voices meet. */
 .duet-rule {
   height: 1px;
   background-image: none;
@@ -1361,78 +843,12 @@ input[type="range"].range:disabled {
   background-color: var(--color-line);
 }
 
-/* Ruled stationery for the notes room. The 2.05rem pitch matches the writing
-   line, so the rules sit between the lines rather than across them. */
-.stationery {
-  background-image: repeating-linear-gradient(
-    180deg,
-    transparent 0,
-    transparent calc(2.05rem - 1px),
-    color-mix(in srgb, var(--color-line) 70%, transparent) calc(2.05rem - 1px),
-    color-mix(in srgb, var(--color-line) 70%, transparent) 2.05rem
-  );
+/* ── Entrance / exit grammar ─────────────────────────────────────────────── */
+
+.settle {
+  animation: settle-in var(--dur-settle) var(--ease-soft) backwards;
 }
 
-/* Authors in the shared journal: shape first, colour second, so the two
-   voices are still distinguishable without relying on hue. */
-.note-card[data-mine="true"] {
-  border-left-style: solid;
-}
-.note-card[data-mine="false"] {
-  border-left-style: dashed;
-}
-
-.note-seal {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  height: 1.5rem;
-  width: 1.5rem;
-  flex-shrink: 0;
-  border: 1px solid var(--id-line);
-  background-color: var(--color-surface);
-  color: var(--id-deep);
-  font-family: var(--font-sans);
-  font-size: 10px;
-  font-weight: 600;
-  line-height: 1;
-}
-.note-seal--circle {
-  border-radius: 999px;
-}
-.note-seal--square {
-  border-radius: 2px;
-}
-
-/* The knot a sealed letter is tied with. */
-.knot {
-  position: relative;
-  display: inline-block;
-  height: 0.6rem;
-  width: 0.6rem;
-  flex: none;
-  border: 1px solid currentColor;
-  transform: rotate(45deg);
-}
-.knot::after {
-  content: "";
-  position: absolute;
-  inset: 2px;
-  border: 1px solid currentColor;
-  opacity: 0.5;
-}
-.knot-lg {
-  height: 1.15rem;
-  width: 1.15rem;
-}
-.knot-lg::after {
-  inset: 3px;
-}
-
-/* ═══ Movement on the landing of the day ════════════════════════════════
-   Only transform and opacity, and `backwards` rather than `both`: the sheet
-   is never left carrying the animation's transform, so a hover can still
-   move it. Everything here switches off when the reader asks for less. */
 @keyframes settle-in {
   from {
     opacity: 0;
@@ -1443,11 +859,16 @@ input[type="range"].range:disabled {
     transform: none;
   }
 }
-.settle {
-  animation: settle-in var(--dur-settle) var(--ease-soft) backwards;
+
+.settle--late {
+  animation-delay: var(--delay-draw);
 }
 
-/* The rule between two passages draws itself across the column. */
+.rule-draw {
+  transform-origin: left center;
+  animation: rule-draw var(--dur-reveal) var(--ease-soft) var(--delay-draw) backwards;
+}
+
 @keyframes rule-draw {
   from {
     transform: scaleX(0);
@@ -1456,12 +877,7 @@ input[type="range"].range:disabled {
     transform: scaleX(1);
   }
 }
-.rule-draw {
-  transform-origin: left center;
-  animation: rule-draw var(--dur-reveal) var(--ease-soft) var(--delay-draw) backwards;
-}
 
-/* A print picked up and set back down — only where there is a cursor. */
 @media (hover: hover) and (pointer: fine) {
   .print-lift {
     transition: transform var(--dur-room) var(--ease-soft);
@@ -1471,21 +887,42 @@ input[type="range"].range:disabled {
   }
 }
 
-/* ═══ Motion utilities ═══════════════════════════════════════════════════
-   The handful of places that used to carry a Tailwind `duration-*` now name a
-   shared beat instead. Three answers, no fourth: a step, a move, a draw. */
+.hover-lift {
+  transition:
+    transform var(--dur-base) var(--ease-soft),
+    border-color var(--dur-quick) var(--ease-soft),
+    background-color var(--dur-quick) var(--ease-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hover-lift:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-periwinkle);
+  }
+}
+
+.hover-lift:active {
+  transform: translateY(0);
+}
+
+/* ── Motion utilities ────────────────────────────────────────────────────── */
+
 .t-step {
   transition: transform var(--dur-quick) var(--ease-soft);
 }
+
 .t-move {
   transition: transform var(--dur-base) var(--ease-soft);
 }
+
 .t-width {
   transition: width var(--dur-base) var(--ease-soft);
 }
+
 .t-draw {
   transition: transform var(--dur-room) var(--ease-out-expo);
 }
+
 .t-colour {
   transition:
     color var(--dur-base) var(--ease-soft),
@@ -1493,22 +930,8 @@ input[type="range"].range:disabled {
     border-color var(--dur-base) var(--ease-soft);
 }
 
-/* The second sheet on the landing waits one beat behind the first. */
-.settle--late {
-  animation-delay: var(--delay-draw);
-}
+/* ── Reduced motion: one guard for the whole almanac ─────────────────────── */
 
-/* ═══ Reduced motion: one guard for the whole almanac ═══════════════════
-   Movement is a courtesy, never a requirement. Every entrance is authored to
-   end in its visible state — `backwards` fill on a base style that is already
-   readable — so switching the run off leaves the page complete rather than
-   blank. Durations collapse instead of vanishing, so a component waiting on
-   an animation event still receives one almost immediately.
-
-   Transforms that do layout (centring, the diamond knot) are deliberately left
-   alone; only entrances, lifts and loops are pinned. Framer entrances are
-   switched off in `Reveal` itself, where the initial style would otherwise be
-   inline and out of this sheet's reach. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -1525,7 +948,6 @@ input[type="range"].range:disabled {
     scroll-behavior: auto !important;
   }
 
-  /* Entrances that begin hidden: show the end state outright. */
   .settle,
   .settle--late,
   .rule-draw,
@@ -1537,7 +959,6 @@ input[type="range"].range:disabled {
     filter: none !important;
   }
 
-  /* Looping decoration stops. */
   .caret,
   .signal-dot,
   .eq-bar,
@@ -1549,7 +970,6 @@ input[type="range"].range:disabled {
     animation: none !important;
   }
 
-  /* A lift is only worth having if it moves. */
   .print-lift,
   .print-lift:hover,
   .hover-lift,
@@ -1558,7 +978,625 @@ input[type="range"].range:disabled {
     transition: none !important;
     transform: none !important;
   }
+
   .pending::after {
     display: none;
+  }
+}
+
+/* ── Mobile budget ═════════════════════════════════════════════════════════
+   A phone GPU pays for every blurred layer and fixed background on every
+   frame. Below 640px the heaviest paint work is switched off; the palette and
+   the layout are untouched. */
+
+@media (max-width: 639px) {
+  body {
+    background-attachment: scroll;
+  }
+
+  body::before,
+  .ambient .grain,
+  .ambient .ambient-sweep {
+    display: none;
+  }
+
+  .ambient > * {
+    animation: none !important;
+  }
+  .ambient .will-change-transform {
+    will-change: auto;
+  }
+}
+
+/* ── Range inputs ══════════════════════════════════════════════════════════
+   Progress and volume share one track grammar; the thumb is oxide for the
+   one thing that is actually happening right now. */
+
+input[type="range"].range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 1.5rem;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type="range"].range::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(
+    to right,
+    var(--color-plum) 0%,
+    var(--color-plum) var(--fill, 0%),
+    var(--color-line) var(--fill, 0%),
+    var(--color-line) 100%
+  );
+}
+
+input[type="range"].range::-moz-range-track {
+  height: 2px;
+  background: var(--color-line);
+}
+
+input[type="range"].range::-moz-range-progress {
+  height: 2px;
+  background: var(--color-plum);
+}
+
+input[type="range"].range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 10px;
+  height: 10px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--color-ember);
+  border: none;
+  transition: transform var(--dur-quick) var(--ease-soft);
+}
+
+input[type="range"].range::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: none;
+  border-radius: 50%;
+  background: var(--color-ember);
+}
+
+input[type="range"].range:hover::-webkit-slider-thumb {
+  transform: scale(1.3);
+}
+
+input[type="range"].range:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+input[type="range"].range[aria-pressed="true"] {
+  --fill: 100%;
+}
+
+@media (pointer: coarse) {
+  input[type="range"].range {
+    height: 2.75rem;
+  }
+}
+input[type="range"].range--lg {
+  --fill: 100%;
+  height: 3.5rem;
+}
+
+input[type="range"].range--lg::-webkit-slider-runnable-track {
+  height: 2px;
+}
+
+input[type="range"].range--lg::-webkit-slider-thumb {
+  width: 14px;
+  height: 14px;
+  margin-top: -6px;
+}
+
+/* ── Typing caret ═══════════════════════════════════════════════════════════
+   One blinking oxide slash inside a composed field that otherwise sits quiet. */
+
+@keyframes caret-blink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  95% {
+    opacity: 0.1;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.caret {
+  display: inline-block;
+  width: 1px;
+  height: 1em;
+  margin-left: 0.15em;
+  vertical-align: -0.12em;
+  background-color: var(--color-ember);
+  animation: caret-blink var(--dur-blink) steps(1, end) infinite;
+}
+
+/* ── Soft pulse for the small status dots ══════════════════════════════════
+   A dot that says “something is live right now.” One pulse, one dot, no halo. */
+
+@keyframes signal {
+  0%,
+  100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.signal-dot {
+  animation: signal var(--dur-signal) ease-in-out infinite;
+}
+
+/* ── Equalizer bars ═════════════════════════════════════════════════════════
+   Three short bars on the now-playing row; they breathe together and never read
+   as a graph. They are a partner to the record, not to the track title. */
+
+@keyframes equalizer {
+  0%,
+  100% {
+    transform: scaleY(0.3);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.eq-bar {
+  transform-origin: bottom;
+  animation: equalizer var(--dur-equalizer) ease-in-out infinite;
+}
+
+/* ── Record ════════════════════════════════════════════════════════════════
+   A deep pine disc with fine concentric grooves and a chalk label at its heart.
+   The disc is the record; the player art and the mini-player dot borrow it. */
+
+.vinyl-disc {
+  position: relative;
+  background-color: #28332c;
+  background-image:
+    radial-gradient(circle at 50% 50%, transparent 0 33%, rgba(255, 255, 255, 0.05) 33.5%, transparent 34%),
+    repeating-radial-gradient(
+      circle at 50% 50%,
+      rgba(255, 255, 255, 0.05) 0 1px,
+      rgba(0, 0, 0, 0.18) 1px 3px
+    ),
+    radial-gradient(circle at 34% 26%, rgba(255, 255, 255, 0.14), transparent 46%);
+  box-shadow: var(--shadow-sheet);
+}
+
+@keyframes vinyl-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.vinyl-spin {
+  animation: vinyl-spin var(--dur-ambient) linear infinite;
+}
+
+/* ── Bloom-in ══════════════════════════════════════════════════════════════
+   A soft opening for a single element that should feel like it arrived, not like
+   it was toggled on. Nothing else on the page is asked to move with it. */
+
+@keyframes bloom-in {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bloom-in {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+/* ── Hover-lift, sheen, marquee, ember-pulse, pulse-ring ═══════════════════
+   Utilities the page already owns. Only the semantics are tightened: hover-lift
+   still lifts only where there is a cursor; sheen stays inert; marquee only
+   marches when it has content; ember-pulse stays one pulse; pulse-ring stays
+   one ring. */
+
+.hover-lift {
+  transition:
+    transform var(--dur-base) var(--ease-soft),
+    border-color var(--dur-quick) var(--ease-soft),
+    background-color var(--dur-quick) var(--ease-soft);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .hover-lift:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-periwinkle);
+  }
+}
+
+.hover-lift:active {
+  transform: translateY(0);
+}
+
+.sheen {
+  position: relative;
+}
+
+.sheen::after {
+  display: none;
+}
+
+.marquee {
+  display: flex;
+  width: max-content;
+  animation: ticker var(--dur-marquee) linear infinite;
+}
+
+.marquee:hover {
+  animation-play-state: paused;
+}
+
+@keyframes ticker {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.ember-pulse {
+  box-shadow: 0 0 0 3px rgba(164, 71, 47, 0.1);
+  animation: ember-breathe var(--dur-signal) ease-in-out infinite;
+}
+
+@keyframes ember-breathe {
+  0%,
+  100% {
+    opacity: 0.6;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+.pulse-ring {
+  animation: pulse-ring var(--dur-sweep) ease-out infinite;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.6;
+  }
+  70% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ── Hero halo ══════════════════════════════════════════════════════════════
+   Retired in favour of the paper itself carrying the light; the class remains
+   inert so no component is left with an orphaned glow. */
+
+.hero-halo {
+  position: relative;
+}
+
+.hero-halo::before {
+  display: none;
+}
+
+/* ── Orbit ═══════════════════════════════════════════════════════════════════
+   Only the rare ring of stars on the landing. One slow rotation; no other
+   element borrows it. */
+
+@keyframes orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ── Rule-flower ════════════════════════════════════════════════════════════
+   A composed separator that softens when it crosses a voice boundary. */
+
+.rule-flower {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--color-line);
+}
+
+.rule-flower::before,
+.rule-flower::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-line)
+  );
+}
+
+.rule-flower::after {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-line),
+    transparent
+  );
+}
+
+/* ── Vignette / grain / horizon / lit-text ═════════════════════════════════
+   Ambient layer helpers. Vignette and horizon are retired as standalone paints;
+   grain stays for the paper texture it already provides; lit-text stays neutral. */
+
+.vignette {
+  background: none;
+}
+
+.grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.02;
+  mix-blend-mode: multiply;
+}
+
+.horizon {
+  background: none;
+}
+
+.lit-text {
+  color: inherit;
+  background-image: none;
+}
+
+/* ── Link underline ══════════════════════════════════════════════════════════
+   A single hairline that draws itself under a link; active state reuses the same
+   hairline. No second underline, no second colour. */
+
+.link-underline {
+  position: relative;
+}
+
+.link-underline::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -3px;
+  height: 1px;
+  width: 100%;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-base) var(--ease-soft);
+  opacity: 0.7;
+}
+
+.link-underline:hover::after,
+.link-underline[data-active="true"]::after {
+  transform: scaleX(1);
+}
+
+/* ── No-scrollbar ════════════════════════════════════════════════════════════
+   Where a scrollbar would belittle a composed surface, the browser chrome is
+   asked to step aside. */
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+/* ── Surface / paper / paper-tint ═══════════════════════════════════════════
+   A sheet on the page. Surface is the raised one; paper is the flat one; paper-tint
+   is the calm tint for the second voice. */
+
+.surface {
+  position: relative;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-sheet);
+  transition:
+    border-color var(--dur-quick) var(--ease-soft),
+    background-color var(--dur-quick) var(--ease-soft),
+    transform var(--dur-base) var(--ease-out-expo);
+}
+
+.paper {
+  position: relative;
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-panel);
+}
+
+.paper-tint {
+  background-color: var(--color-cool-wash);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-panel);
+}
+
+/* ── Page / page-section / dateline ══════════════════════════════════════════
+   The room every page is built in and the sections inside it. A dateline is a
+   running head: one rule, one set of numbers, no decoration. */
+
+.page {
+  width: 100%;
+  max-width: 72rem;
+  margin-inline: auto;
+  padding: 2.25rem 1.25rem 4rem;
+}
+
+@media (min-width: 640px) {
+  .page {
+    padding: 3.25rem 2rem 5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .page {
+    padding-inline: 2.5rem;
+  }
+}
+
+.page-section {
+  margin-top: 3rem;
+}
+
+@media (min-width: 640px) {
+  .page-section {
+    margin-top: 4.25rem;
+  }
+}
+
+.dateline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1.5rem;
+  border-bottom: 1px solid var(--color-line);
+  padding-bottom: 0.75rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-muted-strong);
+}
+
+/* ── Label / serial ══════════════════════════════════════════════════════════
+   The small type that names things. Label is the editor’s voice; serial is the
+   number beside it. Both sit quietly on the page. */
+
+.label {
+  font-family: var(--font-sans);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.035em;
+  color: var(--color-muted-strong);
+}
+
+.serial {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.6875rem;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: var(--color-muted-strong);
+}
+
+/* ── Chip-count ══════════════════════════════════════════════════════════════
+   A tiny tabular number inside a chip — the count of a shelf, the index of a page.
+   It never grows larger than the label it lives beside. */
+
+.chip-count {
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.85;
+}
+
+/* ── Sheet-frame / sheet-scroll / sticky-head / app-main / read-progress /
+   toast-stack ════════════════════════════════════════════════════════════════
+   The overlay sheet that measures the visual viewport, its scroll body, the fixed
+   head that sits below the notch, the main that follows it, the progress that reads
+   the page, and the stack that receives the bell’s arrivals. */
+
+.sheet-frame {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  overflow: hidden;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.sheet-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: 1rem 6rem;
+}
+
+.sticky-head {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+.app-main {
+  padding-top: calc(4rem + env(safe-area-inset-top, 0px));
+}
+
+.read-progress {
+  top: calc(4rem + env(safe-area-inset-top, 0px));
+}
+
+.toast-stack {
+  top: calc(4.5rem + env(safe-area-inset-top, 0px));
+}
+
+@media (min-width: 640px) {
+  .toast-stack {
+    top: calc(5.25rem + env(safe-area-inset-top, 0px));
+  }
+}
+
+/* ── Ambient chrome ══════════════════════════════════════════════════════════
+   Used by the fixed decoration layer. The ambient itself is defined elsewhere; this
+   is the chrome that hangs off it: grain, sweep, vignette, horizon. */
+
+.ambient .grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: 0.02;
+  mix-blend-mode: multiply;
+}
+
+.ambient .ambient-sweep {
+  animation: pending-sweep var(--dur-sweep) var(--ease-soft) infinite;
+}
+
+.ambient .will-change-transform {
+  will-change: transform;
+}
+
+/* ── Nested coarse-link guard for nav-link ═══════════════════════════════════
+   The first coarse-link guard is the one that matters; a second one nested inside
+   it is a no-op, so the page keeps one guard and one hairline. */
+
+@media (pointer: coarse) {
+  .nav-link::before {
+    content: "";
+    position: absolute;
+    inset: -0.75rem -0.6rem;
+  }
+  .nav-link[data-active="true"]::before {
+    content: none;
   }
 }
