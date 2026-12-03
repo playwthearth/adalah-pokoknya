@@ -48,12 +48,12 @@ export function Landing({ onEnter }: LandingProps) {
       </div>
 
       <main className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 items-center gap-10 px-6 py-10 sm:px-10 lg:grid-cols-[minmax(0,1.04fr)_minmax(0,0.96fr)] lg:gap-16 lg:py-8">
-        <div className="settle order-1 min-w-0">
+        <div className="settle hero-glow order-1 min-w-0">
           <p className="label">
             {t.landing.eyebrow}
           </p>
 
-          <h1 className="mt-4 font-display text-[clamp(3rem,6.4vw,5.25rem)] font-normal leading-[0.94] tracking-[-0.03em] text-ink">
+          <h1 className="mt-4 font-display text-[clamp(3.1rem,6.6vw,5.5rem)] font-normal leading-[0.92] tracking-[-0.035em] text-ink">
             A Place
             <br />
             Beyond Time
@@ -67,8 +67,12 @@ export function Landing({ onEnter }: LandingProps) {
             {t.landing.subtitle}
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
-            <button type="button" onClick={onEnter} className="btn-solid group">
+          <div className="mt-9 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <button
+              type="button"
+              onClick={onEnter}
+              className="btn-solid group min-h-12 px-7 text-[14px]"
+            >
               {t.landing.enter}
               <ArrowRight
                 size={15}
@@ -82,9 +86,9 @@ export function Landing({ onEnter }: LandingProps) {
         </div>
 
         <div
-          className="settle settle--late relative order-2 mx-auto mb-16 w-full max-w-[480px] lg:mx-0 lg:max-w-none lg:border-l lg:border-line lg:pl-12 xl:pl-16"
+          className="settle settle--late relative order-2 mx-auto mb-10 w-full max-w-[420px] pb-14 lg:mx-0 lg:max-w-[26rem] lg:border-l lg:border-line lg:pl-12 xl:pl-16"
         >
-          <figure className="photo print-lift ml-auto w-[80%]">
+          <figure className="photo print-lift ml-auto w-[82%]">
             <img
               src={art.beach}
               alt=""
@@ -93,11 +97,11 @@ export function Landing({ onEnter }: LandingProps) {
               loading="eager"
               fetchPriority="high"
               decoding="async"
-              className="aspect-[2/3] object-cover"
+              className="h-[46vh] w-full object-cover lg:h-[52vh]"
             />
           </figure>
 
-          <figure className="photo print-lift absolute bottom-0 left-0 w-[46%]">
+          <figure className="photo print-lift absolute bottom-14 left-0 w-[46%]">
             <img
               src={art.closeup}
               alt=""
@@ -106,12 +110,12 @@ export function Landing({ onEnter }: LandingProps) {
               loading="eager"
               fetchPriority="high"
               decoding="async"
-              className="aspect-[3/2] object-cover"
+              className="aspect-[3/2] w-full object-cover"
             />
           </figure>
 
-          <figcaption className="absolute -bottom-16 left-0 w-[46%] border-t border-line pt-3 text-center">
-            <span className="caption text-[14px]">{t.landing.platesNote}</span>
+          <figcaption className="absolute inset-x-0 bottom-0 left-0 w-[46%] border-t border-line pt-2">
+            <span className="caption text-[13px]">{t.landing.platesNote}</span>
           </figcaption>
         </div>
       </main>
