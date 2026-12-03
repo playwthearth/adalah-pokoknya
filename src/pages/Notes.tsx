@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { EmptyState } from "../components/EmptyState";
+import { PendingRows } from "../components/Pending";
 import { Modal } from "../components/Modal";
 import { SectionHeader } from "../components/SectionHeader";
 import { useAuth } from "../hooks/useAuth";
@@ -273,7 +274,7 @@ export function Notes() {
                       type="button"
                       onClick={() => setKind(option)}
                       aria-pressed={active}
-                      className="chip min-h-11"
+                      className="chip"
                     >
                       <span
                         aria-hidden="true"
@@ -376,7 +377,7 @@ export function Notes() {
                         setFilter(item.key);
                       }}
                       aria-pressed={active}
-                      className="chip min-h-11"
+                      className="chip"
                     >
                       {item.label}
                       <span className="chip-count tabular-nums">
@@ -408,7 +409,7 @@ export function Notes() {
                 setQuery(event.target.value);
               }}
               placeholder={t.notes.searchPlaceholder}
-              className="field py-2 pl-9 pr-4 text-base sm:text-sm"
+              className="field pl-9 pr-4 text-base sm:text-sm"
             />
           </div>
         </div>
@@ -418,15 +419,11 @@ export function Notes() {
         </p>
 
         {loading ? (
-          <div className="mt-4 space-y-3" aria-hidden="true">
-            {[0, 1, 2].map((row) => (
-              <div key={row} className="pending h-24" />
-            ))}
-          </div>
+          <PendingRows rows={3} height="note" className="mt-4" />
         ) : error ? (
-          <div className="mt-4 border border-line/80 bg-surface/30 p-6">
+          <div className="notice mt-4">
             <p className="text-[13px] text-muted-strong">{t.notes.loadError}</p>
-            <button type="button" onClick={() => void refresh()} className="btn-quiet mt-3 min-h-11">
+            <button type="button" onClick={() => void refresh()} className="btn-quiet min-h-11">
               <Loader2 size={12} strokeWidth={1.5} aria-hidden="true" />
               {t.notes.retry}
             </button>

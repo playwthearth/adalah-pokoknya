@@ -5,7 +5,7 @@ import { site } from "../data/site";
 import type { Route } from "../hooks/useHashRoute";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import { useLanguage } from "../hooks/useLanguage";
-import { DUR, EASE_OUT, EASE_SOFT, stagger } from "../lib/motion";
+import { DUR, EASE_OUT, ENTRY, stagger } from "../lib/motion";
 import { LanguageSelector } from "./LanguageSelector";
 import { NotificationBell } from "./NotificationBell";
 
@@ -50,13 +50,13 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
 
   return (
     <>
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-mist/92 backdrop-blur-md">
+      <header className="sticky-head fixed inset-x-0 top-0 z-50 border-b border-line bg-mist/92 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-5 sm:px-8 lg:px-10">
           <a
             href="#/dashboard"
             onClick={() => onNavigate("dashboard")}
             aria-label={t.nav.dashboard}
-            className="group flex shrink-0 items-baseline gap-3 text-left"
+            className="group flex shrink-0 items-baseline gap-3 py-3.5 text-left"
           >
             <span className="whitespace-nowrap font-display text-[17px] leading-none text-ink">
               {site.title}
@@ -66,7 +66,9 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
             </span>
           </a>
 
-          <nav aria-label={t.nav.primary} className="hidden items-center gap-6 md:flex lg:gap-8">
+          {/* The drawer runs to `lg`; the running head may not appear before the
+              room to hold it does. */}
+          <nav aria-label={t.nav.primary} className="hidden items-center gap-6 lg:flex lg:gap-8">
             {order.map((item) => {
               const active = route === item.route;
 
@@ -87,7 +89,11 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
 
           <div className="flex items-center gap-2">
             <NotificationBell onNavigate={onNavigate} />
-            <LanguageSelector />
+            {/* On a phone the language lives in the drawer and in Settings;
+                three controls plus the menu would crowd the title. */}
+            <div className="hidden sm:block">
+              <LanguageSelector />
+            </div>
             <a
               href="#/settings"
               onClick={() => onNavigate("settings")}
@@ -107,7 +113,7 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
               aria-label={t.nav.openMenu}
               aria-expanded={menuOpen}
               aria-controls="mobile-menu"
-              className="inline-flex h-11 w-11 items-center justify-center border border-line text-navy transition-colors hover:border-plum md:hidden"
+              className="inline-flex h-11 w-11 items-center justify-center border border-line text-navy transition-colors hover:border-plum lg:hidden"
             >
               <Menu size={17} strokeWidth={1.5} aria-hidden="true" />
             </button>
@@ -124,13 +130,13 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
             aria-modal="true"
             aria-label={t.nav.primary}
             tabIndex={-1}
-            className="fixed inset-0 z-[70] flex flex-col bg-mist outline-none lg:hidden"
+            className="sheet-frame z-[70] bg-mist outline-none lg:hidden"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: reduceMotion ? 0 : DUR.base, ease: EASE_SOFT }}
+            transition={{ duration: reduceMotion ? 0 : ENTRY.item.duration, ease: ENTRY.item.ease }}
           >
-            <div className="flex h-16 items-center justify-between border-b border-line px-5">
+            <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-5">
               <span className="font-display text-[17px] text-ink">{site.title}</span>
               <button
                 type="button"
@@ -144,8 +150,11 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
 
             <nav
               aria-label={t.nav.primary}
-              className="flex flex-1 flex-col justify-center px-6 py-10"
+              className="sheet-scroll px-6 py-6"
             >
+              {/* `my-auto` centres the rooms when they fit and starts them at
+                  the top when a short landscape screen cannot hold them. */}
+              <div className="my-auto">
               {order.map((item, index) => (
                 <motion.a
                   key={item.route}
@@ -178,9 +187,10 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
                   />
                 </motion.a>
               ))}
+              </div>
             </nav>
 
-            <div className="flex items-center justify-between gap-4 border-t border-line px-6 py-5">
+            <div className="flex shrink-0 items-center justify-between gap-4 border-t border-line px-6 py-5">
               <LanguageSelector />
               <a
                 href="#/settings"

@@ -141,7 +141,7 @@ export function Memories() {
                   type="button"
                   onClick={() => setFilter(item.key)}
                   aria-pressed={activeFilter}
-                  className="chip min-h-11"
+                  className="chip"
                 >
                   {item.label}
                   <span className="chip-count tabular-nums">
@@ -168,25 +168,30 @@ export function Memories() {
               value={query}
               placeholder={t.memories.searchPlaceholder}
               onChange={(event) => setQuery(event.target.value)}
-              className="field py-2.5 pl-9 pr-3 text-sm"
+              className="field pl-9 pr-3 text-base sm:text-sm"
             />
           </div>
         </div>
       )}
 
       {loading ? (
-        <div className="mt-10 space-y-10" aria-hidden="true">
-          {[0, 1].map((row) => (
-            <div key={row} className="grid gap-6 md:grid-cols-2">
-              <div className="pending aspect-[4/3]" />
-              <div className="pending h-32" />
-            </div>
-          ))}
+        <div className="mt-10 space-y-10" aria-busy="true">
+          <span className="sr-only" role="status">
+            {t.common.loading}
+          </span>
+          <div aria-hidden="true" className="space-y-10">
+            {[0, 1].map((row) => (
+              <div key={row} className="grid gap-6 md:grid-cols-2">
+                <div className="pending aspect-[4/3]" />
+                <div className="pending h-32" />
+              </div>
+            ))}
+          </div>
         </div>
       ) : error ? (
-        <div className="mt-10 border border-line/80 bg-surface/30 p-6">
+        <div className="notice mt-10">
           <p className="text-[13px] text-muted-strong">{t.memories.loadError}</p>
-          <button type="button" onClick={() => void refresh()} className="btn-quiet mt-3">
+          <button type="button" onClick={() => void refresh()} className="btn-quiet min-h-11">
             {t.memories.retry}
           </button>
         </div>

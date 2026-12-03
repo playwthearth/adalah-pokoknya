@@ -57,6 +57,24 @@ export const roomChange = {
 /** A dialog's own panel: it rises into place, the page underneath holds still. */
 export const panelRise: Transition = { duration: DUR.room, ease: EASE_SOFT };
 
+/**
+ * The four entrances the almanac actually uses, so a dialog, a drawer, a toast
+ * and a room change all answer at the same tempo. Components name the beat
+ * rather than re-deriving a duration and curve each time.
+ */
+export const ENTRY = {
+  /** The app settling over the cover. */
+  app: { duration: DUR.page, ease: EASE_OUT },
+  /** A room changing, a sheet arriving. */
+  room: { duration: DUR.room, ease: EASE_OUT },
+  /** A panel rising into place. */
+  sheet: { duration: DUR.room, ease: EASE_SOFT },
+  /** A scrim, a dropdown, a toast: quick enough not to be waited on. */
+  quick: { duration: DUR.quick, ease: EASE_SOFT },
+  /** A card or row arriving a beat after its neighbours. */
+  item: { duration: DUR.base, ease: EASE_SOFT },
+} as const;
+
 /** Items arrive a beat apart; the delay is capped so a long list never crawls. */
 export function stagger(index: number, step = 0.045, ceiling = 0.36): number {
   return Math.min(ceiling, Math.max(0, index) * step);

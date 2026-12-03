@@ -260,6 +260,15 @@
   .chip:active {
     transform: translateY(1px);
   }
+  .chip:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+  }
+  .chip:disabled:hover {
+    border-color: var(--color-line);
+    background-color: transparent;
+    color: var(--color-navy);
+  }
   .chip[aria-pressed="true"],
   .chip[data-active="true"] {
     border-color: var(--color-ink);
@@ -291,6 +300,96 @@
       border-color var(--dur-quick) var(--ease-soft),
       background-color var(--dur-quick) var(--ease-soft),
       transform var(--dur-base) var(--ease-out-expo);
+  }
+
+  /* The same quiet sheet for every failed fetch, so an error reads alike in
+     every room: a hairline, the paper tone, and no alarm colour. */
+  .notice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+    border: 1px solid var(--color-line);
+    background-color: var(--color-surface);
+    padding: 0.75rem 1rem;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--color-muted-strong);
+  }
+
+  /* An overlay sheet on a phone: it measures the visual viewport (browser
+     chrome and an on-screen keyboard included) and scrolls its own body, so a
+     tall dialog never leaves its head or foot behind. */
+  .sheet-frame {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    overflow: hidden;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .sheet-scroll {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    /* A field focused near the end still lands clear of the keyboard. */
+    scroll-padding-block: 1rem 6rem;
+  }
+
+  /* The fixed running head sits below the notch; the page below it follows. */
+  .sticky-head {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .app-main {
+    padding-top: calc(4rem + env(safe-area-inset-top, 0px));
+  }
+
+  .read-progress {
+    top: calc(4rem + env(safe-area-inset-top, 0px));
+  }
+
+  .toast-stack {
+    top: calc(4.5rem + env(safe-area-inset-top, 0px));
+  }
+  @media (min-width: 640px) {
+    .toast-stack {
+      top: calc(5.25rem + env(safe-area-inset-top, 0px));
+    }
+  }
+
+  /* Hangs from the header, so its ceiling is the viewport, not its content:
+     the list inside scrolls rather than the panel leaving the screen. */
+  .toast-card {
+    padding-block: 0.75rem;
+  }
+
+  .toast-author {
+    display: block;
+  }
+
+  /* A landscape phone has no room for three signed cards: tighter rows keep
+     every dismiss control on screen. The signature stays in the panel. */
+  @media (max-height: 26rem) {
+    .toast-card {
+      padding-block: 0.5rem;
+    }
+
+    .toast-card .toast-author {
+      display: none;
+    }
+  }
+
+  .bell-panel {
+    top: calc(4.25rem + env(safe-area-inset-top, 0px));
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - 5.5rem - env(safe-area-inset-top, 0px));
   }
 
   .paper {
@@ -411,6 +510,8 @@
   .btn-quiet {
     display: inline-flex;
     align-items: center;
+    /* A quiet button is still a button: never a 15px sliver to aim at. */
+    min-height: 2rem;
     gap: 0.45rem;
     font-family: var(--font-sans);
     font-size: 0.78125rem;
@@ -424,6 +525,17 @@
   }
   .btn-quiet:hover {
     color: var(--color-ink);
+  }
+  .btn-quiet:active {
+    opacity: 0.7;
+  }
+  .btn-quiet:disabled {
+    cursor: not-allowed;
+    color: var(--color-muted-strong);
+    opacity: 0.55;
+  }
+  .btn-quiet:disabled:hover {
+    color: var(--color-muted-strong);
   }
 
   /* The two button weights the interface actually needs. */
@@ -504,6 +616,16 @@
   .btn-line:disabled {
     cursor: not-allowed;
     opacity: 0.45;
+  }
+  .btn-line:disabled:hover {
+    border-color: var(--color-line);
+    background-color: transparent;
+  }
+  .btn-solid:disabled,
+  .btn-line:disabled,
+  .btn-quiet:disabled,
+  .control:disabled {
+    transform: none;
   }
 
   /* The square instrument: transport buttons, icon controls, the editor's
@@ -634,7 +756,8 @@ input[type="range"].range {
   -webkit-appearance: none;
   appearance: none;
   width: 100%;
-  height: 16px;
+  /* The track is 2px; the box around it is the target, so it clears 24px. */
+  height: 1.5rem;
   background: transparent;
   cursor: pointer;
 }
@@ -680,6 +803,13 @@ input[type="range"].range:hover::-webkit-slider-thumb {
 input[type="range"].range:disabled {
   opacity: 0.4;
   cursor: not-allowed;
+}
+
+/* A thumb is not a cursor: the whole track answers a finger. */
+@media (pointer: coarse) {
+  input[type="range"].range {
+    height: 2.75rem;
+  }
 }
 
 /* Typing caret */
@@ -861,9 +991,12 @@ input[type="range"].range:disabled {
     border-color var(--dur-quick) var(--ease-soft),
     background-color var(--dur-quick) var(--ease-soft);
 }
-.hover-lift:hover {
-  transform: translateY(-2px);
-  border-color: var(--color-periwinkle);
+/* Only a cursor lifts a sheet: on a thumb `:hover` would leave it raised. */
+@media (hover: hover) and (pointer: fine) {
+  .hover-lift:hover {
+    transform: translateY(-2px);
+    border-color: var(--color-periwinkle);
+  }
 }
 .hover-lift:active {
   transform: translateY(0);
@@ -980,6 +1113,15 @@ input[type="range"].range:disabled {
   transform: scaleX(1);
   opacity: 1;
   background-color: var(--color-ember);
+}
+
+/* A thumb needs a 44px target; the hairline stays where the eye expects it. */
+@media (pointer: coarse) {
+  .nav-link::before {
+    content: "";
+    position: absolute;
+    inset: -0.75rem -0.6rem;
+  }
 }
 
 /* A sheet still being fetched: chalk, a hairline, and one slow wash of light

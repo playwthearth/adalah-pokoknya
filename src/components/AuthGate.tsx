@@ -25,6 +25,8 @@ function AuthShell({ children }: { children: ReactNode }) {
     <div className="relative flex min-h-[100svh] flex-col">
       <Ambient />
 
+      <div aria-hidden="true" className="h-[env(safe-area-inset-top)] shrink-0" />
+
       <header className="relative z-10 px-6 py-6 sm:px-10">
         <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4">
           <div>

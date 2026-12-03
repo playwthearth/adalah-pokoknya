@@ -14,7 +14,7 @@ export function LanguageSelector({ className = "", verbose = false }: LanguageSe
 
   return (
     <div
-      className={`relative inline-flex min-h-11 items-center gap-2 border border-line px-3 transition-colors hover:border-plum ${className}`}
+      className={`relative inline-flex min-h-11 items-center gap-2 border border-line px-3 transition-colors hover:border-plum has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ember ${className}`}
     >
       <Globe size={12} strokeWidth={1.5} aria-hidden="true" className="text-muted-strong" />
       <select
@@ -25,7 +25,7 @@ export function LanguageSelector({ className = "", verbose = false }: LanguageSe
           if (isLanguage(next)) setLanguage(next);
         }}
         aria-label={t.settings.languageTitle}
-        className="min-h-11 cursor-pointer appearance-none bg-transparent pr-5 text-[12px] font-medium text-navy"
+        className="min-h-11 min-w-11 cursor-pointer appearance-none bg-transparent pr-5 text-[12px] font-medium text-navy focus-visible:outline-none"
       >
         {languages.map((option) => (
           <option key={option.code} value={option.code}>

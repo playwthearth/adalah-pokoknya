@@ -21,6 +21,10 @@ export function Landing({ onEnter }: LandingProps) {
     <div className="relative flex min-h-[100svh] flex-col overflow-hidden">
       <Ambient />
 
+      {/* The cover reaches the edge on a notched phone; this keeps the head
+          below the status bar without shrinking the composition. */}
+      <div aria-hidden="true" className="h-[env(safe-area-inset-top)] shrink-0" />
+
       <header className="relative z-10 pt-7 sm:pt-9">
         <div className="mx-auto flex w-full max-w-6xl flex-wrap items-start justify-between gap-6 px-6 sm:px-10">
           <div>

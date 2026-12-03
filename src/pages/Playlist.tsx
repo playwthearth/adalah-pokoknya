@@ -3,6 +3,7 @@ import { Loader2, Pause, Play, Plus, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { EmptyState } from "../components/EmptyState";
 import { MusicPlayer } from "../components/MusicPlayer";
+import { PendingRows } from "../components/Pending";
 import { Reveal } from "../components/Reveal";
 import { SectionHeader } from "../components/SectionHeader";
 import { SongUpload } from "../components/SongUpload";
@@ -17,7 +18,7 @@ import { alternateIdentity } from "../utils/identity";
 export function Playlist() {
   const { t } = useLanguage();
   const { tracks, currentIndex, isPlaying, playTrack, toggle } = useMusicPlayer();
-  const { removeTrack } = useTracks();
+  const { removeTrack, loading } = useTracks();
   const [adding, setAdding] = useState(false);
   /** Two taps to remove an uploaded song: the first arms it, the second acts. */
   const [confirming, setConfirming] = useState<string | null>(null);
@@ -63,7 +64,9 @@ export function Playlist() {
       />
 
       <Reveal className="mt-9" immediate>
-        {tracks.length === 0 ? (
+        {loading ? (
+          <PendingRows rows={2} />
+        ) : tracks.length === 0 ? (
           <EmptyState
             title={t.playlist.empty}
             hint={t.playlist.emptyHint}
@@ -209,7 +212,7 @@ export function Playlist() {
         </ol>
 
         {error && (
-          <p role="alert" className="mt-3 text-[11px] text-ember">
+          <p role="alert" className="notice mt-3 text-[11px] text-ember">
             {error}
           </p>
         )}

@@ -15,7 +15,7 @@ export function ScrollProgress() {
     <motion.div
       aria-hidden="true"
       style={{ scaleX: reduceMotion ? scrollYProgress : scaleX }}
-      className="fixed inset-x-0 top-16 z-40 h-px origin-left bg-ember/70"
+      className="read-progress fixed inset-x-0 z-40 h-px origin-left bg-ember/70"
     />
   );
 }

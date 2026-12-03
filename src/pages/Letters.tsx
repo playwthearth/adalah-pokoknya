@@ -1,6 +1,7 @@
 import { Bookmark, Loader2, Plus, Search, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { EmptyState } from "../components/EmptyState";
+import { PendingRows } from "../components/Pending";
 import { EnvelopeIntro } from "../components/EnvelopeIntro";
 import { LetterCard } from "../components/LetterCard";
 import { LetterEditor } from "../components/LetterEditor";
@@ -244,7 +245,7 @@ export function Letters() {
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder={t.letters.searchPlaceholder}
-            className="field py-2.5 pl-9 pr-11 text-base sm:text-sm"
+            className="field pl-9 pr-11 text-base sm:text-sm"
           />
           {query.length > 0 && (
             <button
@@ -263,7 +264,7 @@ export function Letters() {
             type="button"
             onClick={() => setFavoritesOnly((current) => !current)}
             aria-pressed={favoritesOnly}
-            className="chip min-h-11"
+            className="chip"
           >
             <Bookmark
               size={12}
@@ -303,7 +304,7 @@ export function Letters() {
               type="button"
               onClick={() => setFilter(item.key)}
               aria-pressed={isActive}
-              className="chip min-h-9"
+              className="chip"
             >
               {item.label}
               <span className="chip-count tabular-nums">
@@ -322,7 +323,7 @@ export function Letters() {
           <button
             type="button"
             onClick={resetAll}
-            className="text-[12px] text-muted-strong underline decoration-line underline-offset-4 transition-colors hover:text-ink"
+            className="inline-flex min-h-11 items-center text-[12px] text-muted-strong underline decoration-line underline-offset-4 transition-colors hover:text-ink"
           >
             {t.letters.searchClear}
           </button>
@@ -332,13 +333,13 @@ export function Letters() {
       {error && (
         <div
           role="alert"
-          className="mt-6 flex flex-wrap items-center justify-between gap-3 border border-line/80 bg-surface/40 px-4 py-3"
+          className="notice mt-6"
         >
           <p className="text-[12px] text-muted-strong">{t.letters.loadError}</p>
           <button
             type="button"
             onClick={() => void refresh()}
-            className="inline-flex min-h-9 items-center gap-2 text-[12px] text-navy underline decoration-line underline-offset-4 hover:text-ink"
+            className="inline-flex min-h-11 items-center gap-2 text-[12px] text-navy underline decoration-line underline-offset-4 hover:text-ink"
           >
             <Loader2 size={11} strokeWidth={1.5} aria-hidden="true" />
             {t.letters.retry}
@@ -353,21 +354,25 @@ export function Letters() {
       )}
 
       {loading ? (
-        <div className="mt-8 space-y-3" aria-hidden="true">
-          {[0, 1, 2].map((row) => (
-            <div key={row} className="pending h-32" />
-          ))}
-        </div>
+        <PendingRows className="mt-8" />
       ) : favorites.loading && favoritesOnly ? (
         // The bookmarks are still being read: an empty shelf here would be a lie.
-        <div className="mt-8 space-y-3" aria-busy="true" aria-live="polite">
-          {[0, 1].map((row) => (
-            <div key={row} className="pending h-32" />
-          ))}
-        </div>
+        <PendingRows rows={2} className="mt-8" />
       ) : visible.length === 0 ? (
         <div className="mt-8">
-          {narrowed ? (
+          {/* Bookmarks alone are their own shelf, not a search that missed:
+              asking to show every letter is the way out of it. */}
+          {favoritesOnly && !searching && filter === "all" ? (
+            <EmptyState
+              title={t.letters.noFavorites}
+              hint={t.letters.noFavoritesHint}
+              action={
+                <button type="button" onClick={resetAll} className="btn-line">
+                  {t.letters.searchClear}
+                </button>
+              }
+            />
+          ) : narrowed ? (
             <EmptyState
               title={t.letters.searchEmpty}
               hint={t.letters.searchEmptyHint}
@@ -381,8 +386,6 @@ export function Letters() {
                 </button>
               }
             />
-          ) : favoritesOnly ? (
-            <EmptyState title={t.letters.noFavorites} hint={t.letters.noFavoritesHint} />
           ) : (
             <EmptyState title={t.letters.empty} hint={t.letters.emptyHint} />
           )}

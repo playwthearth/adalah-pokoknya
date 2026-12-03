@@ -74,7 +74,7 @@ export function MiniPlayer({ onOpenPlaylist }: MiniPlayerProps) {
           type="button"
           onClick={onOpenPlaylist}
           aria-label={t.playlist.openPlayer}
-          className="hidden shrink-0 items-center gap-2 border border-line/80 px-3.5 py-2.5 text-muted-strong transition-colors hover:border-navy/30 hover:text-ink sm:inline-flex"
+          className="hidden min-h-11 shrink-0 items-center gap-2 border border-line/80 px-3.5 py-2.5 text-muted-strong transition-colors hover:border-navy/30 hover:text-ink sm:inline-flex"
         >
           <ListMusic size={13} strokeWidth={1.5} aria-hidden="true" />
           <span className="label tracking-[0.18em]">{t.nav.playlist}</span>

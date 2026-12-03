@@ -18,7 +18,7 @@ import { TracksProvider } from "./hooks/useTracks";
 import { NotesProvider } from "./hooks/useNotes";
 import { NotificationsProvider } from "./hooks/useNotifications";
 import { SettingsProvider } from "./hooks/useSettings";
-import { DUR, EASE_OUT, roomChange } from "./lib/motion";
+import { ENTRY, roomChange } from "./lib/motion";
 import { recoveryLink } from "./lib/supabase";
 import { Dashboard } from "./pages/Dashboard";
 import { Landing } from "./pages/Landing";
@@ -108,7 +108,7 @@ function Experience() {
     <motion.div
       initial={reduceMotion ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: reduceMotion ? 0 : DUR.page, ease: EASE_OUT }}
+      transition={reduceMotion ? { duration: 0 } : ENTRY.app}
       className="relative flex min-h-[100svh] flex-col"
     >
       <a
@@ -134,7 +134,7 @@ function Experience() {
                 <Navbar route={route} onNavigate={navigate} />
                 <NotificationToasts onNavigate={navigate} />
 
-                <main id="main" tabIndex={-1} className="flex-1 pt-16 outline-none">
+                <main id="main" tabIndex={-1} className="app-main flex-1 outline-none">
                   <motion.div
                     key={route}
                     initial={reduceMotion ? false : roomChange.initial}

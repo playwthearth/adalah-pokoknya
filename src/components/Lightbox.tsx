@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import { useLanguage } from "../hooks/useLanguage";
-import { DUR, EASE_SOFT } from "../lib/motion";
+import { ENTRY } from "../lib/motion";
 import type { Memory } from "../types";
 import { formatDate } from "../utils/format";
 
@@ -51,7 +51,7 @@ export function Lightbox({ memories, index, onClose, onChange }: LightboxProps) 
       {open && memory && (
         <motion.div
           ref={panelRef}
-          className="fixed inset-0 z-[90] flex flex-col bg-mist"
+          className="sheet-frame z-[90] bg-mist"
           role="dialog"
           aria-modal="true"
           aria-labelledby="lightbox-title"
@@ -59,9 +59,9 @@ export function Lightbox({ memories, index, onClose, onChange }: LightboxProps) 
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: reduceMotion ? 0 : DUR.base }}
+          transition={{ duration: reduceMotion ? 0 : ENTRY.item.duration, ease: ENTRY.item.ease }}
         >
-          <div className="flex items-center justify-between border-b border-line/70 px-5 py-3 sm:px-8 sm:py-4">
+          <div className="flex shrink-0 items-center justify-between border-b border-line/70 px-5 py-3 sm:px-8 sm:py-4">
             <p className="label">
               {String((index ?? 0) + 1).padStart(2, "0")} /{" "}
               {String(memories.length).padStart(2, "0")}
@@ -76,12 +76,13 @@ export function Lightbox({ memories, index, onClose, onChange }: LightboxProps) 
             </button>
           </div>
 
-          <div className="flex flex-1 flex-col items-center gap-6 overflow-y-auto px-5 py-6 sm:justify-center sm:gap-8 sm:py-8 lg:flex-row lg:items-center lg:gap-14 lg:px-14">
+          <div className="sheet-scroll flex flex-col px-5 py-6 sm:px-8 sm:py-8 lg:px-14">
+            <div className="m-auto flex w-full flex-col items-center gap-6 lg:flex-row lg:items-center lg:gap-14">
             <motion.figure
               key={memory.id}
               initial={reduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.985 }}
               animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: reduceMotion ? 0 : DUR.room, ease: EASE_SOFT }}
+              transition={{ duration: reduceMotion ? 0 : ENTRY.sheet.duration, ease: ENTRY.sheet.ease }}
               className="m-0 w-full max-w-3xl shrink"
             >
               {memory.image && (
@@ -130,6 +131,7 @@ export function Lightbox({ memories, index, onClose, onChange }: LightboxProps) 
                   {t.memories.badge}
                 </span>
               </div>
+            </div>
             </div>
           </div>
         </motion.div>

@@ -4,6 +4,7 @@ import type { Route } from "../hooks/useHashRoute";
 import { useLanguage } from "../hooks/useLanguage";
 import { useNotifications, type NotificationItem } from "../hooks/useNotifications";
 import { relativeTime } from "../utils/format";
+import { EmptyState } from "./EmptyState";
 
 interface NotificationBellProps {
   onNavigate: (route: Route) => void;
@@ -89,7 +90,7 @@ export function NotificationBell({ onNavigate }: NotificationBellProps) {
           id="notification-panel"
           role="region"
           aria-label={t.notifications.label}
-          className="fixed inset-x-2 top-[4.25rem] z-60 border border-line/80 bg-mist shadow-panel sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-[20rem]"
+          className="bell-panel fixed inset-x-2 z-60 border border-line/80 bg-mist shadow-panel sm:absolute sm:inset-x-auto sm:right-0 sm:top-12 sm:w-[20rem]"
         >
           <div className="flex items-center justify-between gap-3 border-b border-line/70 px-4 py-3">
             <span className="label">{t.notifications.label}</span>
@@ -102,7 +103,7 @@ export function NotificationBell({ onNavigate }: NotificationBellProps) {
                     markSeen("memories");
                     markSeen("letters");
                   }}
-                  className="btn-quiet min-h-9 px-1 text-[9px]"
+                  className="btn-quiet min-h-11 px-1 text-[9px]"
                 >
                   <CheckCheck size={12} strokeWidth={1.5} aria-hidden="true" />
                   {t.notifications.markAll}
@@ -112,7 +113,7 @@ export function NotificationBell({ onNavigate }: NotificationBellProps) {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label={t.notifications.close}
-                className="inline-flex h-9 w-9 items-center justify-center text-muted-strong transition-colors hover:text-ink"
+                className="inline-flex h-11 w-11 items-center justify-center text-muted-strong transition-colors hover:text-ink"
               >
                 <X size={14} strokeWidth={1.5} aria-hidden="true" />
               </button>
@@ -120,14 +121,11 @@ export function NotificationBell({ onNavigate }: NotificationBellProps) {
           </div>
 
           {items.length === 0 ? (
-            <div className="px-4 py-6">
-              <p className="font-serif text-[15px] text-navy">{t.notifications.empty}</p>
-              <p className="caption mt-1 text-[14px] text-muted-strong">
-                {t.notifications.emptyHint}
-              </p>
+            <div className="px-4 py-5">
+              <EmptyState compact title={t.notifications.empty} hint={t.notifications.emptyHint} />
             </div>
           ) : (
-            <ul className="max-h-[60vh] overflow-y-auto">
+            <ul className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
               {items.map((item) => (
                 <li key={item.id} className="border-b border-line/50 last:border-b-0">
                   <a

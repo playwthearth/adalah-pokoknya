@@ -212,7 +212,14 @@ export function Settings() {
             <div>
               <ul className="divide-y divide-line/60 border-y border-line/60">
                 {members === null && !memberError && (
-                  <li className="py-3 text-[12px] text-muted-strong">{t.common.loading}…</li>
+                  <li className="py-2.5" aria-hidden="true">
+                    <div className="pending h-9" />
+                  </li>
+                )}
+                {members === null && !memberError && (
+                  <li className="sr-only" role="status">
+                    {t.common.loading}
+                  </li>
                 )}
                 {members === null && memberError && (
                   <li className="py-3 text-[12px] text-muted-strong">—</li>

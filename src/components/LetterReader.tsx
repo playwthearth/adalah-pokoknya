@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import { dictionaries } from "../i18n";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import { useLanguage } from "../hooks/useLanguage";
-import { DUR, panelRise } from "../lib/motion";
+import { ENTRY, panelRise } from "../lib/motion";
 import type { Letter } from "../types";
 import { formatDate, formatShortDate } from "../utils/format";
 import { letterIdentity } from "../utils/identity";
@@ -162,7 +162,7 @@ export function LetterReader({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: reduceMotion ? 0 : DUR.quick }}
+      transition={{ duration: reduceMotion ? 0 : ENTRY.quick.duration }}
     >
       <div className="absolute inset-0 bg-scrim/55 backdrop-blur-[3px]" onClick={onClose} aria-hidden="true" />
 
@@ -176,7 +176,7 @@ export function LetterReader({
         animate={{ opacity: 1, y: 0 }}
         exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
         transition={reduceMotion ? { duration: 0 } : panelRise}
-        className={`identity ${tone} id-sheet relative flex h-[100dvh] w-full flex-col outline-none sm:h-auto sm:max-h-[92dvh] sm:max-w-3xl sm:border sm:shadow-panel`}
+        className={`identity ${tone} id-sheet relative flex h-[100dvh] max-h-[100dvh] w-full flex-col pt-[env(safe-area-inset-top,0px)] outline-none sm:h-auto sm:max-h-[92dvh] sm:max-w-3xl sm:border sm:shadow-panel`}
       >
         <div
           role="progressbar"
@@ -204,7 +204,7 @@ export function LetterReader({
         <div
           ref={scrollRef}
           onScroll={trackProgress}
-          className="relative flex-1 overflow-y-auto overscroll-contain"
+          className="sheet-scroll relative"
         >
           <article className="relative px-6 pb-12 pt-14 sm:px-12 sm:pb-16 sm:pt-16">
             <span
@@ -290,7 +290,7 @@ export function LetterReader({
                   </figure>
                 )}
 
-                <div className="mt-8 max-w-[62ch] space-y-4">
+                <div className="mt-8 max-w-[62ch] space-y-5 sm:space-y-6">
                   {paragraphs.map((paragraph, index) => (
                     <p
                       key={index}

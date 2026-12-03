@@ -395,13 +395,13 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
       role="dialog"
       aria-modal="true"
       aria-label={editing ? t.letters.editTitle : t.letters.addTitle}
-      className="fixed inset-0 z-[88] overflow-y-auto overscroll-contain bg-scrim/60 outline-none sm:flex sm:items-start sm:justify-center sm:p-8 sm:backdrop-blur-sm"
+      className="sheet-frame z-[88] bg-scrim/60 outline-none sm:px-8 sm:py-6 sm:backdrop-blur-sm"
     >
       <form
         onSubmit={submit}
-        className="flex min-h-[100dvh] w-full flex-col bg-mist sm:min-h-0 sm:max-w-4xl sm:border sm:border-line sm:shadow-panel"
+        className="flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-mist sm:mx-auto sm:max-h-full sm:max-w-4xl sm:flex-none sm:border sm:border-line sm:shadow-panel"
       >
-        <header className="flex items-start justify-between gap-4 border-b border-line/70 px-5 py-4 sm:border-0 sm:p-8 sm:pb-0">
+        <header className="flex shrink-0 items-start justify-between gap-4 border-b border-line/70 px-5 py-4 sm:border-0 sm:p-8 sm:pb-0">
           <p className="label pt-2">{editing ? t.letters.editTitle : t.letters.addTitle}</p>
           <button
             type="button"
@@ -413,7 +413,7 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
           </button>
         </header>
 
-        <div className="flex-1 px-5 py-5 sm:px-8 sm:py-6">
+        <div className="sheet-scroll px-5 py-5 sm:px-8 sm:py-6">
           <p className="label text-[9px] normal-case tracking-[0.08em]">
             {editing ? t.letters.editHint : t.letters.addHint}
           </p>
@@ -467,7 +467,7 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
                           type="button"
                           onClick={() => setCategory(option)}
                           aria-pressed={active}
-                          className="chip min-h-11"
+                          className="chip"
                         >
                           {t.letters.categories[option]}
                         </button>
@@ -815,12 +815,12 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
         </div>
 
         {error && (
-          <p role="alert" className="px-5 pb-2 text-[11px] leading-relaxed text-ember sm:px-8">
+          <p role="alert" className="shrink-0 px-5 pb-2 text-[11px] leading-relaxed text-ember sm:px-8">
             {error}
           </p>
         )}
 
-        <footer className="sticky bottom-0 flex flex-wrap items-center gap-3 border-t border-line/70 bg-mist/95 px-5 py-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] backdrop-blur sm:static sm:border-0 sm:bg-transparent sm:px-8 sm:py-6 sm:pb-8">
+        <footer className="flex shrink-0 flex-wrap items-center gap-3 border-t border-line/70 bg-mist/95 px-5 py-3 backdrop-blur sm:border-0 sm:bg-transparent sm:px-8 sm:py-6 sm:pb-8">
           <button
             type="submit"
             disabled={busy || preparing || !title.trim() || !body.trim() || !date}

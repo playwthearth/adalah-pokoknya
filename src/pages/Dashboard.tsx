@@ -2,6 +2,7 @@ import { ArrowUpRight, Images, Mail, Music2, SlidersHorizontal } from "lucide-re
 import { useMemo, type ComponentType } from "react";
 import { Clock } from "../components/Clock";
 import { EmptyState } from "../components/EmptyState";
+import { PendingRows } from "../components/Pending";
 import { site } from "../data/site";
 import { useAuth } from "../hooks/useAuth";
 import type { Route } from "../hooks/useHashRoute";
@@ -405,13 +406,9 @@ export function Dashboard({ onNavigate }: DashboardProps) {
         </div>
 
         {notesLoading ? (
-          <div className="mt-4 space-y-3" aria-hidden="true">
-            {[0, 1, 2].map((row) => (
-              <div key={row} className="pending h-16" />
-            ))}
-          </div>
+          <PendingRows rows={3} height="row" className="mt-4" />
         ) : notesError ? (
-          <p className="mt-4 text-[13px] text-muted-strong">{t.notes.loadError}</p>
+          <p className="notice mt-4">{t.notes.loadError}</p>
         ) : notes.length === 0 ? (
           <div className="mt-4">
             <EmptyState

@@ -4,7 +4,7 @@ import type { Route } from "../hooks/useHashRoute";
 import { useLanguage } from "../hooks/useLanguage";
 import type { NotificationKind } from "../hooks/useNotifications";
 import { useNotifications } from "../hooks/useNotifications";
-import { DUR, EASE_SOFT } from "../lib/motion";
+import { ENTRY } from "../lib/motion";
 import { relativeTime } from "../utils/format";
 
 interface NotificationToastsProps {
@@ -23,11 +23,13 @@ export function NotificationToasts({ onNavigate }: NotificationToastsProps) {
     onNavigate(kind);
   };
 
+  // Below the header's z-50: an arrival must never paint over the bell panel,
+  // which hangs from that same header.
   return (
     <div
       aria-live="polite"
       aria-atomic="false"
-      className="pointer-events-none fixed inset-x-3 top-[4.5rem] z-[86] flex flex-col gap-2 sm:inset-x-auto sm:right-6 sm:top-[5.25rem] sm:w-[23rem]"
+      className="toast-stack pointer-events-none fixed inset-x-3 z-[45] flex flex-col gap-2 sm:inset-x-auto sm:right-6 sm:w-[23rem]"
     >
       <AnimatePresence initial={false}>
         {toasts.map((toast) => (
@@ -37,8 +39,8 @@ export function NotificationToasts({ onNavigate }: NotificationToastsProps) {
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: reduceMotion ? 0 : DUR.base, ease: EASE_SOFT }}
-            className="pointer-events-auto flex items-start gap-3 border border-l-2 border-line/80 border-l-plum/70 bg-mist px-3.5 py-3 shadow-sheet"
+            transition={{ duration: reduceMotion ? 0 : ENTRY.item.duration, ease: ENTRY.item.ease }}
+            className="toast-card pointer-events-auto flex items-start gap-3 border border-l-2 border-line/80 border-l-plum/70 bg-mist px-3.5 shadow-sheet"
           >
             <span className="mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center border border-line/70 bg-lavender/30 text-navy">
               {toast.kind === "notes" ? (
@@ -70,7 +72,7 @@ export function NotificationToasts({ onNavigate }: NotificationToastsProps) {
                 {toast.text || t.notifications.untitled}
               </span>
               {toast.author && (
-                <span className="caption mt-0.5 block truncate text-[13px] text-muted-strong">
+                <span className="toast-author caption mt-0.5 truncate text-[13px] text-muted-strong">
                   {toast.author}
                 </span>
               )}
@@ -80,7 +82,7 @@ export function NotificationToasts({ onNavigate }: NotificationToastsProps) {
               type="button"
               onClick={() => dismissToast(toast.id)}
               aria-label={t.notifications.close}
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center text-muted-strong transition-colors hover:text-ink"
+              className="relative inline-flex h-8 w-8 shrink-0 items-center justify-center text-muted-strong transition-colors after:absolute after:-inset-1.5 after:content-[''] hover:text-ink"
             >
               <X size={13} strokeWidth={1.5} aria-hidden="true" />
             </button>
