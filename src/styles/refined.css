@@ -1,31 +1,71 @@
 /* ═══════════════════════════════════════════════════════════════════════════
    Refined tokens, entrance/exit grammar, shared surfaces, and one coherent
    state language across buttons / fields / controls / chips / sheets / reader.
-   ═══════════════════════════════════════════════════════════════════════════
 
-   This sheet extends the existing @theme and @layer blocks rather than
-   replacing them. The original theme block is left further up in globals.css
-   so every old bg-mist / text-navy utility still resolves; what follows adds:
+   IMPORTANT — THIS IS A NON-PRODUCTION DRAFT.
 
-   1. A few new semantic tokens the refined UI spends (chalk, plum-soft, sky-soft,
-      ember-soft, hair-strong, ink-soft, and a warmer paper tint).
-   2. Shared entrance/exit keyframes (rise-in, fade-in, settle) so modals, drawer,
-      toasts, reader and cards answer at the same tempo and leave no orphaned
-      transform behind.
-   3. Shared surface grammar so every sheet/modal/reader/editor sings from one
-      definition instead of four slightly different ones.
-   4. A single state language for btn-quiet/solid/line, fields, controls, chips,
-      nav-links, toasts, bell, and the reader, with coherent hover/focus/active/
-      disabled/loading/empty/error states.
-   5. Responsive and touch finishing wired into the existing compact guards.
-   6. Empty/loading/error finishing that treats missing assets and empty rooms as
-      content gaps, not bugs.
-════════════════════════════════════════════════════════════════════════════ */
+   The app does not load this file. The live stylesheet is `src/styles/globals.css`,
+   imported once in `src/main.tsx` and what shapes the production site. This draft
+   exists alongside it as a parallel design-system exploration: a place to try
+   refinements as one coherent layer before any of them are folded into the live
+   token sheet.
+
+   It does NOT import `globals.css`, and it defines several semantic addresses that
+   also exist in `globals.css` (`.btn-quiet`, `.btn-solid`, `.btn-line`, `.field`,
+   `.control`, `.chip`, `.nav-link`, `.toast-card`, `.bell-panel`, `.notice`,
+   `.pending`, `.identity.id-subaru/.id-saku/.id-shared`, `.settle`, `.rule-draw`,
+   plus several keyframes). Where a name appears in both files, the production
+   meaning is the one in `globals.css`. This draft is not authoritative.
+
+   Relationship to the live sheet:
+   - Draft-only: the `@theme` block near the top of this file, the `.reader-sheet`
+     family, the draft’s own typography finishing tokens (`.clock-lg`, `.label-fine`,
+     etc.), and `.btn-loading`. These are not in the live sheet unless that sheet is
+     later changed. The `.sheet` / `.sheet-header` / `.sheet-body` chrome below was
+     removed this pass; it was a duplicate of the live sheet chrome and is no longer
+     maintained here.
+   - Intended to mirror the live sheet; not yet verified line-by-line: the
+     button/field/control/chip/nav/toast/bell/reader state language and the shared
+     entrance/exit grammar. They are written with the aim of agreeing with the live
+     sheet, not to override it. After this pass, `.sheet` / `.sheet-header` /
+     `.sheet-body` are no longer part of that intended mirror because they were
+     reconciled to globals.css and removed as duplicates.
+   - Intentionally different where noted: the draft’s `@theme` block adds draft
+     tokens (for example `--color-plum-soft`, `--color-sky-soft`, `--color-chalk`)
+     that the live sheet may or may not eventually adopt; do not assume they are
+     in production.
+
+   Before any part of this file is folded into the live pipeline, reconcile it
+   against `globals.css` line-by-line so the duplicated addresses stop diverging
+   silently.
+
+   At-a-glance: which definitions are draft-only vs which mirror the live sheet.
+   - Draft-only (do not assume these are in production): the `@theme` block in
+     this file, the `.reader-sheet` family, `.btn-loading`, and the draft typography
+     finishing tokens (`.clock-lg`, `.label-fine`, and the rest of that tail). The
+     `.sheet` / `.sheet-header` / `.sheet-body` chrome is no longer listed here
+     because it was removed as a duplicate of the live sheet chrome.
+   - Intended to mirror the live sheet; not yet verified line-by-line: `.btn-quiet`,
+     `.btn-solid`, `.btn-line`, `.field`, `.control`, `.chip`, `.nav-link`,
+     `.toast-card`, `.bell-panel`, `.notice`, `.pending`, `.empty-surface`,
+     `.identity.id-subaru`, `.identity.id-saku`, `.identity.id-shared`, and the
+     shared entrance/exit grammar (`.rise-in`, `.fade-in`, `.settle`, `.rule-draw`).
+   - Duplicated in both files as both a class and a keyframe (production meaning is
+     the globals.css version unless a comment here says otherwise): `.settle` and
+     `.rule-draw` as classes, plus the `rise-in`, `fade-in`, `settle`, and
+     `rule-draw` keyframes. The `caret-blink`, `signal`, `equalizer`, `vinyl-spin`,
+     `bloom-in`, `ticker`, `ember-breathe`, `pulse-ring`, and `orbit` families are
+     defined only in `globals.css` and are not mirrored here.
+
+   If a line below looks like it could silently disagree with `globals.css`,
+   treat it as a draft candidate until reconciled.
+   ═══════════════════════════════════════════════════════════════════════════ */
 
 @theme {
   /* ═══ Fine-tuning tokens ═══════════════════════════════════════════════
-     These keep the existing identity intact and just add polish tokens the
-     refined layers can spend. They do not rename anything the app already uses. */
+     Draft tokens. These add polish tokens the refined layer can spend. They do
+     not rename anything the app already uses, and they are not part of the live
+     sheet unless that sheet is later changed. */
   --color-chalk: #fbfcfa;        /* a slightly warmer sheet for focused chrome */
   --color-plum-soft: #7a8a82;    /* softer plum for secondary rails and tints */
   --color-sky-soft: #6f8a80;     /* softer sky for secondary cool marks */
@@ -39,13 +79,12 @@
   --color-read-sub: var(--color-navy);
 
   /* ═══ Shared surface grammar ═══════════════════════════════════════════
-     One definition of the sheet the reader, editors, modal, drawer, toasts and
-     player all spend, so a panel looks like a panel in every room. */
-  --sheet-border: 1px solid var(--color-hair-strong);
-  --sheet-bg: var(--color-chalk);
-  --sheet-radius: var(--radius-panel);
-  --sheet-shadow: var(--shadow-panel);
-  --sheet-sheet-shadow: var(--shadow-sheet);
+     Draft surface tokens for the `.reader-sheet` chrome this file still defines.
+     They are not in the live sheet unless that sheet is later changed. */
+  --reader-border: 1px solid var(--color-hair-strong);
+  --reader-bg: var(--color-chalk);
+  --reader-rail: var(--color-plum-soft);
+  --reader-signoff: var(--color-plum);
 
   /* ═══ Hover / press surfaces ═══════════════════════════════════════════ */
   --hover-surface: var(--color-paper-tint);
@@ -55,7 +94,12 @@
 /* ═══ Entrance / exit grammar ═════════════════════════════════════════════
    Every sheet in this app answers the same way to being shown and hidden, and
    every entrance ends in its visible state so reduced-motion can show the end
-   state without leaving anything invisible or displaced. */
+   state without leaving anything invisible or displaced. These duplicates of
+   globals.css (`rise-in`, `fade-in`, `settle`, `rule-draw`) were not removed this
+   pass: globals.css defines `.settle` / `.rule-draw` as classes that point at its
+   own `settle-in` / `rule-draw` keyframes, while this draft defines separate
+   `rise-in` / `fade-in` / `settle` / `rule-draw` keyframes. They are listed as
+   duplicated in the header until their meaning is reconciled line-by-line. */
 
 @keyframes rise-in {
   from {
@@ -115,36 +159,12 @@
   }
 }
 
-/* ═══ Shared sheet chrome ═════════════════════════════════════════════════
-   This is the definition the reader, editors, modal, drawer, toasts and player
-   should all converge on. Existing per-sheet classes are left in place so the
-   app does not regress while the layers are migrated; new work spends these. */
-
-.sheet {
-  position: relative;
-  background-color: var(--sheet-bg);
-  border: var(--sheet-border);
-  border-radius: var(--sheet-radius);
-  box-shadow: var(--sheet-shadow);
-}
-
-.sheet-header {
-  flex-shrink: 0;
-}
-
-.sheet-body {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scroll-padding-block: 1rem 6rem;
-}
-
 /* ═══ Button state language ═══════════════════════════════════════════════
    btn-quiet, btn-solid and btn-line now share one state language: a calm
    hover, a small press, a clear disabled, and one focus ring that matches the
    app's single focus gesture. Solid buttons keep their ink edge; quiet buttons
-   keep their paper face; line buttons keep their hairline. */
+   keep their paper face; line buttons keep their hairline. This is an intended
+   mirror of the live sheet; not yet verified line-by-line. */
 
 .btn-quiet {
   --btn-quiet-border: 1px solid var(--color-line);
@@ -300,6 +320,7 @@
 
 /* Buttons, controls and chips keep the same gesture; the ring sits just outside
    the hairline so the active edge is still what the eye expects. */
+
 .btn-quiet:focus-visible,
 .btn-solid:focus-visible,
 .btn-line:focus-visible,
@@ -320,7 +341,8 @@
 
 /* ═══ Field language ═══════════════════════════════════════════════════════
    A ruled sheet the reader types into. Its focus edge is the same ink as a button
-   border, only slightly softer, so it reads as chosen rather than alarmed. */
+   border, only slightly softer, so it reads as chosen rather than alarmed.
+   Intended mirror of the live sheet; not yet verified line-by-line. */
 
 .field {
   --field-border: 1px solid var(--color-line);
@@ -351,7 +373,8 @@
 
 /* ═══ Control language ═════════════════════════════════════════════════════
    The square instrument: transport, icon controls, small toggles. 44px of touch,
-   a hairline edge, the same press as a button. */
+   a hairline edge, the same press as a button. Intended mirror of the live sheet;
+   not yet verified line-by-line. */
 
 .control {
   --control-border: 1px solid var(--color-line);
@@ -424,7 +447,8 @@
 
 /* ═══ Chip language ════════════════════════════════════════════════════════
    A quiet ruled toggle. Active state is ink on paper, never a brand color, so
-   the two voices and the neutral shell all state the same way. */
+   the two voices and the neutral shell all state the same way. Intended mirror of
+   the live sheet; not yet verified line-by-line. */
 
 .chip {
   --chip-border: 1px solid var(--color-line);
@@ -481,7 +505,8 @@
 
 /* ═══ Nav link language ════════════════════════════════════════════════════
    One hairline below the link, drawn left-to-right on hover and filled with ink
-   on the active room. The active room uses one oxide mark, not colour alone. */
+   on the active room. The active room uses one oxide mark, not colour alone.
+   Intended mirror of the live sheet; not yet verified line-by-line. */
 
 .nav-link {
   --nav-color: var(--color-navy);
@@ -503,7 +528,8 @@
 
 /* ═══ Toast language ═══════════════════════════════════════════════════════
    A compact arrival: paper ground, hairline, a left accent that is plum-soft
-   rather than alarm color, and one dismiss control that keeps its 44px target. */
+   rather than alarm color, and one dismiss control that keeps its 44px target.
+   Intended mirror of the live sheet; not yet verified line-by-line. */
 
 .toast-card {
   --toast-border: 1px solid var(--color-hair-strong);
@@ -520,7 +546,8 @@
 
 /* ═══ Notification bell language ══════════════════════════════════════════
    The bell is a control first, a panel second. Its open state is a calmer border
-   and ink, not an alarm color. The panel inside uses the same surface grammar. */
+   and ink, not an alarm color. The panel inside uses the same surface grammar.
+   Intended mirror of the live sheet; not yet verified line-by-line. */
 
 .bell-panel {
   --bell-border: 1px solid var(--color-hair-strong);
@@ -542,7 +569,8 @@
 
 /* ═══ Reader language ══════════════════════════════════════════════════════
    The letter reader is a sheet first, a dialog second. Its scroll area, footer,
-   and signing all use the same calm ink without drifting into brand color. */
+   and signing all use the same calm ink without drifting into brand color. This
+   is draft-only: the live sheet does not define `.reader-sheet` yet. */
 
 .reader-sheet {
   --reader-border: 1px solid var(--color-hair-strong);
@@ -566,7 +594,8 @@
    These are content-gap states, not component bugs. An empty room keeps its
    calm surface and one oxide hairline; a loading surface keeps its chalk blocks
    and slow sweep of light; an error message keeps its paper ground and uses
-   oxide only for the one thing that actually needs to be noticed. */
+   oxide only for the one thing that actually needs to be noticed. Intended mirror
+   of the live sheet; not yet verified line-by-line. */
 
 .empty-surface {
   --empty-border: 1px solid var(--color-hair-strong);
@@ -632,7 +661,8 @@
 
 /* ═══ Typography finishing ═════════════════════════════════════════════════
    Clock, labels, serial, captions, dateline, letter body, and the reader's
-   signing all settle into the same calm voice without adding new type scales. */
+   signing all settle into the same calm voice without adding new type scales.
+   These are draft-only typography finishing tokens. */
 
 .clock-lg {
   font-size: 3.25rem;
@@ -682,7 +712,8 @@
    The two voices still read distinctly but harmoniously. Subaru is warm and
    restrained; Saku is calm and cool; the shared voice is the neutral paper
    between them. This is not a new palette — it is the existing identity tuned
-   so the accents are soft enough to sit beside each other. */
+   so the accents are soft enough to sit beside each other. Intended mirror of the
+   live sheet; not yet verified line-by-line. */
 
 .identity.id-subaru {
   --id-accent: var(--color-ember-soft);
