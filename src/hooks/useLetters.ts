@@ -1,19 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { readDecor } from "../data/letterDecor";
+import { PHOTO_BUCKET, photos } from "../lib/privatePhotos";
 import { supabase } from "../lib/supabase";
 import type { Language, Letter, LetterCategory, LetterDecor, Localized } from "../types";
-import { photoExtension } from "../utils/image";
 import { useAuth } from "./useAuth";
 
 /** Letters written in the app, on top of `src/data/letters.ts`; shared by both members. */
 const POLL_MS = 60000;
-
-/** Same private bucket as the archive; each upload lands in its writer's folder. */
-const BUCKET = "memories";
-const SIGNED_URL_TTL = 60 * 60 * 2;
-
-/** Re-sign a photo well before its two-hour link lapses. */
-const SIGN_REFRESH_MS = 90 * 60 * 1000;
 
 export interface LetterDraft {
   title: string;
@@ -61,9 +54,6 @@ interface LetterRow {
 const COLUMNS =
   "id, title, body, category, letter_date, sealed_until, language, image_path, decor, created_by";
 
-/** Signed links, so polling cannot make the same photo download again. */
-type SignedCache = Map<string, { url: string; expires: number }>;
-
 function inEveryLanguage(text: string): Localized {
   return { en: text, id: text, ja: text };
 }
@@ -85,34 +75,10 @@ function toLetter(row: LetterRow, image: string | null): Letter {
   };
 }
 
-/** Turns rows into letters, signing the private photo links. */
-async function withPhotos(
-  client: NonNullable<typeof supabase>,
-  rows: LetterRow[],
-  cache: SignedCache,
-): Promise<Letter[]> {
-  const paths = [...new Set(rows.flatMap((row) => (row.image_path ? [row.image_path] : [])))];
-
-  const now = Date.now();
-
-  const stale = paths.filter((path) => {
-    const hit = cache.get(path);
-
-    return !hit || hit.expires <= now;
-  });
-
-  if (stale.length > 0) {
-    const { data } = await client.storage.from(BUCKET).createSignedUrls(stale, SIGNED_URL_TTL);
-
-    for (const item of data ?? []) {
-      if (item.path && item.signedUrl) {
-        cache.set(item.path, { url: item.signedUrl, expires: now + SIGN_REFRESH_MS });
-      }
-    }
-  }
-
+/** Turns rows into letters, taking the links the archive already holds. */
+function withLinks(rows: LetterRow[], links: Map<string, string>): Letter[] {
   return rows.map((row) =>
-    toLetter(row, row.image_path ? (cache.get(row.image_path)?.url ?? null) : null),
+    toLetter(row, row.image_path ? (links.get(row.image_path) ?? null) : null),
   );
 }
 
@@ -145,7 +111,15 @@ export function useLetters(): LettersValue {
   const [error, setError] = useState(false);
   /** Bumped by every local change and realtime event, so a slow read cannot undo one. */
   const changes = useRef(0);
-  const signed = useRef<SignedCache>(new Map());
+
+  /** Signs the photos a read brought back, then maps the rows. */
+  const readLetters = useCallback(async (rows: LetterRow[]) => {
+    const links = await photos.sign(
+      rows.flatMap((row) => (row.image_path ? [row.image_path] : [])),
+    );
+
+    return withLinks(rows, links);
+  }, []);
 
   const load = useCallback(async (silent: boolean) => {
     const client = supabase;
@@ -199,11 +173,11 @@ export function useLetters(): LettersValue {
     }
 
     // SAFETY: `.select(COLUMNS)` returns exactly the columns `LetterRow` names.
-    const next = await withPhotos(client, (lettersResult.data ?? []) as LetterRow[], signed.current);
+    const next = await readLetters((lettersResult.data ?? []) as LetterRow[]);
     setAdded(next);
 
     if (!silent) setLoading(false);
-  }, []);
+  }, [readLetters]);
 
   const refresh = useCallback(() => load(false), [load]);
 
@@ -218,7 +192,7 @@ export function useLetters(): LettersValue {
     if (!client || !userId) return;
 
     const applyRow = (row: LetterRow) => {
-      void withPhotos(client, [row], signed.current).then(([letter]) => {
+      void readLetters([row]).then(([letter]) => {
         if (!letter) return;
         changes.current += 1;
         setAdded((current) => newestFirst(current, letter));
@@ -273,29 +247,7 @@ export function useLetters(): LettersValue {
       document.removeEventListener("visibilitychange", tick);
       void client.removeChannel(channel);
     };
-  }, [userId, load]);
-
-  const uploadPhoto = useCallback(
-    async (file: File): Promise<string> => {
-      const client = supabase;
-
-      if (!client || !userId) throw new Error("not signed in");
-
-      const name = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${photoExtension(file)}`;
-      const path = `${userId}/letters/${name}`;
-
-      const { error: failure } = await client.storage.from(BUCKET).upload(path, file, {
-        cacheControl: "86400",
-        contentType: file.type || "image/jpeg",
-        upsert: false,
-      });
-
-      if (failure) throw failure;
-
-      return path;
-    },
-    [userId],
-  );
+  }, [userId, load, readLetters]);
 
   const addLetter = useCallback(
     async (draft: LetterDraft) => {
@@ -303,7 +255,9 @@ export function useLetters(): LettersValue {
 
       if (!client || !userId) throw new Error("not signed in");
 
-      const path = draft.photo ? await uploadPhoto(draft.photo) : null;
+      const path = draft.photo
+        ? await photos.upload(draft.photo, { owner: userId, folder: "letters" })
+        : null;
 
       const { data, error: failure } = await client
         .from("letters")
@@ -322,12 +276,12 @@ export function useLetters(): LettersValue {
         .single();
 
       if (failure) {
-        if (path) void client.storage.from(BUCKET).remove([path]);
+        if (path) void client.storage.from(PHOTO_BUCKET).remove([path]);
         throw failure;
       }
 
       // SAFETY: `.select(COLUMNS)` returns exactly the columns `LetterRow` names.
-      const [saved] = await withPhotos(client, [data as LetterRow], signed.current);
+      const [saved] = await readLetters([data as LetterRow]);
       changes.current += 1;
       // The realtime echo of this insert is deduplicated by id.
       setAdded((current) => newestFirst(current, saved));
@@ -336,7 +290,7 @@ export function useLetters(): LettersValue {
       // for a moment after the editor closes over it.
       return saved.id;
     },
-    [userId, uploadPhoto],
+    [readLetters, userId],
   );
 
   const editLetter = useCallback(
@@ -346,7 +300,10 @@ export function useLetters(): LettersValue {
       if (!client || !userId) throw new Error("not signed in");
 
       const previous = added.find((letter) => letter.id === id);
-      const path = draft.photo ? await uploadPhoto(draft.photo) : null;
+
+      const path = draft.photo
+        ? await photos.upload(draft.photo, { owner: userId, folder: "letters" })
+        : null;
 
       const patch: LetterPatch = {
         title: draft.title.trim(),
@@ -370,21 +327,21 @@ export function useLetters(): LettersValue {
         .single();
 
       if (failure) {
-        if (path) void client.storage.from(BUCKET).remove([path]);
+        if (path) void client.storage.from(PHOTO_BUCKET).remove([path]);
         throw failure;
       }
 
       // The old object is only cleared once the row points somewhere else.
       if ((path || draft.removePhoto) && previous?.imagePath) {
-        void client.storage.from(BUCKET).remove([previous.imagePath]);
+        void client.storage.from(PHOTO_BUCKET).remove([previous.imagePath]);
       }
 
       // SAFETY: `.select(COLUMNS)` returns exactly the columns `LetterRow` names.
-      const [saved] = await withPhotos(client, [data as LetterRow], signed.current);
+      const [saved] = await readLetters([data as LetterRow]);
       changes.current += 1;
       setAdded((current) => newestFirst(current, saved));
     },
-    [added, userId, uploadPhoto],
+    [added, readLetters, userId],
   );
 
   const deleteLetter = useCallback(
@@ -410,7 +367,7 @@ export function useLetters(): LettersValue {
         changes.current += 1;
         setAdded((current) => current.filter((item) => item.id !== letter.id));
 
-        if (letter.imagePath) void client.storage.from(BUCKET).remove([letter.imagePath]);
+        if (letter.imagePath) void client.storage.from(PHOTO_BUCKET).remove([letter.imagePath]);
 
         return;
       }

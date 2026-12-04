@@ -1,7 +1,8 @@
 import { Crop, Loader2, Trash2, Upload, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { createPortal } from "react-dom";
-import { MAX_PHOTO_BYTES, type MemoryDraft } from "../hooks/useMemories";
+import type { MemoryDraft } from "../hooks/useMemories";
+import { photos } from "../lib/privatePhotos";
 import { useFocusTrap } from "../hooks/useFocusTrap";
 import { useLanguage } from "../hooks/useLanguage";
 import type { Memory, MemoryTag } from "../types";
@@ -73,7 +74,7 @@ export function MemoryEditor({ memory, onClose, onSave, onDelete }: MemoryEditor
     };
   }, []);
 
-  const chooseFile = (file: File | null) => {
+  const chooseFile = async (file: File | null) => {
     setError(null);
 
     if (!file) {
@@ -82,14 +83,16 @@ export function MemoryEditor({ memory, onClose, onSave, onDelete }: MemoryEditor
       return;
     }
 
-    if (!file.type.startsWith("image/") || file.size > MAX_PHOTO_BYTES) {
+    try {
+      // The module owns what a photograph may be; the cropper decodes the file
+      // itself, so only the refusal was wanted here.
+      const shot = await photos.preview(file);
+      shot.release();
+      setCropSource(shot.file);
+      setCropKey((current) => current + 1);
+    } catch {
       setError(t.memories.uploadError);
-
-      return;
     }
-
-    setCropSource(file);
-    setCropKey((current) => current + 1);
   };
 
   /** Reopens the current photo (new or saved) so it can be reframed. */
@@ -220,7 +223,7 @@ export function MemoryEditor({ memory, onClose, onSave, onDelete }: MemoryEditor
             tabIndex={-1}
             className="sr-only"
             onChange={(event) => {
-              chooseFile(event.target.files?.[0] ?? null);
+              void chooseFile(event.target.files?.[0] ?? null);
               // Allow picking the same file again after a failed attempt.
               event.target.value = "";
             }}

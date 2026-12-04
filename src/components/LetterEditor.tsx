@@ -1,5 +1,5 @@
 import { Camera, ChevronDown, Loader2, Plus, Upload, X } from "lucide-react";
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import {
   decorGlyph,
@@ -18,7 +18,7 @@ import { useLanguage } from "../hooks/useLanguage";
 import { useSettings } from "../hooks/useSettings";
 import type { Letter, LetterCategory, LetterDecor } from "../types";
 import { formatDate, zonedDateKey } from "../utils/format";
-import { compressImage, MAX_IMAGE_BYTES } from "../utils/image";
+import { photos, type PreparedPhoto } from "../lib/privatePhotos";
 import { letterIdentity } from "../utils/identity";
 import { DecorCollage, StampMark } from "./LetterDecor";
 
@@ -164,16 +164,12 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
     if (!busy) onClose();
   });
 
-  const pickedUrl = useMemo(() => (photo ? URL.createObjectURL(photo) : null), [photo]);
+  /** The picked photo's preview; the module owns its object URL. */
+  const [picked, setPicked] = useState<PreparedPhoto | null>(null);
   const existingUrl = removeExisting ? null : (letter?.image ?? null);
-  const preview = pickedUrl ?? existingUrl;
+  const preview = picked?.url ?? existingUrl;
 
-  useEffect(() => {
-    if (!pickedUrl) return;
-    const url = pickedUrl;
-
-    return () => URL.revokeObjectURL(url);
-  }, [pickedUrl]);
+  useEffect(() => () => picked?.release(), [picked]);
 
   // The sheet covers the page, so the archive behind it must not scroll.
   useEffect(() => {
@@ -233,6 +229,7 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
     setSealedUntil(letter?.sealedUntil ?? "");
     setDecor(letter?.decor ?? []);
     setPhoto(null);
+    setPicked(null);
     setRemoveExisting(false);
     setDraftNotice(false);
     clearStoredDraft();
@@ -243,17 +240,17 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
 
     if (!file) return;
 
-    if (!file.type.startsWith("image/") || file.size > MAX_IMAGE_BYTES) {
-      setPhotoError(t.letters.photoError);
-
-      return;
-    }
-
     setPreparing(true);
 
     try {
-      setPhoto(await compressImage(file));
+      // The module refuses a file before compressing it, exactly as the sheet did.
+      const shot = await photos.preview(file, { compress: true });
+
+      setPicked(shot);
+      setPhoto(shot.file);
       setRemoveExisting(false);
+    } catch {
+      setPhotoError(t.letters.photoError);
     } finally {
       setPreparing(false);
     }
@@ -262,8 +259,10 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
   const clearPhoto = () => {
     setPhotoError(null);
 
-    if (photo) setPhoto(null);
-    else setRemoveExisting(true);
+    if (photo) {
+      setPhoto(null);
+      setPicked(null);
+    } else setRemoveExisting(true);
   };
 
   // Stamps and stickers toggle; a second tap takes the piece off again.
