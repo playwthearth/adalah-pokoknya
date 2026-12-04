@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { Bookmark, Loader2, Plus, Search, X } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { EmptyState } from "../components/EmptyState";
@@ -18,7 +19,7 @@ import { useLetters } from "../hooks/useLetters";
 import { useNotifications } from "../hooks/useNotifications";
 import { useNow } from "../hooks/useNow";
 import { useSettings } from "../hooks/useSettings";
-import { stagger } from "../lib/motion";
+import { DUR, EASE_OUT, stagger } from "../lib/motion";
 import type { Letter, LetterCategory } from "../types";
 import { zonedDateKey } from "../utils/format";
 import { isSealed } from "../utils/seal";
@@ -58,6 +59,23 @@ export function Letters() {
   const [introId, setIntroId] = useState<string | null>(null);
   const [writing, setWriting] = useState(false);
   const [editing, setEditing] = useState<Letter | null>(null);
+  // The sheet that just came off the desk: the editor was covering the shelf
+  // while it landed, so the shelf marks it once the editor is gone.
+  const [justAdded, setJustAdded] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!justAdded) return;
+
+    const timer = window.setTimeout(() => setJustAdded(null), 1600);
+
+    return () => window.clearTimeout(timer);
+  }, [justAdded]);
+
+  const saveLetter = async (draft: Parameters<typeof addLetter>[0]) => {
+    const id = await addLetter(draft);
+
+    setJustAdded(id);
+  };
 
   const setOpenId = useCallback(
     (id: string | null) => {
@@ -402,7 +420,12 @@ export function Letters() {
 
               <ol className="mt-5 space-y-4">
                 {items.map((letter, index) => (
-                  <li key={letter.id}>
+                  <motion.li
+                    key={letter.id}
+                    layout
+                    transition={{ duration: DUR.base, ease: EASE_OUT }}
+                    className={justAdded === letter.id ? "arrival" : undefined}
+                  >
                     {/* The shelf fills in sequence, like cards laid down one
                         after another, then stops waiting. */}
                     <Reveal delay={stagger(index)}>
@@ -414,7 +437,7 @@ export function Letters() {
                         today={today}
                       />
                     </Reveal>
-                  </li>
+                  </motion.li>
                 ))}
               </ol>
             </section>
@@ -442,7 +465,7 @@ export function Letters() {
 
       {introId && <EnvelopeIntro onDone={finishIntro} />}
 
-      {writing && <LetterEditor onClose={() => setWriting(false)} onSave={addLetter} />}
+      {writing && <LetterEditor onClose={() => setWriting(false)} onSave={saveLetter} />}
 
       {editing && (
         <LetterEditor

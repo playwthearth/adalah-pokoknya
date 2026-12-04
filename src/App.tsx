@@ -1,4 +1,4 @@
-import { MotionConfig, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "framer-motion";
 import { lazy, Suspense, useEffect, useState } from "react";
 import { Ambient } from "./components/Ambient";
 import { AuthGate } from "./components/AuthGate";
@@ -18,7 +18,7 @@ import { TracksProvider } from "./hooks/useTracks";
 import { NotesProvider } from "./hooks/useNotes";
 import { NotificationsProvider } from "./hooks/useNotifications";
 import { SettingsProvider } from "./hooks/useSettings";
-import { ENTRY, roomChange } from "./lib/motion";
+import { DUR, EASE_OUT, ENTRY, roomChange } from "./lib/motion";
 import { recoveryLink } from "./lib/supabase";
 import { Dashboard } from "./pages/Dashboard";
 import { Landing } from "./pages/Landing";
@@ -135,10 +135,18 @@ function Experience() {
                 <NotificationToasts onNavigate={navigate} />
 
                 <main id="main" tabIndex={-1} className="app-main flex-1 outline-none">
+                  {/* A room leaves before the next is set down: a short lift
+                      away, then the new sheet settles. */}
+                  <AnimatePresence mode="wait" initial={false}>
                   <motion.div
                     key={route}
                     initial={reduceMotion ? false : roomChange.initial}
                     animate={roomChange.animate}
+                    exit={
+                      reduceMotion
+                        ? { opacity: 0 }
+                        : { opacity: 0, y: -6, transition: { duration: DUR.quick, ease: EASE_OUT } }
+                    }
                     transition={reduceMotion ? { duration: 0 } : roomChange.transition}
                   >
                     <ErrorBoundary>
@@ -153,6 +161,7 @@ function Experience() {
                       </Suspense>
                     </ErrorBoundary>
                   </motion.div>
+                  </AnimatePresence>
                 </main>
 
                 <Footer />

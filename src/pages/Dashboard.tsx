@@ -1,5 +1,6 @@
 import { ArrowUpRight, Images, Mail, Music2, SlidersHorizontal } from "lucide-react";
 import { useMemo, type ComponentType } from "react";
+import { AnimatedNumber } from "../components/AnimatedNumber";
 import { Clock } from "../components/Clock";
 import { EmptyState } from "../components/EmptyState";
 import { PendingRows } from "../components/Pending";
@@ -202,7 +203,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
   ];
 
   return (
-    <div className="page">
+    <div className="page stagger-page">
       <div className="dateline">
         <time dateTime={todayKey}>{formatLongDate(now, locale)}</time>
         <span className="jp text-[12px] text-muted-strong">{t.dashboard.jp}</span>
@@ -274,7 +275,7 @@ export function Dashboard({ onNavigate }: DashboardProps) {
           <p className="label">{t.dashboard.together.label}</p>
           <div className="mt-2 flex flex-wrap items-baseline gap-x-4 gap-y-1">
             <p className="font-display text-[clamp(3.5rem,7vw,5rem)] leading-[0.9] tabular-nums text-ink">
-              {days}
+              <AnimatedNumber value={days} />
             </p>
             <div>
               <p className="text-[13px] font-medium text-navy">{t.dashboard.together.days}</p>

@@ -1,3 +1,4 @@
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowUpRight,
   Heart,
@@ -23,6 +24,7 @@ import { useNotifications } from "../hooks/useNotifications";
 import { useNow } from "../hooks/useNow";
 import { useSettings } from "../hooks/useSettings";
 import type { Note, NoteKind } from "../types";
+import { DUR, EASE_OUT } from "../lib/motion";
 import { formatClockInZone, formatDate, hoursUntilMidnight, zonedDateKey } from "../utils/format";
 import { noteIdentity } from "../utils/identity";
 
@@ -229,7 +231,7 @@ export function Notes() {
   ];
 
   return (
-    <div className="page max-w-5xl">
+    <div className="page max-w-5xl stagger-page">
       <SectionHeader
         eyebrow={t.notes.eyebrow}
         title={t.notes.title}
@@ -304,6 +306,17 @@ export function Notes() {
               className="mt-4 min-h-[8.5rem] w-full resize-y border-0 border-b border-line bg-transparent py-3 text-[1.02rem] leading-[1.85] text-ink transition-colors placeholder:text-muted-strong focus:border-navy"
             />
 
+            {/* How much of the page is left, drawn under the writing line. */}
+            <div
+              aria-hidden="true"
+              className="meter mt-1"
+              data-near={body.length > MAX_LENGTH * 0.85}
+            >
+              <span
+                style={{ transform: `scaleX(${Math.min(1, body.length / MAX_LENGTH)})` }}
+              />
+            </div>
+
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
               <p id="note-composer-meta" className="label text-[9px]">
                 {t.notes.remaining(MAX_LENGTH - body.length)}
@@ -345,7 +358,7 @@ export function Notes() {
               </p>
             )}
             {posted && (
-              <p role="status" className="mt-3 text-[11px] text-muted-strong">
+              <p role="status" className="posted-in mt-3 text-[11px] text-muted-strong">
                 {postedEdit ? t.notes.updated : t.notes.posted}
               </p>
             )}
@@ -437,10 +450,18 @@ export function Notes() {
             <EmptyState title={t.notes.searchEmpty} hint={t.notes.emptyHint} />
           </div>
         ) : (
-          <ol className="mt-4 space-y-3">
-            {visible.map((note) => (
-              <li
+          <ol className="relative mt-4 space-y-3">
+            {/* `popLayout` takes a removed note out of the flow at once, so the
+                notes below close the gap while the sheet itself fades. */}
+            <AnimatePresence initial={false} mode="popLayout">
+              {visible.map((note) => (
+              <motion.li
                 key={note.id}
+                layout
+                initial={{ opacity: 0, y: 8 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, scale: 0.98 }}
+                transition={{ duration: DUR.base, ease: EASE_OUT }}
                 className={`note-card identity ${noteIdentity(
                   note.kind,
                 )} id-sheet rail group grid gap-3 border border-l-2 px-4 py-5 t-colour sm:grid-cols-[170px_minmax(0,1fr)] sm:gap-8 sm:px-6 sm:py-6`}
@@ -527,8 +548,9 @@ export function Notes() {
                     </button>
                   </div>
                 </div>
-              </li>
-            ))}
+              </motion.li>
+              ))}
+            </AnimatePresence>
           </ol>
         )}
 

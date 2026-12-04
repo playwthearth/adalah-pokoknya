@@ -399,7 +399,7 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
     >
       <form
         onSubmit={submit}
-        className="flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-mist sm:mx-auto sm:max-h-full sm:max-w-4xl sm:flex-none sm:border sm:border-line sm:shadow-panel"
+        className="sheet-enter flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-mist sm:mx-auto sm:max-h-full sm:max-w-4xl sm:flex-none sm:border sm:border-line sm:shadow-panel"
       >
         <header className="flex shrink-0 items-start justify-between gap-4 border-b border-line/70 px-5 py-4 sm:border-0 sm:p-8 sm:pb-0">
           <p className="label pt-2">{editing ? t.letters.editTitle : t.letters.addTitle}</p>

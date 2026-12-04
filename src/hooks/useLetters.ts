@@ -131,7 +131,7 @@ export interface LettersValue {
   loading: boolean;
   error: boolean;
   refresh: () => Promise<void>;
-  addLetter: (draft: LetterDraft) => Promise<void>;
+  addLetter: (draft: LetterDraft) => Promise<string>;
   editLetter: (id: string, draft: LetterDraft) => Promise<void>;
   deleteLetter: (letter: Letter) => Promise<void>;
 }
@@ -331,6 +331,10 @@ export function useLetters(): LettersValue {
       changes.current += 1;
       // The realtime echo of this insert is deduplicated by id.
       setAdded((current) => newestFirst(current, saved));
+
+      // The shelf needs to know which sheet just landed, so it can mark it
+      // for a moment after the editor closes over it.
+      return saved.id;
     },
     [userId, uploadPhoto],
   );

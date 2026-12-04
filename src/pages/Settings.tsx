@@ -176,7 +176,7 @@ export function Settings() {
   const volumeFill = { "--fill": `${settings.volume * 100}%` } as CSSProperties;
 
   return (
-    <div className="page max-w-4xl">
+    <div className="page max-w-4xl stagger-page">
       <SectionHeader
         eyebrow={t.settings.eyebrow}
         title={t.settings.title}

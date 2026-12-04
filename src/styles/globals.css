@@ -1974,3 +1974,263 @@ header.sticky-head {
 .btn-quiet .btn-loading {
   position: relative;
 }
+
+/* ═══ Interaction layer ══════════════════════════════════════════════════
+   The page answers a reader. One entrance per room, one light that follows
+   the pointer in the hero, and state changes that show what moved. Nothing
+   here loops on its own; every beat is either an arrival or an answer. */
+
+/* ── The hero light follows the pointer ───────────────────────────────────
+   A single soft wash, positioned by two custom properties the cover updates
+   on pointer move. Touch and reduced-motion keep the light where it starts. */
+
+.hero-glow::before {
+  inset: -16% -8% -18% -14%;
+  background: radial-gradient(
+    50% 48% at var(--mx, 34%) var(--my, 38%),
+    color-mix(in srgb, var(--color-blush) 62%, transparent),
+    transparent 78%
+  );
+  filter: blur(10px);
+  transition: background 600ms var(--ease-soft, cubic-bezier(0.22, 1, 0.36, 1));
+}
+
+@media (hover: none), (prefers-reduced-motion: reduce) {
+  .hero-glow::before {
+    background: radial-gradient(
+      closest-side,
+      color-mix(in srgb, var(--color-blush) 55%, transparent),
+      transparent 78%
+    );
+  }
+}
+
+/* ── A line of display type rising out of its own baseline ────────────────
+   The mask clips the line, the inner span travels up from below it. Padding
+   on the mask keeps descenders (the y in “Beyond”) from being cut off. */
+
+.mask-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+
+.mask-line > span {
+  display: block;
+  animation: line-rise 900ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)) backwards;
+}
+
+/* The second line follows the first, so the title assembles rather than snaps. */
+.mask-line:nth-child(2) > span {
+  animation-delay: 90ms;
+}
+
+.mask-line:nth-child(3) > span {
+  animation-delay: 190ms;
+}
+
+@keyframes line-rise {
+  from {
+    transform: translateY(104%);
+  }
+  to {
+    transform: none;
+  }
+}
+
+/* ── A room arriving: its own sheets, a beat apart ────────────────────────
+   Applied to a page root, so the running head lands first and the passages
+   settle after it. `backwards` means the page is never left mid-animation. */
+
+@keyframes section-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .stagger-page > * {
+    animation: section-in 720ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)) backwards;
+  }
+  .stagger-page > *:nth-child(1) {
+    animation-delay: 20ms;
+  }
+  .stagger-page > *:nth-child(2) {
+    animation-delay: 80ms;
+  }
+  .stagger-page > *:nth-child(3) {
+    animation-delay: 140ms;
+  }
+  .stagger-page > *:nth-child(4) {
+    animation-delay: 200ms;
+  }
+  .stagger-page > *:nth-child(5) {
+    animation-delay: 250ms;
+  }
+  .stagger-page > *:nth-child(n + 6) {
+    animation-delay: 290ms;
+  }
+}
+
+/* ── A card answers the keyboard the way it answers the pointer ────────── */
+
+.hover-lift:focus-within {
+  transform: translateY(-2px);
+  border-color: var(--color-periwinkle);
+  box-shadow: var(--shadow-lift);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hover-lift:focus-within {
+    transform: none;
+  }
+}
+
+/* ── Composer meter: how much of the page is left ────────────────────────
+   Pine while there is room, oxide only in the last stretch — the same signal
+   the rest of the almanac uses for the present moment. */
+
+.meter {
+  height: 2px;
+  overflow: hidden;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--color-line) 70%, transparent);
+}
+
+.meter > span {
+  display: block;
+  height: 100%;
+  transform-origin: left center;
+  background-color: var(--color-plum);
+  opacity: 0.8;
+  transition:
+    transform 220ms var(--ease-soft, cubic-bezier(0.22, 1, 0.36, 1)),
+    background-color 220ms linear;
+}
+
+.meter[data-near="true"] > span {
+  background-color: var(--color-ember);
+  opacity: 1;
+}
+
+/* ── A confirmation arriving where the action was ──────────────────────── */
+
+@keyframes note-posted {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.posted-in {
+  animation: note-posted 320ms var(--ease-soft, cubic-bezier(0.22, 1, 0.36, 1)) backwards;
+}
+
+/* ── The entrance guard ───────────────────────────────────────────────────
+   The reduced-motion block earlier collapses durations; these two need the
+   end state spelled out, because they begin off their own line. */
+
+@media (prefers-reduced-motion: reduce) {
+  .mask-line > span,
+  .stagger-page > *,
+  .posted-in {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+/* ── A press answers before the action lands ─────────────────────────────
+   A hair of scale and a faster curve, so a control feels like a physical
+   thing under the finger rather than a rectangle that changes colour. */
+
+.btn-solid:active,
+.btn-line:active,
+.btn-quiet:active,
+.chip:active,
+.control:active {
+  transform: translateY(1px) scale(0.985);
+  transition-duration: 90ms;
+}
+
+/* ── The room pill travels between rooms ─────────────────────────────────
+   The navbar draws the active pill as one shared element, so the link itself
+   has to stay transparent and own its own stacking context. */
+
+.nav-link {
+  isolation: isolate;
+}
+
+.nav-link[data-active="true"] {
+  background-color: transparent;
+}
+
+/* ── A sheet being laid on the page ─────────────────────────────────────
+   The letter editor arrives the way the other sheets do: from just below,
+   settling into place. */
+
+@keyframes sheet-enter {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.995);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.sheet-enter {
+  animation: sheet-enter var(--dur-room) var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1))
+    backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet-enter {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+}
+
+/* ── A letter that has just been written ────────────────────────────────
+   The sheet lands while the editor is still over it, so the shelf gives it
+   a short wash of oxide afterwards: this is the one that just came in. */
+
+@keyframes arrival-wash {
+  from {
+    opacity: 0.12;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.arrival article::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-color: var(--color-ember);
+  border-radius: inherit;
+  opacity: 0;
+  animation: arrival-wash 1400ms var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1)) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrival article::after {
+    animation: none;
+    opacity: 0;
+  }
+}

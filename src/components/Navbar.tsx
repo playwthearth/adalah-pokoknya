@@ -83,6 +83,20 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
                   }`}
                   data-active={active}
                 >
+                  {/* The pill is one shared element, so it travels from the room
+                      you left to the one you opened. */}
+                  {active && (
+                    <motion.span
+                      layoutId="nav-room-pill"
+                      aria-hidden="true"
+                      className="absolute inset-0 -z-10 rounded-full bg-ink"
+                      transition={
+                        reduceMotion
+                          ? { duration: 0 }
+                          : { duration: DUR.base, ease: EASE_OUT }
+                      }
+                    />
+                  )}
                   {t.nav[item.key]}
                 </a>
               );

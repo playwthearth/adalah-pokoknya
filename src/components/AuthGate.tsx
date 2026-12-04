@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   AlertCircle,
   ArrowRight,
@@ -11,7 +11,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Ambient } from "./Ambient";
 import { art } from "../data/art";
 import { site } from "../data/site";
-import { DUR, EASE_SOFT } from "../lib/motion";
+import { DUR, EASE_OUT, EASE_SOFT } from "../lib/motion";
 import { useAuth } from "../hooks/useAuth";
 import { useLanguage } from "../hooks/useLanguage";
 import { LanguageSelector } from "./LanguageSelector";
@@ -81,6 +81,7 @@ function AuthShell({ children }: { children: ReactNode }) {
 
 export function AuthGate({ children }: { children: ReactNode }) {
   const { t } = useLanguage();
+  const reduceMotion = useReducedMotion();
 
   const {
     status,
@@ -104,6 +105,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     recovery.linkFailed ? "forgot" : "signIn",
   );
 
+
   const submit = async (event: FormEvent) => {
     event.preventDefault();
     setMessage(null);
@@ -111,8 +113,19 @@ export function AuthGate({ children }: { children: ReactNode }) {
     const result = await signIn(address, password);
 
     // On success the auth listener moves the gate to its loading state, so the
-    // button stays disabled until this screen is replaced.
-    if (result.status === "ok") return;
+    // button stays disabled until this screen is replaced. This component stays
+    // mounted behind the rooms, so the form is cleared once that exit is over:
+    // the next visit must not find a password in the field or a button still
+    // reading its pending label.
+    if (result.status === "ok") {
+      window.setTimeout(() => {
+        setSending(false);
+        setPassword("");
+        setMessage(null);
+      }, 300);
+
+      return;
+    }
 
     setSending(false);
 
@@ -138,6 +151,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     setMessage(result.detail ? `${t.auth.error} ${result.detail}` : t.auth.error);
   };
 
+  const renderScreen = () => {
   if (status === "unconfigured") {
     return (
       <AuthShell>
@@ -332,5 +346,31 @@ export function AuthGate({ children }: { children: ReactNode }) {
     );
   }
 
-  return <>{children}</>;
+    return <>{children}</>;
+  };
+
+  // One door between the gate and the rooms. The screen leaving lifts away,
+  // then the next one settles in; `mode="wait"` keeps the two from stacking.
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={
+          status === "ready" ? "session" : status === "signedOut" ? `gate-${view}` : "gate"
+        }
+        initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={
+          reduceMotion
+            ? { opacity: 0 }
+            : { opacity: 0, y: -8, transition: { duration: DUR.quick, ease: EASE_OUT } }
+        }
+        transition={{
+          duration: reduceMotion ? 0 : status === "ready" ? DUR.page : DUR.base,
+          ease: EASE_OUT,
+        }}
+      >
+        {renderScreen()}
+      </motion.div>
+    </AnimatePresence>
+  );
 }
