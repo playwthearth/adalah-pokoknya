@@ -18,7 +18,7 @@ import { TracksProvider } from "./hooks/useTracks";
 import { NotesProvider } from "./hooks/useNotes";
 import { NotificationsProvider } from "./hooks/useNotifications";
 import { SettingsProvider } from "./hooks/useSettings";
-import { EFFECTS, roomChange } from "./lib/motion";
+import { roomChange } from "./lib/motion";
 import { recoveryLink } from "./lib/supabase";
 import { Dashboard } from "./pages/Dashboard";
 import { Landing } from "./pages/Landing";
@@ -92,6 +92,8 @@ function Experience() {
 
   // Both sheets of one change get the same instructions, so they turn together.
   const swap = { direction, reduced: Boolean(reduceMotion) };
+  // The cover only ever opens forward, into the archive.
+  const opening = { direction: 1, reduced: Boolean(reduceMotion) };
 
   const enter = () => {
     setEntered(true);
@@ -103,17 +105,34 @@ function Experience() {
     }
   };
 
-  // Swapped directly rather than through AnimatePresence: an exit that never
-  // completes under reduced motion would leave the cover up forever.
-  if (!entered) return <Landing onEnter={enter} />;
-
+  // The cover and the archive are two leaves of the same volume. Leaving the
+  // cover, it lifts away to the left and the archive is set down from the
+  // right; `mode="wait"` lets the cover finish leaving before the rooms mount,
+  // and reduced motion keeps the crossfade with no offsets at all.
   return (
-    <motion.div
-      initial={reduceMotion ? false : { opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={reduceMotion ? { duration: 0 } : EFFECTS.app}
-      className="relative flex min-h-[100svh] flex-col"
-    >
+    <AnimatePresence mode="wait" initial={false} custom={opening}>
+      {!entered ? (
+        <motion.div
+          key="cover"
+          data-leaf="cover"
+          custom={opening}
+          variants={roomChange}
+          initial={false}
+          animate="center"
+          exit="leave"
+        >
+          <Landing onEnter={enter} />
+        </motion.div>
+      ) : (
+        <motion.div
+          key="archive"
+          data-leaf="archive"
+          custom={opening}
+          variants={roomChange}
+          initial="enter"
+          animate="center"
+          className="relative flex min-h-[100svh] flex-col"
+        >
       <a
         href="#main"
         onClick={(event) => {
@@ -178,6 +197,8 @@ function Experience() {
         </AuthGate>
       </div>
     </motion.div>
+      )}
+    </AnimatePresence>
   );
 }
 
