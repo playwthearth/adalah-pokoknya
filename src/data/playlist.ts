@@ -8,6 +8,13 @@ const song = (file: string) => encodeURI(`/assets/music/${file}`);
 /** Cover art under `public/assets/covers/`; a track without one shows a plate. */
 const cover = (id: string) => `/assets/covers/${id}.jpg`;
 
+/**
+ * Only the songs that fit inside one Freebuff Sites deploy (its request cap is
+ * about 50 MiB, and the whole library is 94 MB). Love Epiphany, bad, love.,
+ * Say Yes and 好きだから。 still have their audio in `public/assets/music/` and
+ * still play on Vercel; list them again here once the audio lives outside the
+ * bundle, so no track in this list points at a file that 404s.
+ */
 export const playlist: Track[] = [
   {
     id: "am-i-bothering-you",
@@ -18,36 +25,12 @@ export const playlist: Track[] = [
     cover: cover("am-i-bothering-you"),
   },
   {
-    id: "love-epiphany",
-    title: "Love Epiphany",
-    artist: "Reality Club",
-    src: song("Love Epiphany - Reality Club.m4a"),
-    duration: 339,
-    cover: cover("love-epiphany"),
-  },
-  {
     id: "anything-you-want",
     title: "Anything You Want",
     artist: "Reality Club",
     src: song("Anything You Want - Reality Club.m4a"),
     duration: 236,
     cover: cover("anything-you-want"),
-  },
-  {
-    id: "bad",
-    title: "bad",
-    artist: "wave to earth",
-    src: song("bad - wave to earth.m4a"),
-    duration: 263,
-    cover: cover("bad"),
-  },
-  {
-    id: "love",
-    title: "love.",
-    artist: "wave to earth",
-    src: song("love. - wave to earth.m4a"),
-    duration: 308,
-    cover: cover("love"),
   },
   {
     id: "crescendo",
@@ -72,21 +55,5 @@ export const playlist: Track[] = [
     src: song("LOUD - NMIXX.m4a"),
     duration: 170,
     cover: cover("loud"),
-  },
-  {
-    id: "say-yes",
-    title: "Say Yes",
-    artist: "Loco, Punch",
-    src: song("Say Yes - Loco, Punch.m4a"),
-    duration: 219,
-    cover: cover("say-yes"),
-  },
-  {
-    id: "suki-dakara",
-    title: "好きだから。",
-    artist: "『ユイカ』, れん",
-    src: song("好きだから。 - 『ユイカ』, れん.m4a"),
-    duration: 299,
-    cover: cover("suki-dakara"),
   },
 ];
