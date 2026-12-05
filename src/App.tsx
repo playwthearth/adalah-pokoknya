@@ -65,7 +65,7 @@ function PageFallback() {
 
 function Experience() {
   const [entered, setEntered] = useState(() => readEntered() || arrivedFromLink);
-  const [route, navigate] = useHashRoute();
+  const [route, navigate, direction] = useHashRoute();
   const { t } = useLanguage();
   const reduceMotion = useReducedMotion();
 
@@ -89,6 +89,9 @@ function Experience() {
           ? `${t.notFound.title} — ${site.title}`
           : `${t.nav[route]} — ${site.title}`;
   }, [entered, route, t]);
+
+  // Both sheets of one change get the same instructions, so they turn together.
+  const swap = { direction, reduced: Boolean(reduceMotion) };
 
   const enter = () => {
     setEntered(true);
@@ -135,15 +138,18 @@ function Experience() {
                 <NotificationToasts onNavigate={navigate} />
 
                 <main id="main" tabIndex={-1} className="app-main flex-1 outline-none">
-                  {/* A room leaves before the next is set down: a short lift
-                      away, then the new sheet settles. */}
-                  <AnimatePresence mode="wait" initial={false}>
+                  {/* A room leaves before the next is set down: it lifts away
+                      the way the reader came, and the new sheet settles from
+                      the way they are going. `custom` is passed to the exit
+                      too, so both leaves turn the same way. */}
+                  <AnimatePresence mode="wait" initial={false} custom={swap}>
                   <motion.div
                     key={route}
-                    initial={reduceMotion ? false : roomChange.initial}
-                    animate={roomChange.animate}
-                    exit={reduceMotion ? { opacity: 0 } : roomChange.exit}
-                    transition={reduceMotion ? { duration: 0 } : roomChange.transition}
+                    custom={swap}
+                    variants={roomChange}
+                    initial="enter"
+                    animate="center"
+                    exit="leave"
                   >
                     <ErrorBoundary>
                       <Suspense fallback={<PageFallback />}>

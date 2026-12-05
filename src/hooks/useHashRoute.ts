@@ -86,28 +86,50 @@ export function useHashParam(key: string): [string | null, (value: string | null
   return [param, updateParam];
 }
 
-export function useHashRoute(): [Route, (route: Route) => void] {
-  const [route, setRoute] = useState<Route>(() => parse(window.location.hash));
+/** +1 when the reader moves forward through the rooms, -1 when they go back. */
+function travelDirection(from: Route, to: Route): 1 | -1 {
+  const a = routes.indexOf(from);
+  const b = routes.indexOf(to);
+
+  return a < 0 || b < 0 || b >= a ? 1 : -1;
+}
+
+/**
+ * The room the reader is in, a way to move, and which way the last move went.
+ * Direction is settled in the same update as the route, so the swap that reads
+ * it never has to look back at the previous render.
+ */
+export function useHashRoute(): [Route, (route: Route) => void, 1 | -1] {
+  const [state, setState] = useState<{ route: Route; direction: 1 | -1 }>(() => ({
+    route: parse(window.location.hash),
+    direction: 1,
+  }));
+
+  const apply = useCallback((next: Route) => {
+    setState((current) =>
+      current.route === next
+        ? current
+        : { route: next, direction: travelDirection(current.route, next) },
+    );
+  }, []);
 
   useEffect(() => {
-    const onHashChange = () => setRoute(parse(window.location.hash));
+    const onHashChange = () => apply(parse(window.location.hash));
     window.addEventListener("hashchange", onHashChange);
 
     return () => window.removeEventListener("hashchange", onHashChange);
-  }, []);
+  }, [apply]);
 
-  const navigate = useCallback((next: Route) => {
-    const target = `#/${next}`;
+  const navigate = useCallback(
+    (next: Route) => {
+      const target = `#/${next}`;
 
-    if (window.location.hash === target) {
-      setRoute(next);
+      apply(next);
 
-      return;
-    }
+      if (window.location.hash !== target) window.location.hash = target;
+    },
+    [apply],
+  );
 
-    window.location.hash = target;
-    setRoute(next);
-  }, []);
-
-  return [route, navigate];
+  return [state.route, navigate, state.direction];
 }

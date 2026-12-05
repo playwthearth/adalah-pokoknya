@@ -1,4 +1,4 @@
-import type { Transition } from "framer-motion";
+import type { Transition, Variants } from "framer-motion";
 
 /**
  * One motion grammar: every timing, curve and spring comes from here. CSS
@@ -98,17 +98,45 @@ export const EFFECTS = {
   pill: SPRING.pill,
 } satisfies Record<string, Transition>;
 
-/** The room swap: the sheet lifts away, the next one is set down. */
-const ROOM_SWAP: Transition = {
+/** A room being set down: the spring carries the offset, the fade stays quick. */
+const ROOM_ENTER: Transition = {
   y: SPRING.room,
+  x: SPRING.room,
   opacity: { duration: DUR.quick, ease: EASE_OUT },
 };
 
-export const roomChange = {
-  initial: { opacity: 0, y: 10 },
-  animate: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: -6, transition: ROOM_SWAP },
-  transition: ROOM_SWAP,
+/** The sheet lifting away is a departure, not an arrival: no spring, no wait. */
+const ROOM_LEAVE: Transition = {
+  duration: DUR.quick,
+  ease: EASE_OUT,
+};
+
+/** Which way a room swap turns, and whether the reader wants movement. */
+export interface RoomSwap {
+  direction: number;
+  reduced: boolean;
+}
+
+/**
+ * The room swap: a bound volume turning one leaf. The archive has a reading
+ * direction — going forward through the rooms, the next sheet is set down from
+ * the right and the one you were on lifts away to the left; going back mirrors
+ * both. `direction` is +1 forward and -1 back, and both sheets receive the same
+ * value, so the pair turns one way instead of crossing through itself.
+ *
+ * With reduced motion the offsets are left out of the variants altogether, not
+ * just collapsed: a transform that appears for one frame before snapping is
+ * still a movement. What remains is a short crossfade, so the room changes
+ * visibly without anything travelling.
+ */
+export const roomChange: Variants = {
+  enter: ({ direction, reduced }: RoomSwap) =>
+    reduced ? { opacity: 0 } : { opacity: 0, y: 14, x: direction * 22 },
+  center: { opacity: 1, y: 0, x: 0, transition: ROOM_ENTER },
+  leave: ({ direction, reduced }: RoomSwap) =>
+    reduced
+      ? { opacity: 0, transition: ROOM_LEAVE }
+      : { opacity: 0, y: -10, x: direction * -18, transition: ROOM_LEAVE },
 };
 
 /** Items arrive a beat apart; the delay is capped so a long list never crawls. */
