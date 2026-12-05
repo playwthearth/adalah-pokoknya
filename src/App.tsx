@@ -18,7 +18,7 @@ import { TracksProvider } from "./hooks/useTracks";
 import { NotesProvider } from "./hooks/useNotes";
 import { NotificationsProvider } from "./hooks/useNotifications";
 import { SettingsProvider } from "./hooks/useSettings";
-import { DUR, EASE_OUT, ENTRY, roomChange } from "./lib/motion";
+import { EFFECTS, roomChange } from "./lib/motion";
 import { recoveryLink } from "./lib/supabase";
 import { Dashboard } from "./pages/Dashboard";
 import { Landing } from "./pages/Landing";
@@ -108,7 +108,7 @@ function Experience() {
     <motion.div
       initial={reduceMotion ? false : { opacity: 0 }}
       animate={{ opacity: 1 }}
-      transition={reduceMotion ? { duration: 0 } : ENTRY.app}
+      transition={reduceMotion ? { duration: 0 } : EFFECTS.app}
       className="relative flex min-h-[100svh] flex-col"
     >
       <a
@@ -142,11 +142,7 @@ function Experience() {
                     key={route}
                     initial={reduceMotion ? false : roomChange.initial}
                     animate={roomChange.animate}
-                    exit={
-                      reduceMotion
-                        ? { opacity: 0 }
-                        : { opacity: 0, y: -6, transition: { duration: DUR.quick, ease: EASE_OUT } }
-                    }
+                    exit={reduceMotion ? { opacity: 0 } : roomChange.exit}
                     transition={reduceMotion ? { duration: 0 } : roomChange.transition}
                   >
                     <ErrorBoundary>

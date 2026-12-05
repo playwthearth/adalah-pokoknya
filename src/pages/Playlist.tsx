@@ -10,14 +10,16 @@ import { SongUpload } from "../components/SongUpload";
 import { useLanguage } from "../hooks/useLanguage";
 import { useMusicPlayer } from "../hooks/useMusicPlayer";
 import { useTracks } from "../hooks/useTracks";
-import { DUR, EASE_OUT, phase } from "../lib/motion";
+import { EFFECTS, phase } from "../lib/motion";
 import type { Track } from "../types";
 import { formatDuration } from "../utils/format";
 import { alternateIdentity } from "../utils/identity";
 
 export function Playlist() {
   const { t } = useLanguage();
-  const { tracks, currentIndex, isPlaying, playTrack, toggle } = useMusicPlayer();
+  const { tracks, currentIndex, isPlaying, playTrack, toggle, progress, duration } = useMusicPlayer();
+  // The row that is playing draws its own progress along the bottom edge.
+  const percent = duration > 0 ? Math.min(100, (progress / duration) * 100) : 0;
   const { removeTrack, loading } = useTracks();
   const [adding, setAdding] = useState(false);
   /** Two taps to remove an uploaded song: the first arms it, the second acts. */
@@ -183,6 +185,17 @@ export function Playlist() {
                       <Play size={12} strokeWidth={1.5} fill="currentColor" />
                     )}
                   </span>
+
+                  {/* A hairline of oxide across the row's foot: how much of
+                      this track is left, without a second timeline. */}
+                  {active && (
+                    <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px bg-ember/20">
+                      <span
+                        className="block h-px bg-ember transition-[width] duration-500 ease-linear"
+                        style={{ width: `${percent}%` }}
+                      />
+                    </span>
+                  )}
                 </button>
 
                 {track.uploaded && (
@@ -220,7 +233,7 @@ export function Playlist() {
         <motion.p
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: DUR.base, duration: DUR.page, ease: EASE_OUT }}
+          transition={EFFECTS.pageDelayed}
           className="mt-6 max-w-xl text-[11.5px] leading-relaxed text-muted-strong"
         >
           {t.playlist.placeholderNote}

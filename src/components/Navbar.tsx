@@ -1,11 +1,12 @@
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { Dialog } from "@base-ui/react/dialog";
+import clsx from "clsx";
+import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Menu, SlidersHorizontal, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { site } from "../data/site";
 import type { Route } from "../hooks/useHashRoute";
-import { useFocusTrap } from "../hooks/useFocusTrap";
 import { useLanguage } from "../hooks/useLanguage";
-import { DUR, EASE_OUT, ENTRY, stagger } from "../lib/motion";
+import { EFFECTS, SPRING, stagger } from "../lib/motion";
 import { LanguageSelector } from "./LanguageSelector";
 import { NotificationBell } from "./NotificationBell";
 
@@ -30,23 +31,11 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
   const { t } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
   const reduceMotion = useReducedMotion();
-  // The drawer covers the page, so focus stays inside it and Escape closes it.
-  const menuRef = useFocusTrap<HTMLDivElement>(menuOpen, () => setMenuOpen(false));
 
-  // Close the mobile drawer when the route changes, on Escape, and lock scroll.
+  // The drawer closes itself when the room changes.
   useEffect(() => {
     setMenuOpen(false);
   }, [route]);
-
-  useEffect(() => {
-    if (!menuOpen) return;
-    const originalOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow = originalOverflow;
-    };
-  }, [menuOpen]);
 
   return (
     <>
@@ -78,9 +67,10 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
                   href={`#/${item.route}`}
                   onClick={() => onNavigate(item.route)}
                   aria-current={active ? "page" : undefined}
-                  className={`nav-link inline-block text-[13px] font-medium max-w-full ${
-                    active ? "data-active" : ""
-                  }`}
+                  className={clsx(
+                    "nav-link inline-block max-w-full text-[13px] font-medium",
+                    active && "data-active",
+                  )}
                   data-active={active}
                 >
                   {/* The pill is one shared element, so it travels from the room
@@ -89,12 +79,8 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
                     <motion.span
                       layoutId="nav-room-pill"
                       aria-hidden="true"
-                      className="absolute inset-0 -z-10 rounded-full bg-ink"
-                      transition={
-                        reduceMotion
-                          ? { duration: 0 }
-                          : { duration: DUR.base, ease: EASE_OUT }
-                      }
+                      className="absolute inset-0 -z-10 rounded-full bg-ink shadow-[0_10px_22px_-14px_rgba(27,38,32,0.6)]"
+                      transition={reduceMotion ? { duration: 0 } : SPRING.pill}
                     />
                   )}
                   {t.nav[item.key]}
@@ -115,11 +101,12 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
               onClick={() => onNavigate("settings")}
               aria-label={t.nav.settings}
               aria-current={route === "settings" ? "page" : undefined}
-              className={`hidden h-11 w-11 items-center justify-center border transition-colors sm:inline-flex ${
+              className={clsx(
+                "hidden h-11 w-11 items-center justify-center border transition-colors sm:inline-flex",
                 route === "settings"
                   ? "border-ink text-ink"
-                  : "border-line text-muted-strong hover:border-plum hover:text-ink"
-              }`}
+                  : "border-line/80 text-muted-strong hover:border-navy/30 hover:text-ink",
+              )}
             >
               <SlidersHorizontal size={15} strokeWidth={1.5} aria-hidden="true" />
             </a>
@@ -137,20 +124,18 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
         </div>
       </header>
 
-      <AnimatePresence>
-        {menuOpen && (
-          <motion.div
-            ref={menuRef}
+      <Dialog.Root
+        open={menuOpen}
+        disablePointerDismissal
+        onOpenChange={(next) => setMenuOpen(next)}
+      >
+        <Dialog.Portal>
+          <Dialog.Backdrop className="dialog-backdrop fixed inset-0 z-[70] bg-scrim/45 backdrop-blur-[3px] lg:hidden" />
+          <Dialog.Popup
             id="mobile-menu"
-            role="dialog"
             aria-modal="true"
             aria-label={t.nav.primary}
-            tabIndex={-1}
-            className="sheet-frame z-[70] bg-mist outline-none lg:hidden"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: reduceMotion ? 0 : ENTRY.item.duration, ease: ENTRY.item.ease }}
+            className="dialog-popup sheet-frame z-[70] bg-mist outline-none lg:hidden"
           >
             <div className="flex h-16 shrink-0 items-center justify-between border-b border-line px-5">
               <span className="font-display text-[17px] text-ink">{site.title}</span>
@@ -166,7 +151,7 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
 
             <nav
               aria-label={t.nav.primary}
-              className="sheet-scroll px-6 py-6"
+              className="sheet-scroll flex flex-col px-6 py-6"
             >
               {/* `my-auto` centres the rooms when they fit and starts them at
                   the top when a short landscape screen cannot hold them. */}
@@ -178,28 +163,34 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
                   onClick={() => onNavigate(item.route)}
                   initial={reduceMotion ? false : { opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{
-                    delay: reduceMotion ? 0 : stagger(index, 0.05),
-                    duration: reduceMotion ? 0 : DUR.base,
-                    ease: EASE_OUT,
-                  }}
+                  transition={
+                    reduceMotion ? { duration: 0 } : { ...EFFECTS.item, delay: stagger(index, 0.05) }
+                  }
                   aria-current={route === item.route ? "page" : undefined}
                   className="group flex items-center justify-between border-b border-line py-5 text-left first:border-t"
                 >
-                  <span
-                    className={`font-display text-[1.75rem] leading-none ${
-                      route === item.route ? "text-ink" : "text-navy"
-                    }`}
-                  >
-                    {t.nav[item.key]}
+                  <span className="flex items-baseline gap-4">
+                    {/* The rooms are numbered like the archive's pages. */}
+                    <span aria-hidden="true" className="serial text-[10px] text-muted-strong">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
+                    <span
+                      className={clsx(
+                        "font-display text-[1.75rem] leading-none",
+                        route === item.route ? "text-ink" : "text-navy",
+                      )}
+                    >
+                      {t.nav[item.key]}
+                    </span>
                   </span>
                   <ArrowUpRight
                     size={16}
                     strokeWidth={1.5}
                     aria-hidden="true"
-                    className={`transition-colors ${
-                      route === item.route ? "text-ember" : "text-muted-strong"
-                    }`}
+                    className={clsx(
+                      "transition-colors",
+                      route === item.route ? "text-ember" : "text-muted-strong",
+                    )}
                   />
                 </motion.a>
               ))}
@@ -217,9 +208,9 @@ export function Navbar({ route, onNavigate }: NavbarProps) {
                 {t.nav.settings}
               </a>
             </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+          </Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
     </>
   );
 }

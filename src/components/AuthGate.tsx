@@ -11,7 +11,7 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { Ambient } from "./Ambient";
 import { art } from "../data/art";
 import { site } from "../data/site";
-import { DUR, EASE_OUT, EASE_SOFT } from "../lib/motion";
+import { EFFECTS } from "../lib/motion";
 import { useAuth } from "../hooks/useAuth";
 import { useLanguage } from "../hooks/useLanguage";
 import { LanguageSelector } from "./LanguageSelector";
@@ -61,7 +61,7 @@ function AuthShell({ children }: { children: ReactNode }) {
           <motion.div
             initial={{ opacity: 0, y: reduceMotion ? 0 : 8 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: DUR.page, ease: EASE_SOFT }}
+            transition={EFFECTS.page}
             className="w-full max-w-md"
           >
             {children}
@@ -359,15 +359,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
         }
         initial={reduceMotion ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        exit={
-          reduceMotion
-            ? { opacity: 0 }
-            : { opacity: 0, y: -8, transition: { duration: DUR.quick, ease: EASE_OUT } }
-        }
-        transition={{
-          duration: reduceMotion ? 0 : status === "ready" ? DUR.page : DUR.base,
-          ease: EASE_OUT,
-        }}
+        exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -8, transition: EFFECTS.quick }}
+        transition={reduceMotion ? { duration: 0 } : status === "ready" ? EFFECTS.app : EFFECTS.list}
       >
         {renderScreen()}
       </motion.div>

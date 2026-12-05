@@ -1,6 +1,8 @@
+import { motion } from "framer-motion";
 import { ArrowUpRight, Bookmark } from "lucide-react";
 import { useLanguage } from "../hooks/useLanguage";
 import { useMediaQuery } from "../hooks/useMediaQuery";
+import { EFFECTS } from "../lib/motion";
 import type { Letter } from "../types";
 import { formatDate, formatShortDate } from "../utils/format";
 import { letterIdentity } from "../utils/identity";
@@ -14,6 +16,12 @@ interface LetterCardProps {
   onToggleFavorite: () => void;
   /** Today in the shared zone, so a sealed letter opens on the same morning. */
   today: string;
+  /**
+   * True while this letter's print is in the reader. The card then renders a
+   * plain copy, so the reader is the only element wearing that layoutId and the
+   * print can travel back to this slot when the reader closes.
+   */
+  photoTaken?: boolean;
 }
 
 /** A letter in the archive: date, collection, excerpt, print, and a bookmark. */
@@ -23,6 +31,7 @@ export function LetterCard({
   isFavorite,
   onToggleFavorite,
   today,
+  photoTaken = false,
 }: LetterCardProps) {
   const { t, language, locale } = useLanguage();
   const body = letter.content[language];
@@ -130,13 +139,29 @@ export function LetterCard({
           <div className="flex w-40 shrink-0 flex-col items-end gap-3">
             {letter.image && (
               <span className="photo block w-full">
-                <img
-                  src={letter.image}
-                  alt=""
-                  loading="lazy"
-                  decoding="async"
-                  className="aspect-[4/3] w-full object-cover"
-                />
+                {/* The print is the shared element: it travels from the card
+                    into the reader instead of being drawn twice. While the
+                    reader holds it, the card keeps the space with a plain
+                    copy so only one element owns the layoutId. */}
+                {photoTaken ? (
+                  <img
+                    src={letter.image}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-[4/3] w-full object-cover"
+                  />
+                ) : (
+                  <motion.img
+                    layoutId={`letter-photo-${letter.id}`}
+                    transition={EFFECTS.sheet}
+                    src={letter.image}
+                    alt=""
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-[4/3] w-full object-cover"
+                  />
+                )}
               </span>
             )}
             {decor.length > 0 && (

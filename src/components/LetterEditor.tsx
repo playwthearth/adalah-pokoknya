@@ -1,6 +1,6 @@
+import { Dialog } from "@base-ui/react/dialog";
 import { Camera, ChevronDown, Loader2, Plus, Upload, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { createPortal } from "react-dom";
 import {
   decorGlyph,
   decorName,
@@ -13,7 +13,6 @@ import {
 import { storageKeys } from "../data/site";
 import type { LetterDraft } from "../hooks/useLetters";
 import { useAuth } from "../hooks/useAuth";
-import { useFocusTrap } from "../hooks/useFocusTrap";
 import { useLanguage } from "../hooks/useLanguage";
 import { useSettings } from "../hooks/useSettings";
 import type { Letter, LetterCategory, LetterDecor } from "../types";
@@ -160,26 +159,12 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
   /** The camera, where the browser supports it; elsewhere this is the same picker. */
   const cameraInput = useRef<HTMLInputElement>(null);
 
-  const sheetRef = useFocusTrap<HTMLDivElement>(true, () => {
-    if (!busy) onClose();
-  });
-
   /** The picked photo's preview; the module owns its object URL. */
   const [picked, setPicked] = useState<PreparedPhoto | null>(null);
   const existingUrl = removeExisting ? null : (letter?.image ?? null);
   const preview = picked?.url ?? existingUrl;
 
   useEffect(() => () => picked?.release(), [picked]);
-
-  // The sheet covers the page, so the archive behind it must not scroll.
-  useEffect(() => {
-    const original = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow = original;
-    };
-  }, []);
 
   // Unfinished words are kept on this device, so closing the sheet is never a
   // way to lose them. Saving the letter clears the copy.
@@ -385,21 +370,30 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
     </div>
   );
 
-  // Portalled to <body>: the page transition leaves a CSS filter on an
-  // ancestor, which would otherwise pin this sheet to the document.
-  return createPortal(
-    <div
-      ref={sheetRef}
-      tabIndex={-1}
-      role="dialog"
-      aria-modal="true"
-      aria-label={editing ? t.letters.editTitle : t.letters.addTitle}
-      className="sheet-frame z-[88] bg-scrim/60 outline-none sm:px-8 sm:py-6 sm:backdrop-blur-sm"
+  // A draft is worth more than an accidental outside tap, so Escape is the only
+  // way out; while a save or a photo is in flight it is refused entirely.
+  return (
+    <Dialog.Root
+      open
+      disablePointerDismissal
+      onOpenChange={(next, details) => {
+        if (next) return;
+
+        if (busy) details.cancel();
+        else onClose();
+      }}
     >
-      <form
-        onSubmit={submit}
-        className="sheet-enter flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-mist sm:mx-auto sm:max-h-full sm:max-w-4xl sm:flex-none sm:border sm:border-line sm:shadow-panel"
-      >
+      <Dialog.Portal>
+        <Dialog.Backdrop className="dialog-backdrop fixed inset-0 z-[88] bg-scrim/60 backdrop-blur-sm" />
+        <Dialog.Popup
+          aria-modal="true"
+          aria-label={editing ? t.letters.editTitle : t.letters.addTitle}
+          className="dialog-popup sheet-frame z-[88] px-0 outline-none sm:px-8 sm:py-6"
+        >
+          <form
+            onSubmit={submit}
+            className="flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-mist sm:mx-auto sm:max-h-full sm:max-w-4xl sm:flex-none sm:border sm:border-line sm:shadow-panel"
+          >
         <header className="flex shrink-0 items-start justify-between gap-4 border-b border-line/70 px-5 py-4 sm:border-0 sm:p-8 sm:pb-0">
           <p className="label pt-2">{editing ? t.letters.editTitle : t.letters.addTitle}</p>
           <button
@@ -823,7 +817,7 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
           <button
             type="submit"
             disabled={busy || preparing || !title.trim() || !body.trim() || !date}
-            className={`${actionClass} flex-1 border-navy/70 font-mono text-navy hover:bg-navy hover:text-mist disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none`}
+            className={`${actionClass} flex-1 border-ink bg-ink font-mono text-mist hover:border-navy hover:bg-navy disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none`}
           >
             {(busy || preparing) && (
               <Loader2 size={12} strokeWidth={1.5} className="animate-spin" aria-hidden="true" />
@@ -849,8 +843,9 @@ export function LetterEditor({ letter, onClose, onSave }: LetterEditorProps) {
             {t.letters.languageHint}
           </p>
         </footer>
-      </form>
-    </div>,
-    document.body,
+          </form>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

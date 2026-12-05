@@ -19,7 +19,7 @@ import { useLetters } from "../hooks/useLetters";
 import { useNotifications } from "../hooks/useNotifications";
 import { useNow } from "../hooks/useNow";
 import { useSettings } from "../hooks/useSettings";
-import { DUR, EASE_OUT, stagger } from "../lib/motion";
+import { EFFECTS, stagger } from "../lib/motion";
 import type { Letter, LetterCategory } from "../types";
 import { zonedDateKey } from "../utils/format";
 import { isSealed } from "../utils/seal";
@@ -423,7 +423,7 @@ export function Letters() {
                   <motion.li
                     key={letter.id}
                     layout
-                    transition={{ duration: DUR.base, ease: EASE_OUT }}
+                    transition={EFFECTS.list}
                     className={justAdded === letter.id ? "arrival" : undefined}
                   >
                     {/* The shelf fills in sequence, like cards laid down one
@@ -431,6 +431,7 @@ export function Letters() {
                     <Reveal delay={stagger(index)}>
                       <LetterCard
                         letter={letter}
+                        photoTaken={active?.id === letter.id}
                         onOpen={() => openLetter(letter.id)}
                         isFavorite={favorites.isFavorite(letter.id)}
                         onToggleFavorite={() => void favorites.toggle(letter.id)}

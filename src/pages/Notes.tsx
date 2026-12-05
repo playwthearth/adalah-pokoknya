@@ -24,7 +24,7 @@ import { useNotifications } from "../hooks/useNotifications";
 import { useNow } from "../hooks/useNow";
 import { useSettings } from "../hooks/useSettings";
 import type { Note, NoteKind } from "../types";
-import { DUR, EASE_OUT } from "../lib/motion";
+import { EFFECTS } from "../lib/motion";
 import { formatClockInZone, formatDate, hoursUntilMidnight, zonedDateKey } from "../utils/format";
 import { noteIdentity } from "../utils/identity";
 
@@ -461,7 +461,7 @@ export function Notes() {
                 initial={{ opacity: 0, y: 8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, scale: 0.98 }}
-                transition={{ duration: DUR.base, ease: EASE_OUT }}
+                transition={EFFECTS.list}
                 className={`note-card identity ${noteIdentity(
                   note.kind,
                 )} id-sheet rail group grid gap-3 border border-l-2 px-4 py-5 t-colour sm:grid-cols-[170px_minmax(0,1fr)] sm:gap-8 sm:px-6 sm:py-6`}

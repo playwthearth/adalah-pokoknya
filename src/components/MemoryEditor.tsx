@@ -1,9 +1,8 @@
+import { Dialog } from "@base-ui/react/dialog";
 import { Crop, Loader2, Trash2, Upload, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { createPortal } from "react-dom";
 import type { MemoryDraft } from "../hooks/useMemories";
 import { photos } from "../lib/privatePhotos";
-import { useFocusTrap } from "../hooks/useFocusTrap";
 import { useLanguage } from "../hooks/useLanguage";
 import type { Memory, MemoryTag } from "../types";
 import { PhotoCropper } from "./PhotoCropper";
@@ -39,15 +38,6 @@ export function MemoryEditor({ memory, onClose, onSave, onDelete }: MemoryEditor
   const [error, setError] = useState<string | null>(null);
   const fileInput = useRef<HTMLInputElement>(null);
 
-  // Escape leaves cropping first, then the sheet. The trap owns focus and the
-  // Escape key itself, so it replaces the old document listener.
-  const sheetRef = useFocusTrap<HTMLDivElement>(true, () => {
-    if (busy) return;
-
-    if (cropSource) setCropSource(null);
-    else onClose();
-  });
-
   // A freshly chosen file wins over the photo that is already saved.
   const preview = useMemo(
     () => (photo ? URL.createObjectURL(photo) : (memory?.image ?? null)),
@@ -63,16 +53,6 @@ export function MemoryEditor({ memory, onClose, onSave, onDelete }: MemoryEditor
 
     return undefined;
   }, [photo, preview]);
-
-  // The sheet covers the page, so the archive behind it must not scroll.
-  useEffect(() => {
-    const original = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow = original;
-    };
-  }, []);
 
   const chooseFile = async (file: File | null) => {
     setError(null);
@@ -159,17 +139,29 @@ export function MemoryEditor({ memory, onClose, onSave, onDelete }: MemoryEditor
     }
   };
 
-  // Portalled to <body>: a filtered ancestor would become the containing block
-  // for this fixed sheet and pin it to the document.
-  return createPortal(
-    <div
-      ref={sheetRef}
-      tabIndex={-1}
-      className="sheet-frame z-[88] bg-scrim/60 outline-none sm:px-8 sm:py-6 sm:backdrop-blur-sm"
-      role="dialog"
-      aria-modal="true"
-      aria-label={memory ? t.memories.editing : t.memories.creating}
+  // Escape leaves cropping first, then the sheet; a save in flight refuses it.
+  return (
+    <Dialog.Root
+      open
+      disablePointerDismissal
+      onOpenChange={(next, details) => {
+        if (next) return;
+
+        if (busy) {
+          details.cancel();
+        } else if (cropSource) {
+          details.cancel();
+          setCropSource(null);
+        } else onClose();
+      }}
     >
+      <Dialog.Portal>
+        <Dialog.Backdrop className="dialog-backdrop fixed inset-0 z-[88] bg-scrim/60 backdrop-blur-sm" />
+        <Dialog.Popup
+          aria-modal="true"
+          aria-label={memory ? t.memories.editing : t.memories.creating}
+          className="dialog-popup sheet-frame z-[88] outline-none sm:px-8 sm:py-6"
+        >
       <form
         onSubmit={submit}
         className="flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-mist sm:mx-auto sm:max-h-full sm:max-w-xl sm:flex-none sm:border sm:border-line sm:shadow-panel"
@@ -206,10 +198,12 @@ export function MemoryEditor({ memory, onClose, onSave, onDelete }: MemoryEditor
                   width={1184}
                   height={880}
                   decoding="async"
-                  className="mx-auto block max-h-[min(56vh,420px)] w-auto max-w-full"
+                  // Kept below the fold-line: the words are the point, the photo
+                  // is the reminder, so the title and message stay in reach.
+                  className="mx-auto block max-h-[min(40vh,300px)] w-auto max-w-full"
                 />
               ) : (
-                <div className="flex aspect-[4/3] items-center justify-center">
+                <div className="flex aspect-[16/10] max-h-[min(32vh,240px)] items-center justify-center">
                   <span className="label text-[9px]">{t.memories.noPhoto}</span>
                 </div>
               )}
@@ -353,7 +347,7 @@ export function MemoryEditor({ memory, onClose, onSave, onDelete }: MemoryEditor
           <button
             type="submit"
             disabled={busy || !title.trim() || !date}
-            className={`${actionClass} flex-1 border-navy/70 font-mono text-navy hover:bg-navy hover:text-mist disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none`}
+            className={`${actionClass} flex-1 border-ink bg-ink font-mono text-mist hover:border-navy hover:bg-navy disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none`}
           >
             {busy && (
               <Loader2 size={12} strokeWidth={1.5} className="animate-spin" aria-hidden="true" />
@@ -383,7 +377,8 @@ export function MemoryEditor({ memory, onClose, onSave, onDelete }: MemoryEditor
           )}
         </footer>
       </form>
-    </div>,
-    document.body,
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

@@ -17,11 +17,17 @@ export function MiniPlayer({ onOpenPlaylist }: MiniPlayerProps) {
       data-player=""
       className="fixed inset-x-0 bottom-0 z-40 border border-b-0 border-line/80 bg-mist/92 pb-[env(safe-area-inset-bottom)] shadow-bar backdrop-blur-md"
     >
-      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-px bg-line/70">
+      <div aria-hidden="true" className="absolute inset-x-0 top-0 h-[2px] bg-line/70">
         <div
-          className="t-width h-px bg-gradient-to-r from-rose/80 to-sky/80"
+          className="t-width relative h-[2px] bg-gradient-to-r from-rose/80 to-sky/80"
           style={{ width: `${percent}%` }}
-        />
+        >
+          {/* The head marks where the needle sits, so the bar reads as a playhead;
+              at zero there is no needle yet, only the empty track. */}
+          {percent > 0 && (
+            <span className="absolute right-0 top-1/2 h-1.5 w-1.5 -translate-y-1/2 translate-x-1/2 rounded-full bg-ember" />
+          )}
+        </div>
       </div>
 
       <div className="mx-auto flex h-[64px] max-w-6xl items-center gap-2.5 px-3 sm:gap-5 sm:px-8">

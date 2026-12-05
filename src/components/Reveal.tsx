@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from "framer-motion";
 import type { ReactNode } from "react";
-import { DUR, EASE_OUT } from "../lib/motion";
+import { EFFECTS } from "../lib/motion";
 
 /** Below 640px the blur is dropped: a phone GPU pays for it on every scroll. */
 const canBlurReveal =
@@ -47,7 +47,7 @@ export function Reveal({
       animate={immediate ? visible : undefined}
       whileInView={immediate ? undefined : visible}
       viewport={immediate ? undefined : { once: true, amount: 0.15 }}
-      transition={{ duration: DUR.reveal, delay, ease: EASE_OUT }}
+      transition={{ ...EFFECTS.reveal, delay }}
     >
       {children}
     </motion.div>

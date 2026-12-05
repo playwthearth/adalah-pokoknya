@@ -1,8 +1,18 @@
 import type { Transition } from "framer-motion";
 
 /**
- * One motion grammar: every timing and curve comes from here. CSS cannot import
- * TypeScript, so `applyMotionTokens()` publishes them to `:root` as custom properties.
+ * One motion grammar: every timing, curve and spring comes from here. CSS
+ * cannot import TypeScript, so `applyMotionTokens()` publishes the timings to
+ * `:root` as custom properties.
+ *
+ * Two kinds of movement, kept apart on purpose:
+ * - `EFFECTS` time a change a surface makes: a hover, a fade, a row arriving.
+ * - `SPRING` carries a change the page makes to its own layout: a room swap,
+ *   the reader arriving from its card, the travelling nav pill.
+ *
+ * Components name the effect they want; they never compose a duration and a
+ * curve themselves. That is what keeps one beat from drifting out of the
+ * others when the design changes.
  */
 
 /** The paper settling: decelerates hard, so nothing appears to bounce. */
@@ -47,33 +57,59 @@ export const INTRO_MS = { flap: 160, rise: 640, done: 1500 } as const;
 /** Typing cadence, in milliseconds. */
 export const TYPE_MS = { step: 32 } as const;
 
-/** The room swap in App: a short lift and a fade, never a cross-dissolve. */
+/**
+ * The physical half of the grammar. Stiffness is high enough that a surface
+ * feels set down rather than dragged, damping high enough that it lands
+ * without a bounce — the almanac never wobbles.
+ */
+export const SPRING = {
+  /** A room being set down: the largest move in the app. */
+  room: { type: "spring", stiffness: 190, damping: 26, mass: 0.9 } satisfies Transition,
+  /** A sheet or a reader arriving: a little quicker, a little firmer. */
+  sheet: { type: "spring", stiffness: 220, damping: 30, mass: 0.9 } satisfies Transition,
+  /** The nav pill travelling between rooms: small, so it may be crisp. */
+  pill: { type: "spring", stiffness: 380, damping: 34, mass: 0.6 } satisfies Transition,
+};
+
+/**
+ * One effect, one name. Reach for these instead of writing a duration and a
+ * curve at the call site.
+ */
+export const EFFECTS = {
+  /** The app settling over the cover. */
+  app: { duration: DUR.page, ease: EASE_OUT },
+  /** A screen-sized surface opening (a gate, a page). */
+  page: { duration: DUR.page, ease: EASE_SOFT },
+  /** The copy under a list, arriving a beat after the list itself. */
+  pageDelayed: { duration: DUR.page, ease: EASE_SOFT, delay: DUR.base },
+  /** A card, a toast or a row arriving a beat after its neighbours. */
+  item: { duration: DUR.base, ease: EASE_SOFT },
+  /** A list re-sorting itself under the pointer: out, not soft. */
+  list: { duration: DUR.base, ease: EASE_OUT },
+  /** A press, a scrim, anything quick enough not to be waited on. */
+  quick: { duration: DUR.quick, ease: EASE_SOFT },
+  /** A passage revealed as it is scrolled into view. */
+  reveal: { duration: DUR.reveal, ease: EASE_OUT },
+  /** A figure counting up to its value. */
+  counter: { duration: DUR.counter, ease: EASE_OUT },
+  /** A sheet or reader arriving on its spring. */
+  sheet: SPRING.sheet,
+  /** The travelling nav pill. */
+  pill: SPRING.pill,
+} satisfies Record<string, Transition>;
+
+/** The room swap: the sheet lifts away, the next one is set down. */
+const ROOM_SWAP: Transition = {
+  y: SPRING.room,
+  opacity: { duration: DUR.quick, ease: EASE_OUT },
+};
+
 export const roomChange = {
   initial: { opacity: 0, y: 10 },
   animate: { opacity: 1, y: 0 },
-  transition: { duration: DUR.room, ease: EASE_OUT },
-} as const;
-
-/** A dialog's own panel: it rises into place, the page underneath holds still. */
-export const panelRise: Transition = { duration: DUR.room, ease: EASE_SOFT };
-
-/**
- * The four entrances the almanac actually uses, so a dialog, a drawer, a toast
- * and a room change all answer at the same tempo. Components name the beat
- * rather than re-deriving a duration and curve each time.
- */
-export const ENTRY = {
-  /** The app settling over the cover. */
-  app: { duration: DUR.page, ease: EASE_OUT },
-  /** A room changing, a sheet arriving. */
-  room: { duration: DUR.room, ease: EASE_OUT },
-  /** A panel rising into place. */
-  sheet: { duration: DUR.room, ease: EASE_SOFT },
-  /** A scrim, a dropdown, a toast: quick enough not to be waited on. */
-  quick: { duration: DUR.quick, ease: EASE_SOFT },
-  /** A card or row arriving a beat after its neighbours. */
-  item: { duration: DUR.base, ease: EASE_SOFT },
-} as const;
+  exit: { opacity: 0, y: -6, transition: ROOM_SWAP },
+  transition: ROOM_SWAP,
+};
 
 /** Items arrive a beat apart; the delay is capped so a long list never crawls. */
 export function stagger(index: number, step = 0.045, ceiling = 0.36): number {

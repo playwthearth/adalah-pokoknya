@@ -13,8 +13,9 @@
    It does NOT import `globals.css`, and it defines several semantic addresses that
    also exist in `globals.css` (`.btn-quiet`, `.btn-solid`, `.btn-line`, `.field`,
    `.control`, `.chip`, `.nav-link`, `.toast-card`, `.bell-panel`, `.notice`,
-   `.pending`, `.identity.id-subaru/.id-saku/.id-shared`, `.settle`, `.rule-draw`,
-   plus several keyframes). Where a name appears in both files, the production
+   `.pending`, `.identity.id-subaru/.id-saku/.id-shared`, plus the `rise-in` and
+   `rule-draw` keyframes). It defines no `.settle` or `.rule-draw` classes; those
+   belong to `globals.css`. Where a name appears in both files, the production
    meaning is the one in `globals.css`. This draft is not authoritative.
 
    Relationship to the live sheet:
@@ -49,13 +50,17 @@
      `.btn-solid`, `.btn-line`, `.field`, `.control`, `.chip`, `.nav-link`,
      `.toast-card`, `.bell-panel`, `.notice`, `.pending`, `.empty-surface`,
      `.identity.id-subaru`, `.identity.id-saku`, `.identity.id-shared`, and the
-     shared entrance/exit grammar (`.rise-in`, `.fade-in`, `.settle`, `.rule-draw`).
-   - Duplicated in both files as both a class and a keyframe (production meaning is
-     the globals.css version unless a comment here says otherwise): `.settle` and
-     `.rule-draw` as classes, plus the `rise-in`, `fade-in`, `settle`, and
-     `rule-draw` keyframes. The `caret-blink`, `signal`, `equalizer`, `vinyl-spin`,
-     `bloom-in`, `ticker`, `ember-breathe`, `pulse-ring`, and `orbit` families are
-     defined only in `globals.css` and are not mirrored here.
+     entrance/exit keyframes (`rise-in`, `fade-in`, `settle`, `rule-draw`). The
+     draft defines no `.settle` or `.rule-draw` classes.
+   - Shared with `globals.css` as keyframes only: `rule-draw` (identical) and
+     `rise-in` (same name, different values — this draft rises from 10px and scale
+     0.995, the live sheet from 12px). No class of either name is defined here:
+     `.settle` and `.rule-draw` as classes belong to `globals.css`, and its
+     `.settle` runs a `settle-in` keyframe. The `fade-in` and `settle` keyframes
+     below are draft-only; `globals.css` defines neither. The `caret-blink`,
+     `signal`, `equalizer`, `vinyl-spin`, `bloom-in`, `ticker`, `ember-breathe`,
+     `pulse-ring`, and `orbit` families are defined only in `globals.css` and are
+     not mirrored here.
 
    If a line below looks like it could silently disagree with `globals.css`,
    treat it as a draft candidate until reconciled.
@@ -94,12 +99,11 @@
 /* ═══ Entrance / exit grammar ═════════════════════════════════════════════
    Every sheet in this app answers the same way to being shown and hidden, and
    every entrance ends in its visible state so reduced-motion can show the end
-   state without leaving anything invisible or displaced. These duplicates of
-   globals.css (`rise-in`, `fade-in`, `settle`, `rule-draw`) were not removed this
-   pass: globals.css defines `.settle` / `.rule-draw` as classes that point at its
-   own `settle-in` / `rule-draw` keyframes, while this draft defines separate
-   `rise-in` / `fade-in` / `settle` / `rule-draw` keyframes. They are listed as
-   duplicated in the header until their meaning is reconciled line-by-line. */
+   state without leaving anything invisible or displaced. `rule-draw` is identical
+   to its `globals.css` namesake and `rise-in` differs in its values; `fade-in`
+   and `settle` are draft-only (the live sheet names its equivalent `settle-in`).
+   No `.settle` or `.rule-draw` class is defined in this file — `globals.css` owns
+   both, and its `.settle` runs `settle-in`. */
 
 @keyframes rise-in {
   from {
@@ -182,7 +186,7 @@
 }
 
 .btn-quiet {
-  border-color: var(--btn-quiet-border);
+  border: var(--btn-quiet-border);
   background-color: var(--btn-quiet-bg);
   color: var(--btn-quiet-color);
 }
@@ -230,7 +234,7 @@
 }
 
 .btn-solid {
-  border-color: var(--btn-solid-border);
+  border: var(--btn-solid-border);
   background-color: var(--btn-solid-bg);
   color: var(--btn-solid-color);
 }
@@ -271,7 +275,7 @@
 }
 
 .btn-line {
-  border-color: var(--btn-line-border);
+  border: var(--btn-line-border);
   background-color: var(--btn-line-bg);
   color: var(--btn-line-color);
 }
@@ -357,7 +361,7 @@
 }
 
 .field {
-  border-color: var(--field-border);
+  border: var(--field-border);
   background-color: var(--field-bg);
   color: var(--field-color);
 }
@@ -394,7 +398,7 @@
 }
 
 .control {
-  border-color: var(--control-border);
+  border: var(--control-border);
   background-color: var(--control-bg);
   color: var(--control-color);
 }
@@ -470,7 +474,7 @@
 }
 
 .chip {
-  border-color: var(--chip-border);
+  border: var(--chip-border);
   background-color: var(--chip-bg);
   color: var(--chip-color);
 }
@@ -630,7 +634,7 @@
   --pending-border: color-mix(in srgb, var(--color-line) 78%, transparent);
 
   background-color: var(--pending-bg);
-  border: var(--pending-border);
+  border: 1px solid var(--pending-border);
 }
 
 /* ═══ Responsive finish ════════════════════════════════════════════════════

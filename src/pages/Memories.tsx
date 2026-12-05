@@ -212,8 +212,24 @@ export function Memories() {
         </div>
       ) : (
         <ol className="mt-10 border-t border-line">
-          {visible.map((memory, index) => (
+          {visible.map((memory, index) => {
+            const year = memory.date.slice(0, 4);
+            // A year opens a band the first time it appears, so the archive
+            // reads as a chronology instead of one undivided column.
+            const opensYear = index === 0 || visible[index - 1].date.slice(0, 4) !== year;
+            const inYear = visible.filter((entry) => entry.date.slice(0, 4) === year).length;
+
+            return (
             <li key={memory.id} className="border-b border-line">
+              {opensYear && (
+                <div className="flex items-baseline gap-4 pb-1 pt-7">
+                  <span className="font-display text-[15px] leading-none text-ink">{year}</span>
+                  <span aria-hidden="true" className="h-px flex-1 bg-line" />
+                  <span className="serial text-[10px] text-muted-strong">
+                    {String(inYear).padStart(2, "0")}
+                  </span>
+                </div>
+              )}
               {/* Prints arrive in order, a beat apart, never all at once. */}
               <Reveal delay={stagger(index)} distance={14}>
                 <MemoryCard
@@ -224,7 +240,8 @@ export function Memories() {
                 />
               </Reveal>
             </li>
-          ))}
+            );
+          })}
         </ol>
       )}
 

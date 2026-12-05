@@ -1,11 +1,11 @@
+import { Dialog } from "@base-ui/react/dialog";
+import clsx from "clsx";
 import { motion, useReducedMotion } from "framer-motion";
 import { Bookmark, ChevronLeft, ChevronRight, Pencil, Trash2, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type UIEvent } from "react";
-import { createPortal } from "react-dom";
 import { dictionaries } from "../i18n";
-import { useFocusTrap } from "../hooks/useFocusTrap";
 import { useLanguage } from "../hooks/useLanguage";
-import { ENTRY, panelRise } from "../lib/motion";
+import { EFFECTS } from "../lib/motion";
 import type { Letter } from "../types";
 import { formatDate, formatShortDate } from "../utils/format";
 import { letterIdentity } from "../utils/identity";
@@ -51,12 +51,13 @@ export function LetterReader({
 }: LetterReaderProps) {
   const { t, language, locale } = useLanguage();
   const reduceMotion = useReducedMotion();
-  const panelRef = useFocusTrap<HTMLDivElement>(true, onClose);
   const scrollRef = useRef<HTMLDivElement>(null);
   const [progress, setProgress] = useState(0);
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState(false);
+  /** True once a close has been asked for: the sheet retreats before it leaves. */
+  const [leaving, setLeaving] = useState(false);
 
   const stamps = (letter.decor ?? []).filter((item) => item.kind === "stamp");
   const collage = (letter.decor ?? []).filter((item) => item.kind !== "stamp");
@@ -68,15 +69,6 @@ export function LetterReader({
   // While the sheet is tied the words are not on it at all, only the knot.
   const sealed = isSealed(letter.sealedUntil, today);
   const sealDays = sealed && letter.sealedUntil ? daysUntil(letter.sealedUntil, today) : 0;
-
-  useEffect(() => {
-    const original = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-
-    return () => {
-      document.body.style.overflow = original;
-    };
-  }, []);
 
   // Left and right move through the collection; typing in a field is left alone.
   useEffect(() => {
@@ -132,6 +124,18 @@ export function LetterReader({
     setProgress(next);
   };
 
+  /** One exit path, so Escape, the close control and a deletion all retreat. */
+  const requestClose = useCallback(() => setLeaving(true), []);
+
+  // If the exit is interrupted (a background tab, a reduced-motion frame), the
+  // reader must still leave rather than strand the page behind it.
+  useEffect(() => {
+    if (!leaving) return;
+    const timer = window.setTimeout(onClose, 700);
+
+    return () => window.clearTimeout(timer);
+  }, [leaving, onClose]);
+
   const remove = async () => {
     if (!confirmDelete) {
       setConfirmDelete(true);
@@ -144,7 +148,7 @@ export function LetterReader({
 
     try {
       await onDelete();
-      onClose();
+      requestClose();
     } catch (failure) {
       console.error("[letters] delete failed", failure);
       setDeleteError(true);
@@ -156,28 +160,40 @@ export function LetterReader({
   const percent = Math.round(progress * 100);
   const tone = letterIdentity(letter.category);
 
-  return createPortal(
-    <motion.div
-      className="fixed inset-0 z-[90] flex items-stretch justify-center sm:items-center sm:p-6"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      transition={{ duration: reduceMotion ? 0 : ENTRY.quick.duration }}
+  return (
+    <Dialog.Root
+      open
+      onOpenChange={(next) => {
+        if (!next) requestClose();
+      }}
     >
-      <div className="absolute inset-0 bg-scrim/55 backdrop-blur-[3px]" onClick={onClose} aria-hidden="true" />
-
-      <motion.div
-        ref={panelRef}
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="letter-reader-title"
-        tabIndex={-1}
-        initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 10 }}
-        transition={reduceMotion ? { duration: 0 } : panelRise}
-        className={`identity ${tone} id-sheet relative flex h-[100dvh] max-h-[100dvh] w-full flex-col pt-[env(safe-area-inset-top,0px)] outline-none sm:h-auto sm:max-h-[92dvh] sm:max-w-3xl sm:border sm:shadow-panel`}
-      >
+      <Dialog.Portal>
+        <Dialog.Backdrop className="dialog-backdrop fixed inset-0 z-[90] bg-scrim/55 backdrop-blur-[3px]" />
+        <Dialog.Popup
+          aria-modal="true"
+          aria-labelledby="letter-reader-title"
+          render={
+            <motion.div
+              initial={reduceMotion ? false : { opacity: 0, y: 24, scale: 0.99 }}
+              animate={
+                leaving
+                  ? { opacity: 0, y: 24, scale: 0.99, transition: EFFECTS.item }
+                  : { opacity: 1, y: 0, scale: 1 }
+              }
+              transition={EFFECTS.sheet}
+              onAnimationComplete={() => {
+                if (leaving) onClose();
+              }}
+              className={clsx(
+                "identity id-sheet fixed inset-0 z-[90] m-auto flex h-[100dvh] max-h-[100dvh] w-full flex-col pt-[env(safe-area-inset-top,0px)] outline-none",
+                // `h-fit`: the sheet is as tall as the letter, capped at 92dvh,
+                // rather than filling the viewport through `inset-0`.
+                "sm:h-fit sm:max-h-[92dvh] sm:max-w-3xl sm:border sm:shadow-panel",
+                tone,
+              )}
+            />
+          }
+        >
         <div
           role="progressbar"
           aria-label={t.letters.readingProgress}
@@ -194,7 +210,7 @@ export function LetterReader({
 
         <button
           type="button"
-          onClick={onClose}
+          onClick={requestClose}
           aria-label={t.common.close}
           className="absolute right-3 top-4 z-20 inline-flex h-11 w-11 items-center justify-center border border-line/70 bg-mist/95 text-muted-strong transition-colors hover:border-navy/30 hover:text-ink"
         >
@@ -278,7 +294,9 @@ export function LetterReader({
                     {/* A print mounted on the sheet: wide enough to read, centred so
                     it never leaves a lopsided gap, and never cropped. */}
                     <span className="polaroid mx-auto block w-full max-w-[32rem]">
-                      <img
+                      <motion.img
+                        layoutId={`letter-photo-${letter.id}`}
+                        transition={EFFECTS.sheet}
                         src={letter.image}
                         alt={t.letters.photoAlt}
                         loading="lazy"
@@ -406,8 +424,8 @@ export function LetterReader({
             <ChevronRight size={14} strokeWidth={1.5} aria-hidden="true" />
           </button>
         </footer>
-      </motion.div>
-    </motion.div>,
-    document.body,
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

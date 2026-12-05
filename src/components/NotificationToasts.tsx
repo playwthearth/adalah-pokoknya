@@ -4,7 +4,7 @@ import type { Route } from "../hooks/useHashRoute";
 import { useLanguage } from "../hooks/useLanguage";
 import type { NotificationKind } from "../hooks/useNotifications";
 import { useNotifications } from "../hooks/useNotifications";
-import { ENTRY } from "../lib/motion";
+import { EFFECTS } from "../lib/motion";
 import { relativeTime } from "../utils/format";
 
 interface NotificationToastsProps {
@@ -39,7 +39,7 @@ export function NotificationToasts({ onNavigate }: NotificationToastsProps) {
             initial={{ opacity: 0, y: -12 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: reduceMotion ? 0 : ENTRY.item.duration, ease: ENTRY.item.ease }}
+            transition={reduceMotion ? { duration: 0 } : EFFECTS.item}
             className="toast-card pointer-events-auto flex items-start gap-3 border border-l-2 border-line/80 border-l-plum/70 bg-mist px-3.5 shadow-sheet"
           >
             <span className="toast-accent mt-0.5 inline-flex h-8 w-8 shrink-0 items-center justify-center border bg-lavender/40 text-navy">

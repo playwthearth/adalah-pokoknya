@@ -1,6 +1,6 @@
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "framer-motion";
 import { useEffect } from "react";
-import { DUR, EASE_OUT } from "../lib/motion";
+import { EFFECTS } from "../lib/motion";
 
 interface AnimatedNumberProps {
   value: number;
@@ -28,7 +28,7 @@ export function AnimatedNumber({ value, className, pad = 0 }: AnimatedNumberProp
       return;
     }
 
-    const controls = animate(count, value, { duration: DUR.counter, ease: EASE_OUT });
+    const controls = animate(count, value, EFFECTS.counter);
 
     return () => controls.stop();
   }, [count, reduceMotion, value]);

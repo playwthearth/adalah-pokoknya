@@ -2175,34 +2175,6 @@ header.sticky-head {
   background-color: transparent;
 }
 
-/* ── A sheet being laid on the page ─────────────────────────────────────
-   The letter editor arrives the way the other sheets do: from just below,
-   settling into place. */
-
-@keyframes sheet-enter {
-  from {
-    opacity: 0;
-    transform: translateY(18px) scale(0.995);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-
-.sheet-enter {
-  animation: sheet-enter var(--dur-room) var(--ease-out-expo, cubic-bezier(0.16, 1, 0.3, 1))
-    backwards;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .sheet-enter {
-    animation: none !important;
-    transform: none !important;
-    opacity: 1 !important;
-  }
-}
-
 /* ── A letter that has just been written ────────────────────────────────
    The sheet lands while the editor is still over it, so the shelf gives it
    a short wash of oxide afterwards: this is the one that just came in. */
@@ -2232,5 +2204,44 @@ header.sticky-head {
   .arrival article::after {
     animation: none;
     opacity: 0;
+  }
+}
+
+/* ── Dialog surfaces ────────────────────────────────────────────────────
+   Every modal surface (a dialog, the reader, the lightbox, an editor, the
+   phone drawer) is a Base UI Dialog now. Base UI mounts the popup with
+   `data-starting-style`, keeps it in the DOM until the closing transition
+   ends (`data-ending-style`), traps focus, locks the page scroll and puts
+   focus back on close. The entrance and exit therefore live here, on the
+   same tokens as the rest of the sheet grammar, instead of on every
+   component's own motion props. */
+
+.dialog-popup {
+  transition:
+    opacity var(--dur-room) var(--ease-soft),
+    transform var(--dur-room) var(--ease-soft);
+}
+
+.dialog-popup[data-starting-style],
+.dialog-popup[data-ending-style] {
+  opacity: 0;
+  transform: translateY(18px) scale(0.995);
+}
+
+.dialog-backdrop {
+  transition: opacity var(--dur-quick) var(--ease-soft);
+}
+
+.dialog-backdrop[data-starting-style],
+.dialog-backdrop[data-ending-style] {
+  opacity: 0;
+}
+
+/* The global guard already collapses these; naming them keeps the intent
+   beside the rules that animate. */
+@media (prefers-reduced-motion: reduce) {
+  .dialog-popup,
+  .dialog-backdrop {
+    transition-duration: 0.01ms;
   }
 }
