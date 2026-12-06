@@ -310,6 +310,10 @@ export const en = {
     previous: "Previous track",
     volume: "Volume",
     seek: "Seek within the track",
+    libraryError: "The playlist could not be loaded.",
+    libraryErrorHint:
+      "Your songs are still safe — only the links to them failed. Try again in a moment.",
+    retry: "Try again",
     trackError: "This track could not be loaded.",
     placeholderNote:
       "Ten songs to start, and room for your own — anything you add stays here for both of you.",

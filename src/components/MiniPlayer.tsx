@@ -1,6 +1,7 @@
 import { ListMusic, Pause, Play, SkipForward } from "lucide-react";
 import { useLanguage } from "../hooks/useLanguage";
 import { useMusicPlayer } from "../hooks/useMusicPlayer";
+import { useTracks } from "../hooks/useTracks";
 import { formatDuration } from "../utils/format";
 
 interface MiniPlayerProps {
@@ -10,6 +11,8 @@ interface MiniPlayerProps {
 export function MiniPlayer({ onOpenPlaylist }: MiniPlayerProps) {
   const { t } = useLanguage();
   const { current, isPlaying, toggle, next, progress, duration } = useMusicPlayer();
+  // No song and no link is not the same as no song at all: say which it is.
+  const { libraryError } = useTracks();
   const percent = duration > 0 ? Math.min(100, (progress / duration) * 100) : 0;
 
   return (
@@ -56,7 +59,7 @@ export function MiniPlayer({ onOpenPlaylist }: MiniPlayerProps) {
 
         <div className="min-w-0 flex-1">
           <p className="truncate text-[12px] font-normal tracking-wide text-navy">
-            {current?.title ?? t.playlist.empty}
+            {current?.title ?? (libraryError ? t.playlist.libraryError : t.playlist.empty)}
           </p>
           <p className="label truncate text-[9px] tracking-[0.18em]">
             {current?.artist ?? "—"} · {formatDuration(progress)}

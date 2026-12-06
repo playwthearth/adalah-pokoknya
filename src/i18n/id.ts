@@ -308,6 +308,10 @@ export const id: Dict = {
     previous: "Lagu sebelumnya",
     volume: "Volume",
     seek: "Geser di dalam lagu",
+    libraryError: "Daftar lagu tidak dapat dimuat.",
+    libraryErrorHint:
+      "Lagu-lagumu tetap aman — hanya tautan ke lagu yang gagal dimuat. Coba lagi sebentar lagi.",
+    retry: "Coba lagi",
     trackError: "Lagu ini tidak dapat dimuat.",
     placeholderNote:
       "Sepuluh lagu untuk memulai, dan ruang untuk lagumu sendiri — apa pun yang kamu tambahkan tinggal di sini untuk kalian berdua.",

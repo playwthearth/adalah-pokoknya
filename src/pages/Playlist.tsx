@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Loader2, Pause, Play, Plus, Trash2 } from "lucide-react";
+import { Loader2, Pause, Play, Plus, RotateCw, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { EmptyState } from "../components/EmptyState";
 import { MusicPlayer } from "../components/MusicPlayer";
@@ -20,7 +20,7 @@ export function Playlist() {
   const { tracks, currentIndex, isPlaying, playTrack, toggle, progress, duration } = useMusicPlayer();
   // The row that is playing draws its own progress along the bottom edge.
   const percent = duration > 0 ? Math.min(100, (progress / duration) * 100) : 0;
-  const { removeTrack, loading } = useTracks();
+  const { removeTrack, loading, libraryError, retryLibrary } = useTracks();
   const [adding, setAdding] = useState(false);
   /** Two taps to remove an uploaded song: the first arms it, the second acts. */
   const [confirming, setConfirming] = useState<string | null>(null);
@@ -68,6 +68,17 @@ export function Playlist() {
       <Reveal className="mt-9" immediate>
         {loading ? (
           <PendingRows rows={2} />
+        ) : tracks.length === 0 && libraryError ? (
+          <EmptyState
+            title={t.playlist.libraryError}
+            hint={t.playlist.libraryErrorHint}
+            action={
+              <button type="button" onClick={retryLibrary} className="btn-solid">
+                <RotateCw size={12} strokeWidth={1.5} aria-hidden="true" />
+                {t.playlist.retry}
+              </button>
+            }
+          />
         ) : tracks.length === 0 ? (
           <EmptyState
             title={t.playlist.empty}
@@ -227,6 +238,19 @@ export function Playlist() {
         {error && (
           <p role="alert" className="notice mt-3 text-[11px] text-ember">
             {error}
+          </p>
+        )}
+
+        {libraryError && tracks.length > 0 && (
+          <p role="alert" className="notice mt-3 flex flex-wrap items-center gap-2 text-[11px] text-ember">
+            {t.playlist.libraryErrorHint}
+            <button
+              type="button"
+              onClick={retryLibrary}
+              className="underline underline-offset-4 hover:text-ink"
+            >
+              {t.playlist.retry}
+            </button>
           </p>
         )}
 

@@ -307,6 +307,10 @@ export const ja: Dict = {
     previous: "前の曲",
     volume: "音量",
     seek: "曲内を移動",
+    libraryError: "プレイリストを読み込めませんでした。",
+    libraryErrorHint:
+      "曲はそのまま残っています。リンクの取得だけが失敗しました。少し待って、もう一度お試しください。",
+    retry: "もう一度試す",
     trackError: "この曲を読み込めませんでした。",
     placeholderNote:
       "まずは十曲。あなたの曲もここに置けます — 追加した曲はふたりのものになります。",

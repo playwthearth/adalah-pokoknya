@@ -19,24 +19,43 @@ import { useAuth } from "./useAuth";
 const BUCKET = "music";
 const SIGNED_URL_TTL = 60 * 60 * 6;
 
-/** Sign any paths not already cached; updates `signed` in place. */
+/**
+ * Sign any paths not already cached; updates `signed` in place. Returns false
+ * when some paths are still unsigned, so the caller can say so rather than
+ * quietly dropping the songs from the list.
+ */
 async function signPaths(
   client: SupabaseClient,
   paths: string[],
   signed: Map<string, string>,
-): Promise<void> {
+): Promise<boolean> {
   const missing = paths.filter((path) => !signed.has(path));
-  if (missing.length === 0) return;
+  if (missing.length === 0) return true;
 
-  const { data: links, error: failure } = await client.storage
-    .from(BUCKET)
-    .createSignedUrls(missing, SIGNED_URL_TTL);
+  // A sign can fail on a dropped connection as easily as on a real error, so
+  // it is tried twice; a path that is still unsigned after that is reported.
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 700));
 
-  if (failure) console.error("[tracks] sign failed", failure);
+    const unsigned = missing.filter((path) => !signed.has(path));
+    if (unsigned.length === 0) break;
 
-  for (const item of links ?? []) {
-    if (item.path && item.signedUrl) signed.set(item.path, item.signedUrl);
+    const { data: links, error: failure } = await client.storage
+      .from(BUCKET)
+      .createSignedUrls(unsigned, SIGNED_URL_TTL);
+
+    if (failure) console.error("[tracks] sign failed", failure);
+
+    for (const item of links ?? []) {
+      if (item.path && item.signedUrl) signed.set(item.path, item.signedUrl);
+    }
   }
+
+  const left = missing.filter((path) => !signed.has(path));
+
+  if (left.length > 0) console.error("[tracks] still unsigned", left);
+
+  return left.length === 0;
 }
 
 /** Curated songs whose audio sits in the bucket rather than the bundle. */
@@ -68,6 +87,10 @@ export interface TracksValue {
   uploaded: Track[];
   loading: boolean;
   error: boolean;
+  /** A curated song could not be linked, so the playlist is missing rows. */
+  libraryError: boolean;
+  /** Signs the curated songs again after a failure. */
+  retryLibrary: () => void;
   addTrack: (draft: TrackDraft) => Promise<Track>;
   removeTrack: (track: Track) => Promise<void>;
 }
@@ -95,6 +118,9 @@ export function TracksProvider({ children }: { children: ReactNode }) {
   const [uploaded, setUploaded] = useState<Track[]>([]);
   const [library, setLibrary] = useState<Track[]>(() => shelf(new Map()));
   const [libraryLoading, setLibraryLoading] = useState(kept.length > 0);
+  const [libraryError, setLibraryError] = useState(false);
+  /** Bumped to sign the curated songs again after a failure. */
+  const [libraryAttempt, setLibraryAttempt] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
@@ -114,6 +140,7 @@ export function TracksProvider({ children }: { children: ReactNode }) {
 
     if (!client || !userId) {
       setLibrary(shelf(signed.current));
+      setLibraryError(false);
       setLibraryLoading(false);
 
       return;
@@ -127,7 +154,11 @@ export function TracksProvider({ children }: { children: ReactNode }) {
         await signPaths(client, paths, signed.current);
       } finally {
         if (live) {
-          setLibrary(shelf(signed.current));
+          const linked = shelf(signed.current);
+          setLibrary(linked);
+          // Rows already linked stay in place, so a retry after a failure
+          // never takes a song away; it only adds the ones that were missing.
+          setLibraryError(linked.length < kept.length);
           setLibraryLoading(false);
         }
       }
@@ -136,7 +167,9 @@ export function TracksProvider({ children }: { children: ReactNode }) {
     return () => {
       live = false;
     };
-  }, [userId]);
+  }, [userId, libraryAttempt]);
+
+  const retryLibrary = useCallback(() => setLibraryAttempt((count) => count + 1), []);
 
   const read = useCallback(
     async (silent: boolean) => {
@@ -362,8 +395,27 @@ export function TracksProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<TracksValue>(
-    () => ({ library, uploaded, loading: loading || libraryLoading, error, addTrack, removeTrack }),
-    [library, uploaded, loading, libraryLoading, error, addTrack, removeTrack],
+    () => ({
+      library,
+      uploaded,
+      loading: loading || libraryLoading,
+      error,
+      libraryError,
+      retryLibrary,
+      addTrack,
+      removeTrack,
+    }),
+    [
+      library,
+      uploaded,
+      loading,
+      libraryLoading,
+      error,
+      libraryError,
+      retryLibrary,
+      addTrack,
+      removeTrack,
+    ],
   );
 
   return <TracksContext.Provider value={value}>{children}</TracksContext.Provider>;
