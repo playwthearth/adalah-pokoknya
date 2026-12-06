@@ -1,20 +1,22 @@
 import type { Track } from "../types";
 
-/** Drop audio into `public/assets/music/` and add an entry; `duration` is optional. */
-const song = (file: string) => encodeURI(`/assets/music/${file}`);
-
 /** Cover art under `public/assets/covers/`; a track without one shows a plate. */
 const cover = (id: string) => `/assets/covers/${id}.jpg`;
 
-/** Audio kept in the private `music` bucket; signed on load (see `useTracks`). */
+/** Audio in the private `music` bucket; signed on load (see `useTracks`). */
 const held = (id: string) => `library/${id}.m4a`;
 
+/**
+ * All ten songs stream from the bucket instead of the bundle: the library is
+ * 94 MB and one Sites deploy carries far less, so the audio is signed for the
+ * signed-in member when the page loads.
+ */
 export const playlist: Track[] = [
   {
     id: "am-i-bothering-you",
     title: "Am I Bothering You?",
     artist: "Reality Club",
-    src: song("Am I Bothering You - Reality Club.m4a"),
+    storagePath: held("am-i-bothering-you"),
     duration: 225,
     cover: cover("am-i-bothering-you"),
   },
@@ -30,7 +32,7 @@ export const playlist: Track[] = [
     id: "anything-you-want",
     title: "Anything You Want",
     artist: "Reality Club",
-    src: song("Anything You Want - Reality Club.m4a"),
+    storagePath: held("anything-you-want"),
     duration: 236,
     cover: cover("anything-you-want"),
   },
@@ -54,7 +56,7 @@ export const playlist: Track[] = [
     id: "crescendo",
     title: "Crescendo",
     artist: "NMIXX",
-    src: song("Crescendo - NMIXX.m4a"),
+    storagePath: held("crescendo"),
     duration: 159,
     cover: cover("crescendo"),
   },
@@ -62,7 +64,7 @@ export const playlist: Track[] = [
     id: "heavy-serenade",
     title: "Heavy Serenade",
     artist: "NMIXX",
-    src: song("Heavy Serenade - NMIXX.m4a"),
+    storagePath: held("heavy-serenade"),
     duration: 180,
     cover: cover("heavy-serenade"),
   },
@@ -70,7 +72,7 @@ export const playlist: Track[] = [
     id: "loud",
     title: "LOUD",
     artist: "NMIXX",
-    src: song("LOUD - NMIXX.m4a"),
+    storagePath: held("loud"),
     duration: 170,
     cover: cover("loud"),
   },

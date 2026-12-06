@@ -1,25 +1,14 @@
 # Music
 
-This folder holds the five songs the deploy can ship. The first one,
-`Am I Bothering You - Reality Club.m4a`, is what a signed-in visitor hears on
-arrival. The other five are too large to sit in the bundle, so their audio lives
-in the private `music` bucket under `library/` and is signed on load; they are
-no longer kept here. Other files can sit here too, but only the ones registered
-in the playlist are listed.
+This folder no longer holds the songs. All ten tracks live in the private
+`music` bucket under `library/`, signed on load for the signed-in member (see
+`useTracks`), because the full library is 94 MB and one Sites deploy carries
+far less. The cover art stays in `public/assets/covers/`.
 
 To add a song:
 
-1. Drop your audio file here (`.mp3`, `.m4a`, `.ogg` and `.wav` all work).
-2. Register it in `src/data/playlist.ts`:
+1. Upload the audio to the `music` bucket at `library/<id>.m4a`.
+2. Add a matching `id` to `src/data/playlist.ts`; `held()` builds the path.
+3. Add its cover at `public/assets/covers/<id>.jpg`.
 
-```ts
-{
-  id: "our-song",
-  title: "Song title",
-  artist: "Artist",
-  src: song("our-song.mp3"),
-}
-```
-
-`song()` escapes spaces and Japanese characters so browsers can request the
-file. Only use music you have the right to use.
+Only use music you have the right to use.
