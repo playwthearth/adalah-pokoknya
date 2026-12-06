@@ -22,6 +22,7 @@ npm run build    # typecheck + production build
 | Interface copy (EN / ID / JA) | `src/i18n/` |
 | Name + anniversary defaults | `src/data/site.ts` |
 | Colours, type, textures | `src/styles/globals.css` |
+| Planning notes, design brief, site audit | `docs/` |
 
 Letters, memories, the daily messages and every interface label exist in all
 three languages. Add an entry to a data file and it appears in the interface —
