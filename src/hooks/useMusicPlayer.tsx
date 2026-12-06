@@ -8,7 +8,6 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { playlist } from "../data/playlist";
 import { storageKeys } from "../data/site";
 import type { Track } from "../types";
 import { useSettings } from "./useSettings";
@@ -85,7 +84,7 @@ function shuffledPick(tracks: Track[], exclude: number): string | null {
 
 export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const { settings, update } = useSettings();
-  const { uploaded, loading: tracksLoading } = useTracks();
+  const { library, uploaded, loading: tracksLoading } = useTracks();
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const wantsPlayRef = useRef(false);
   // Read once, at mount: the saved track and the second it stopped on.
@@ -95,12 +94,12 @@ export function MusicPlayerProvider({ children }: { children: ReactNode }) {
   const [pendingTrack, setPendingTrack] = useState<Track | null>(null);
 
   const tracks = useMemo<Track[]>(() => {
-    const base = [...playlist, ...uploaded];
+    const base = [...library, ...uploaded];
 
     if (!pendingTrack || base.some((track) => track.id === pendingTrack.id)) return base;
 
     return [...base, pendingTrack];
-  }, [uploaded, pendingTrack]);
+  }, [library, uploaded, pendingTrack]);
 
   const [currentId, setCurrentId] = useState<string | null>(boot.id);
   const [isPlaying, setIsPlaying] = useState(false);

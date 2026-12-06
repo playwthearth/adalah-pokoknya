@@ -8,7 +8,9 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { playlist } from "../data/playlist";
 import { supabase } from "../lib/supabase";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Track } from "../types";
 import { audioMimeFor, extensionFor, isSupportedAudio } from "../utils/audio";
 import { useAuth } from "./useAuth";
@@ -16,6 +18,40 @@ import { useAuth } from "./useAuth";
 /** Private bucket: songs are read through signed links, like the photos. */
 const BUCKET = "music";
 const SIGNED_URL_TTL = 60 * 60 * 6;
+
+/** Sign any paths not already cached; updates `signed` in place. */
+async function signPaths(
+  client: SupabaseClient,
+  paths: string[],
+  signed: Map<string, string>,
+): Promise<void> {
+  const missing = paths.filter((path) => !signed.has(path));
+  if (missing.length === 0) return;
+
+  const { data: links, error: failure } = await client.storage
+    .from(BUCKET)
+    .createSignedUrls(missing, SIGNED_URL_TTL);
+
+  if (failure) console.error("[tracks] sign failed", failure);
+
+  for (const item of links ?? []) {
+    if (item.path && item.signedUrl) signed.set(item.path, item.signedUrl);
+  }
+}
+
+/** Curated songs whose audio sits in the bucket rather than the bundle. */
+const kept = playlist.filter((track) => track.storagePath);
+
+/** The playlist in order; a bucket song is left out until its link is signed. */
+function shelf(links: Map<string, string>): Track[] {
+  return playlist.flatMap<Track>((track) => {
+    if (!track.storagePath) return [{ ...track, src: track.src ?? "" }];
+
+    const src = links.get(track.storagePath);
+
+    return src ? [{ ...track, src }] : [];
+  });
+}
 
 export interface TrackDraft {
   title: string;
@@ -26,6 +62,8 @@ export interface TrackDraft {
 }
 
 export interface TracksValue {
+  /** The curated playlist, with the bucket songs linked once signed. */
+  library: Track[];
   /** Songs uploaded by either person, newest last. */
   uploaded: Track[];
   loading: boolean;
@@ -55,6 +93,8 @@ const TracksContext = createContext<TracksValue | null>(null);
 export function TracksProvider({ children }: { children: ReactNode }) {
   const { userId } = useAuth();
   const [uploaded, setUploaded] = useState<Track[]>([]);
+  const [library, setLibrary] = useState<Track[]>(() => shelf(new Map()));
+  const [libraryLoading, setLibraryLoading] = useState(kept.length > 0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
@@ -62,6 +102,41 @@ export function TracksProvider({ children }: { children: ReactNode }) {
   const signed = useRef(new Map<string, string>());
   /** One read at a time; a focus during a read is dropped, not queued. */
   const reading = useRef(false);
+
+  // The curated songs kept in the bucket need a signed link before they can
+  // play. The shelf waits for them, so the list never shows a row and then
+  // loses it — or loses the song the player had already been pointed at.
+  useEffect(() => {
+    if (kept.length === 0) return;
+
+    const client = supabase;
+    const paths = [...new Set(kept.map((track) => track.storagePath ?? ""))].filter(Boolean);
+
+    if (!client || !userId) {
+      setLibrary(shelf(signed.current));
+      setLibraryLoading(false);
+
+      return;
+    }
+
+    let live = true;
+    setLibraryLoading(true);
+
+    void (async () => {
+      try {
+        await signPaths(client, paths, signed.current);
+      } finally {
+        if (live) {
+          setLibrary(shelf(signed.current));
+          setLibraryLoading(false);
+        }
+      }
+    })();
+
+    return () => {
+      live = false;
+    };
+  }, [userId]);
 
   const read = useCallback(
     async (silent: boolean) => {
@@ -101,19 +176,11 @@ export function TracksProvider({ children }: { children: ReactNode }) {
         // SAFETY: `.select(COLUMNS)` returns exactly the columns `TrackRow` names.
         const rows = (data ?? []) as TrackRow[];
 
-        const missing = [...new Set(rows.map((row) => row.storage_path))].filter(
-          (path) => !signed.current.has(path),
+        await signPaths(
+          client,
+          [...new Set(rows.map((row) => row.storage_path))],
+          signed.current,
         );
-
-        if (missing.length > 0) {
-          const { data: links } = await client.storage
-            .from(BUCKET)
-            .createSignedUrls(missing, SIGNED_URL_TTL);
-
-          for (const item of links ?? []) {
-            if (item.path && item.signedUrl) signed.current.set(item.path, item.signedUrl);
-          }
-        }
 
         setUploaded((previous) => {
           const known = new Map(previous.map((track) => [track.id, track]));
@@ -295,8 +362,8 @@ export function TracksProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<TracksValue>(
-    () => ({ uploaded, loading, error, addTrack, removeTrack }),
-    [uploaded, loading, error, addTrack, removeTrack],
+    () => ({ library, uploaded, loading: loading || libraryLoading, error, addTrack, removeTrack }),
+    [library, uploaded, loading, libraryLoading, error, addTrack, removeTrack],
   );
 
   return <TracksContext.Provider value={value}>{children}</TracksContext.Provider>;

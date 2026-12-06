@@ -1,9 +1,11 @@
 # Music
 
-This folder holds the ten songs listed in `src/data/playlist.ts`. The first one,
+This folder holds the five songs the deploy can ship. The first one,
 `Am I Bothering You - Reality Club.m4a`, is what a signed-in visitor hears on
-arrival. Other files can sit here too, but only the ones registered in the
-playlist are listed.
+arrival. The other five are too large to sit in the bundle, so their audio lives
+in the private `music` bucket under `library/` and is signed on load; they are
+no longer kept here. Other files can sit here too, but only the ones registered
+in the playlist are listed.
 
 To add a song:
 

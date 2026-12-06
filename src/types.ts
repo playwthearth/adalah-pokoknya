@@ -74,7 +74,7 @@ export interface Track {
   title: string;
   artist: string;
   /** Playable URL: a public file, or a signed link for an upload. */
-  src: string;
+  src?: string;
   /** Optional duration in seconds, used until metadata loads. */
   duration?: number;
   /** True when the song was uploaded to the shared library. */
