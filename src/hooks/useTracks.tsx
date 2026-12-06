@@ -20,26 +20,20 @@ const BUCKET = "music";
 const SIGNED_URL_TTL = 60 * 60 * 6;
 
 /**
- * Sign any paths not already cached; updates `signed` in place. Returns false
- * when some paths are still unsigned, so the caller can say so rather than
- * quietly dropping the songs from the list.
+ * Sign any paths not already cached; updates `signed` in place. It never
+ * throws: a song that is still unsigned is logged, so the caller can report
+ * it rather than quietly dropping the row.
  */
 async function signPaths(
   client: SupabaseClient,
   paths: string[],
   signed: Map<string, string>,
-): Promise<boolean> {
-  const missing = paths.filter((path) => !signed.has(path));
-  if (missing.length === 0) return true;
+): Promise<void> {
+  const unsigned = paths.filter((path) => !signed.has(path));
 
-  // A sign can fail on a dropped connection as easily as on a real error, so
-  // it is tried twice; a path that is still unsigned after that is reported.
-  for (let attempt = 0; attempt < 2; attempt += 1) {
-    if (attempt > 0) await new Promise((resolve) => setTimeout(resolve, 700));
+  if (unsigned.length === 0) return;
 
-    const unsigned = missing.filter((path) => !signed.has(path));
-    if (unsigned.length === 0) break;
-
+  try {
     const { data: links, error: failure } = await client.storage
       .from(BUCKET)
       .createSignedUrls(unsigned, SIGNED_URL_TTL);
@@ -49,23 +43,26 @@ async function signPaths(
     for (const item of links ?? []) {
       if (item.path && item.signedUrl) signed.set(item.path, item.signedUrl);
     }
+  } catch (thrown) {
+    console.error("[tracks] sign failed", thrown);
   }
 
-  const left = missing.filter((path) => !signed.has(path));
+  const left = unsigned.filter((path) => !signed.has(path));
 
   if (left.length > 0) console.error("[tracks] still unsigned", left);
-
-  return left.length === 0;
 }
 
-/** Curated songs whose audio sits in the bucket rather than the bundle. */
-const kept = playlist.filter((track) => track.storagePath);
+/** Curated songs, each with the bucket path its audio lives at. */
+const kept = playlist.filter(
+  (track): track is Track & { storagePath: string } => Boolean(track.storagePath),
+);
 
-/** The playlist in order; a bucket song is left out until its link is signed. */
+/** Every curated song's path, in playlist order. */
+const PATHS = kept.map((track) => track.storagePath);
+
+/** The playlist in order; a song is left out until its link is signed. */
 function shelf(links: Map<string, string>): Track[] {
-  return playlist.flatMap<Track>((track) => {
-    if (!track.storagePath) return [{ ...track, src: track.src ?? "" }];
-
+  return kept.flatMap<Track>((track) => {
     const src = links.get(track.storagePath);
 
     return src ? [{ ...track, src }] : [];
@@ -117,10 +114,8 @@ export function TracksProvider({ children }: { children: ReactNode }) {
   const { userId } = useAuth();
   const [uploaded, setUploaded] = useState<Track[]>([]);
   const [library, setLibrary] = useState<Track[]>(() => shelf(new Map()));
-  const [libraryLoading, setLibraryLoading] = useState(kept.length > 0);
+  const [libraryLoading, setLibraryLoading] = useState(true);
   const [libraryError, setLibraryError] = useState(false);
-  /** Bumped to sign the curated songs again after a failure. */
-  const [libraryAttempt, setLibraryAttempt] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
@@ -129,14 +124,11 @@ export function TracksProvider({ children }: { children: ReactNode }) {
   /** One read at a time; a focus during a read is dropped, not queued. */
   const reading = useRef(false);
 
-  // The curated songs kept in the bucket need a signed link before they can
-  // play. The shelf waits for them, so the list never shows a row and then
-  // loses it — or loses the song the player had already been pointed at.
-  useEffect(() => {
-    if (kept.length === 0) return;
-
+  // The curated songs need a signed link before they can play. The shelf waits
+  // for them, so the list never shows a row and then loses it — or loses the
+  // song the player had already been pointed at.
+  const loadLibrary = useCallback(async () => {
     const client = supabase;
-    const paths = [...new Set(kept.map((track) => track.storagePath ?? ""))].filter(Boolean);
 
     if (!client || !userId) {
       setLibrary(shelf(signed.current));
@@ -146,30 +138,22 @@ export function TracksProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    let live = true;
     setLibraryLoading(true);
+    await signPaths(client, PATHS, signed.current);
 
-    void (async () => {
-      try {
-        await signPaths(client, paths, signed.current);
-      } finally {
-        if (live) {
-          const linked = shelf(signed.current);
-          setLibrary(linked);
-          // Rows already linked stay in place, so a retry after a failure
-          // never takes a song away; it only adds the ones that were missing.
-          setLibraryError(linked.length < kept.length);
-          setLibraryLoading(false);
-        }
-      }
-    })();
+    const linked = shelf(signed.current);
+    setLibrary(linked);
+    // Rows already linked stay in place, so trying again after a failure never
+    // takes a song away; it only adds the ones that were missing.
+    setLibraryError(linked.length < kept.length);
+    setLibraryLoading(false);
+  }, [userId]);
 
-    return () => {
-      live = false;
-    };
-  }, [userId, libraryAttempt]);
+  useEffect(() => {
+    void loadLibrary();
+  }, [loadLibrary]);
 
-  const retryLibrary = useCallback(() => setLibraryAttempt((count) => count + 1), []);
+  const retryLibrary = useCallback(() => void loadLibrary(), [loadLibrary]);
 
   const read = useCallback(
     async (silent: boolean) => {

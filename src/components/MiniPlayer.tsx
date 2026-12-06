@@ -11,7 +11,7 @@ interface MiniPlayerProps {
 export function MiniPlayer({ onOpenPlaylist }: MiniPlayerProps) {
   const { t } = useLanguage();
   const { current, isPlaying, toggle, next, progress, duration } = useMusicPlayer();
-  // No song and no link is not the same as no song at all: say which it is.
+  // A song that failed to link is not the same as an empty playlist.
   const { libraryError } = useTracks();
   const percent = duration > 0 ? Math.min(100, (progress / duration) * 100) : 0;
 

@@ -68,7 +68,9 @@ export function Playlist() {
       <Reveal className="mt-9" immediate>
         {loading ? (
           <PendingRows rows={2} />
-        ) : tracks.length === 0 && libraryError ? (
+        ) : tracks.length > 0 ? (
+          <MusicPlayer />
+        ) : libraryError ? (
           <EmptyState
             title={t.playlist.libraryError}
             hint={t.playlist.libraryErrorHint}
@@ -79,7 +81,7 @@ export function Playlist() {
               </button>
             }
           />
-        ) : tracks.length === 0 ? (
+        ) : (
           <EmptyState
             title={t.playlist.empty}
             hint={t.playlist.emptyHint}
@@ -94,8 +96,6 @@ export function Playlist() {
               </button>
             }
           />
-        ) : (
-          <MusicPlayer />
         )}
       </Reveal>
 
